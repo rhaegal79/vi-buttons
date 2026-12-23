@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import '../vanilla/vi-button.css';
 
-export type ButtonStyle = 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'glass';
+export type ButtonStyle = 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 export type IconButtonSize = 'sm' | 'md' | 'lg';
 

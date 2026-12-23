@@ -34,6 +34,7 @@
   border-radius: var(--vi-group-inner-radius);
   background: var(--toggle-active-bg, var(--vi-bg-surface));
   border: 1px solid var(--toggle-active-border, var(--vi-border-default));
+  box-shadow: var(--toggle-active-shadow, none);
   z-index: 0;
   pointer-events: none;
   will-change: transform, width;
@@ -41,8 +42,8 @@
 
 .vi-bg-group--floating .vi-drag-pill,
 .vi-seg-group--floating .vi-drag-pill {
-  background: var(--toggle-track-bg, var(--vi-bg-tertiary));
-  border-color: var(--vi-border-default);
+  background: var(--toggle-active-bg, var(--vi-bg-surface));
+  border-color: var(--toggle-active-border, var(--vi-border-default));
 }
 
 .vi-bg-group--horizontal {
@@ -61,37 +62,26 @@
 }
 
 .vi-bg-group--floating {
-  background: var(--vi-bg-surface);
-  border: 1px solid var(--vi-border-default);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
   padding: 3px;
   gap: 2px;
-}
-
-[data-theme='light'] .vi-bg-group--floating {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .vi-bg-group--floating .vi-bg-item[data-active='true'],
-.vi-bg-group--floating .vi-bg-item--pag .vi-seg-indicator {
-  background: var(--toggle-track-bg, var(--vi-bg-tertiary));
-  border-color: var(--vi-border-default);
-}
-
-.vi-bg-group--glass {
-  background: color-mix(in srgb, var(--vi-bg-surface) 70%, transparent);
-  border: 1px solid var(--vi-border-default);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  padding: 3px;
-  gap: 2px;
+.vi-bg-group--floating .vi-bg-item--pag .vi-seg-indicator,
+.vi-bg-group--floating .vi-drag-pill {
+  background: var(--toggle-active-bg, var(--vi-bg-surface));
+  border-color: var(--toggle-active-border, var(--vi-border-default));
+  box-shadow: none;
 }
 
 /* Remove harsh inner vertical dividers so groups match the clean inset track aesthetic */
-.vi-bg-group--horizontal > .vi-bg-item + .vi-bg-item,
-.vi-bg-group--vertical > .vi-bg-item + .vi-bg-item,
-.vi-bg-group--horizontal > .vi-bg-ellipsis + .vi-bg-item,
-.vi-bg-group--horizontal > .vi-bg-item + .vi-bg-ellipsis {
+.vi-bg-group--horizontal>.vi-bg-item+.vi-bg-item,
+.vi-bg-group--vertical>.vi-bg-item+.vi-bg-item,
+.vi-bg-group--horizontal>.vi-bg-ellipsis+.vi-bg-item,
+.vi-bg-group--horizontal>.vi-bg-item+.vi-bg-ellipsis {
   border-left: 0;
   border-top: 0;
 }
@@ -124,7 +114,7 @@
     transform 110ms ease-out;
 }
 
-.vi-bg-group--vertical > .vi-bg-item {
+.vi-bg-group--vertical>.vi-bg-item {
   width: 100%;
   justify-content: flex-start;
 }
@@ -313,24 +303,16 @@
 }
 
 .vi-seg-group--floating {
-  background: var(--vi-bg-surface);
-  border-color: var(--vi-border-default);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 
-[data-theme='light'] .vi-seg-group--floating {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.vi-seg-group--floating .vi-seg-indicator {
-  background: var(--toggle-track-bg, var(--vi-bg-tertiary));
-  border-color: var(--vi-border-default);
-}
-
-.vi-seg-group--glass {
-  background: color-mix(in srgb, var(--vi-bg-surface) 65%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+.vi-seg-group--floating .vi-seg-indicator,
+.vi-seg-group--floating .vi-drag-pill {
+  background: var(--toggle-active-bg, var(--vi-bg-surface));
+  border-color: var(--toggle-active-border, var(--vi-border-default));
+  box-shadow: none;
 }
 
 .vi-seg-group--lg .vi-seg-item {
@@ -359,19 +341,40 @@
   font-weight: 600;
 }
 
-.vi-bg-group--sm .vi-bg-ellipsis { height: 26px; min-width: 26px; font-size: 12px; }
-.vi-bg-group--md .vi-bg-ellipsis { height: 34px; min-width: 34px; font-size: 13px; }
-.vi-bg-group--lg .vi-bg-ellipsis { height: 38px; min-width: 38px; font-size: 14px; }
-.vi-bg-group--xl .vi-bg-ellipsis { height: 42px; min-width: 42px; font-size: 14.5px; }
+.vi-bg-group--sm .vi-bg-ellipsis {
+  height: 26px;
+  min-width: 26px;
+  font-size: 12px;
+}
+
+.vi-bg-group--md .vi-bg-ellipsis {
+  height: 34px;
+  min-width: 34px;
+  font-size: 13px;
+}
+
+.vi-bg-group--lg .vi-bg-ellipsis {
+  height: 38px;
+  min-width: 38px;
+  font-size: 14px;
+}
+
+.vi-bg-group--xl .vi-bg-ellipsis {
+  height: 42px;
+  min-width: 42px;
+  font-size: 14.5px;
+}
 
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
+
   .vi-bg-group,
   .vi-bg-item,
   .vi-seg-group,
   .vi-seg-item {
     transition: none !important;
   }
+
   .vi-bg-item:active:not(:disabled) {
     transform: none !important;
   }

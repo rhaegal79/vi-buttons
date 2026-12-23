@@ -180,10 +180,8 @@ export class ExampleComponent {}`;
   const dirClass = s.orientation === 'vertical' && s.groupType === 'standard' ? 'flex-col divide-y' : 'flex-row divide-x';
   const variantClass =
     s.variant === 'floating'
-      ? 'bg-[var(--vi-bg-surface)] border-[var(--vi-border-default)] shadow-lg'
-      : s.variant === 'glass'
-        ? 'bg-[var(--vi-bg-surface)]/70 backdrop-blur-md border-[var(--vi-border-default)]'
-        : 'bg-[var(--toggle-track-bg)] border-transparent';
+      ? 'bg-transparent border-transparent'
+      : 'bg-[var(--toggle-track-bg)] border-transparent';
 
   const labels =
     s.groupType === 'pagination'

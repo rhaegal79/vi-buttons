@@ -3,7 +3,7 @@ import './vi-button-group.css';
 
 export type ButtonGroupSize = 'sm' | 'md' | 'lg' | 'xl';
 export type ButtonGroupOrientation = 'horizontal' | 'vertical';
-export type ButtonGroupVariant = 'primary' | 'floating' | 'glass';
+export type ButtonGroupVariant = 'primary' | 'floating';
 
 export interface ButtonGroupAction {
   id: string;

@@ -17,32 +17,32 @@
   --text-muted: #5c5c63;
   --pill-bg: #ffffff;
   --pill-text: #0a0a0a;
-  --toggle-track-bg: #1c1c1f;
-  --toggle-active-bg: #0d0d0f;
-  --toggle-active-border: rgba(255, 255, 255, 0.06);
+  --toggle-track-bg: #1e1e22;
+  --toggle-active-bg: #0c0c0e;
+  --toggle-active-border: rgba(255, 255, 255, 0.08);
   --toggle-active-text: #ffffff;
   --toggle-active-shadow: none;
   --grid-line: rgba(255, 255, 255, 0.045);
 }
 
 [data-theme='light'] {
-  --page-bg: #f1f1f4;
+  --page-bg: #f5f5f7;
   --card-bg: #ffffff;
-  --card-hover: #ececf0;
-  --stage-bg: #f5f5f7;
-  --border: #e5e5e8;
-  --border-strong: #c8c8ce;
+  --card-hover: #f2f2f5;
+  --stage-bg: #f7f7f9;
+  --border: #e6e6ea;
+  --border-strong: #d0d0d6;
   --text-strong: #0a0a0a;
-  --text-secondary: #62626a;
-  --text-muted: #8c8c94;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
   --pill-bg: #0a0a0a;
   --pill-text: #ffffff;
-  --toggle-track-bg: #ececef;
+  --toggle-track-bg: #ebebef;
   --toggle-active-bg: #ffffff;
-  --toggle-active-border: transparent;
+  --toggle-active-border: rgba(0, 0, 0, 0.05);
   --toggle-active-text: #0a0a0a;
-  --toggle-active-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  --grid-line: rgba(10, 10, 10, 0.05);
+  --toggle-active-shadow: none;
+  --grid-line: rgba(10, 10, 10, 0.045);
 }
 
 body {

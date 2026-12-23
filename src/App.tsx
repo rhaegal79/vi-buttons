@@ -21,8 +21,7 @@ const STYLES: { value: ButtonStyle; label: string }[] = [
   { value: 'secondary', label: 'Secondary' },
   { value: 'outline', label: 'Outline' },
   { value: 'ghost', label: 'Ghost' },
-  { value: 'destructive', label: 'Destructive' },
-  { value: 'glass', label: 'Glass' }
+  { value: 'destructive', label: 'Destructive' }
 ];
 
 const SIZES: ButtonSize[] = ['sm', 'md', 'lg', 'xl'];
@@ -638,13 +637,13 @@ export default function App() {
                     }
                   />
                   <span className="real-ui-sep" aria-hidden="true" />
-                  <ViButton variant="glass" size="lg">Preview</ViButton>
+                  <ViButton variant="secondary" size="lg">Preview</ViButton>
                   <ViButton variant="primary" size="lg" loading>Syncing</ViButton>
                 </div>
               </div>
               <div className="real-ui-caption">
                 <span>Mobile toolbar</span>
-                <span>44px Apple HIG, Glass, Loading</span>
+                <span>44px Apple HIG, Secondary, Loading</span>
               </div>
             </div>
           </div>

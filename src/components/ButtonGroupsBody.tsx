@@ -28,8 +28,7 @@ const SIZES: ButtonGroupSize[] = ['sm', 'md', 'lg', 'xl'];
 
 const VARIANTS: { value: ButtonGroupVariant; label: string }[] = [
   { value: 'primary', label: 'Primary' },
-  { value: 'floating', label: 'Floating' },
-  { value: 'glass', label: 'Glass' }
+  { value: 'floating', label: 'Floating' }
 ];
 
 const RADIUS_PRESETS = [
