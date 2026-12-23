@@ -1,0 +1,344 @@
+/* Vi Buttons — Semantic Tokens & Base Styles (Light & Dark Modes) */
+:root {
+  --vi-radius-default: 8px;
+
+  /* Dark Mode (Default) */
+  --vi-bg-brand: #ffffff;
+  --vi-bg-brand-hover: #e5e5e5;
+  --vi-text-on-brand: #0a0a0a;
+
+  --vi-bg-surface: #141414;
+  --vi-bg-surface-hover: #1c1c1c;
+  --vi-bg-tertiary: #242424;
+  --vi-bg-disabled: #1a1a1a;
+
+  --vi-bg-danger: #dc2626;
+  --vi-bg-danger-hover: #b91c1c;
+
+  --vi-text-primary: #f5f5f5;
+  --vi-text-disabled: #525252;
+
+  --vi-border-default: #262626;
+  --vi-border-strong: #404040;
+  --vi-border-disabled: #222222;
+  --vi-border-focus: #ffffff;
+}
+
+[data-theme='light'] {
+  --vi-bg-brand: #0a0a0a;
+  --vi-bg-brand-hover: #262626;
+  --vi-text-on-brand: #ffffff;
+
+  --vi-bg-surface: #ffffff;
+  --vi-bg-surface-hover: #f4f4f5;
+  --vi-bg-tertiary: #e4e4e7;
+  --vi-bg-disabled: #f4f4f5;
+
+  --vi-bg-danger: #dc2626;
+  --vi-bg-danger-hover: #b91c1c;
+
+  --vi-text-primary: #0a0a0a;
+  --vi-text-disabled: #a1a1aa;
+
+  --vi-border-default: #e4e4e7;
+  --vi-border-strong: #a1a1aa;
+  --vi-border-disabled: #e4e4e7;
+  --vi-border-focus: #0a0a0a;
+}
+
+.vi-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-radius: var(--vi-radius-default);
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  text-decoration: none;
+  outline: none;
+  transition:
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out,
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    font-size 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    gap 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vi-btn:active:not(:disabled),
+.vi-btn[data-state='pressed'] {
+  transform: scale(0.975);
+}
+
+.vi-btn:focus-visible,
+.vi-btn[data-state='focus'] {
+  outline: 2px solid var(--vi-border-focus);
+  outline-offset: 2px;
+}
+
+.vi-btn:disabled:not([aria-busy='true']),
+.vi-btn[data-state='disabled'] {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.vi-btn[aria-busy='true'] {
+  cursor: progress;
+  pointer-events: none;
+}
+
+/* Sizes (Apple HIG 44px default mobile tap target at lg) */
+.vi-btn--sm { height: 32px; padding: 0 12px; font-size: 12px; gap: 6px; }
+.vi-btn--md { height: 40px; padding: 0 16px; font-size: 14px; gap: 8px; }
+.vi-btn--lg { height: 44px; padding: 0 20px; font-size: 15px; gap: 8px; }
+.vi-btn--xl { height: 48px; padding: 0 24px; font-size: 16px; gap: 10px; }
+
+/* 1:1 Square Icon-Only Buttons */
+.vi-btn--icon.vi-btn--sm { width: 32px; padding: 0; }
+.vi-btn--icon.vi-btn--md { width: 40px; padding: 0; }
+.vi-btn--icon.vi-btn--lg { width: 44px; padding: 0; }
+
+/* Styles (Primary First) */
+.vi-btn--primary {
+  background: var(--vi-bg-brand);
+  color: var(--vi-text-on-brand);
+}
+.vi-btn--primary:hover:not(:disabled),
+.vi-btn--primary[data-state='hover'] {
+  background: var(--vi-bg-brand-hover);
+}
+.vi-btn--primary:active:not(:disabled),
+.vi-btn--primary[data-state='pressed'] {
+  background: var(--vi-bg-brand-hover);
+  opacity: 0.88;
+}
+.vi-btn--primary:disabled:not([aria-busy='true']),
+.vi-btn--primary[data-state='disabled'] {
+  background: var(--vi-bg-disabled);
+  color: var(--vi-text-disabled);
+}
+
+.vi-btn--secondary {
+  background: var(--vi-bg-surface);
+  color: var(--vi-text-primary);
+  border-color: var(--vi-border-default);
+}
+.vi-btn--secondary:hover:not(:disabled),
+.vi-btn--secondary[data-state='hover'] {
+  background: var(--vi-bg-surface-hover);
+  border-color: var(--vi-border-strong);
+}
+.vi-btn--secondary:active:not(:disabled),
+.vi-btn--secondary[data-state='pressed'] {
+  background: var(--vi-bg-tertiary);
+  border-color: var(--vi-border-strong);
+}
+.vi-btn--secondary:disabled:not([aria-busy='true']),
+.vi-btn--secondary[data-state='disabled'] {
+  background: var(--vi-bg-disabled);
+  border-color: var(--vi-border-disabled);
+  color: var(--vi-text-disabled);
+}
+
+.vi-btn--outline {
+  background: transparent;
+  color: var(--vi-text-primary);
+  border-color: var(--vi-border-strong);
+}
+.vi-btn--outline:hover:not(:disabled),
+.vi-btn--outline[data-state='hover'] {
+  background: var(--vi-bg-surface-hover);
+}
+.vi-btn--outline:active:not(:disabled),
+.vi-btn--outline[data-state='pressed'] {
+  background: var(--vi-bg-tertiary);
+}
+.vi-btn--outline:disabled:not([aria-busy='true']),
+.vi-btn--outline[data-state='disabled'] {
+  background: transparent;
+  border-color: var(--vi-border-disabled);
+  color: var(--vi-text-disabled);
+}
+
+.vi-btn--ghost {
+  background: transparent;
+  color: var(--vi-text-primary);
+}
+.vi-btn--ghost:hover:not(:disabled),
+.vi-btn--ghost[data-state='hover'] {
+  background: var(--vi-bg-surface-hover);
+}
+.vi-btn--ghost:active:not(:disabled),
+.vi-btn--ghost[data-state='pressed'] {
+  background: var(--vi-bg-tertiary);
+}
+.vi-btn--ghost:disabled:not([aria-busy='true']),
+.vi-btn--ghost[data-state='disabled'] {
+  color: var(--vi-text-disabled);
+}
+
+.vi-btn--destructive {
+  background: var(--vi-bg-danger);
+  color: #ffffff;
+}
+.vi-btn--destructive:hover:not(:disabled),
+.vi-btn--destructive[data-state='hover'] {
+  background: var(--vi-bg-danger-hover);
+}
+.vi-btn--destructive:active:not(:disabled),
+.vi-btn--destructive[data-state='pressed'] {
+  background: var(--vi-bg-danger-hover);
+  opacity: 0.88;
+}
+.vi-btn--destructive:disabled:not([aria-busy='true']),
+.vi-btn--destructive[data-state='disabled'] {
+  background: var(--vi-bg-disabled);
+  color: var(--vi-text-disabled);
+}
+
+.vi-btn--glass {
+  background: color-mix(in srgb, var(--vi-bg-surface) 70%, transparent);
+  color: var(--vi-text-primary);
+  border-color: var(--vi-border-default);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.vi-btn--glass:hover:not(:disabled),
+.vi-btn--glass[data-state='hover'] {
+  background: color-mix(in srgb, var(--vi-bg-surface-hover) 82%, transparent);
+  border-color: var(--vi-border-strong);
+}
+.vi-btn--glass:active:not(:disabled),
+.vi-btn--glass[data-state='pressed'] {
+  background: color-mix(in srgb, var(--vi-bg-tertiary) 88%, transparent);
+}
+.vi-btn--glass:disabled:not([aria-busy='true']),
+.vi-btn--glass[data-state='disabled'] {
+  background: color-mix(in srgb, var(--vi-bg-disabled) 55%, transparent);
+  border-color: var(--vi-border-disabled);
+  color: var(--vi-text-disabled);
+}
+
+/* Vi Signature Smooth Perimeter Gleam Loader (Bordered / Surface Styles Only) */
+@property --vi-gleam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.vi-btn--secondary[aria-busy='true']::before,
+.vi-btn--outline[aria-busy='true']::before,
+.vi-btn--glass[aria-busy='true']::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--vi-gleam-angle) at 50% 50%,
+    transparent 0deg,
+    transparent 240deg,
+    color-mix(in srgb, currentColor 25%, transparent) 305deg,
+    currentColor 354deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: vi-btn-stroke-orbit 1.6s linear infinite;
+}
+
+@keyframes vi-btn-stroke-orbit {
+  from {
+    --vi-gleam-angle: 0deg;
+  }
+  to {
+    --vi-gleam-angle: 360deg;
+  }
+}
+
+/* Smooth Luminous Gleam Shimmer Applied Directly to Loading Text */
+.vi-btn-loading-text {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, currentColor 38%, transparent) 0%,
+    currentColor 46%,
+    currentColor 54%,
+    color-mix(in srgb, currentColor 38%, transparent) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: vi-text-shimmer 1.6s linear infinite;
+}
+
+@keyframes vi-text-shimmer {
+  0% {
+    background-position: 160% 0;
+  }
+  100% {
+    background-position: -60% 0;
+  }
+}
+
+/* Smooth Fluid Arc Loader Icon */
+.vi-loader-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  animation: vi-icon-spin 1.35s linear infinite;
+}
+
+.vi-loader-icon-track {
+  stroke: currentColor;
+  opacity: 0.16;
+}
+
+.vi-loader-icon-arc {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 44;
+  stroke-dashoffset: 32;
+  animation: vi-icon-dash 1.35s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes vi-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes vi-icon-dash {
+  0% {
+    stroke-dasharray: 6 44;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 32 44;
+    stroke-dashoffset: -12;
+  }
+  100% {
+    stroke-dasharray: 6 44;
+    stroke-dashoffset: -44;
+  }
+}

@@ -1,0 +1,62 @@
+import { SegmentedControl } from './SegmentedControl';
+
+export type DocPage = 'buttons' | 'button-groups';
+
+export interface ComponentHeaderProps {
+  page: DocPage;
+  onPageChange: (page: DocPage) => void;
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
+}
+
+export function ComponentHeader({ page, onPageChange, theme, onToggleTheme }: ComponentHeaderProps) {
+  return (
+    <header className="topbar">
+      <div className="topbar-inner">
+        <a
+          href="#buttons"
+          className="brand"
+          id="top"
+          aria-label="Vi"
+          onClick={(e) => {
+            e.preventDefault();
+            onPageChange('buttons');
+          }}
+        >
+          <span className="brand-dot">Vi</span>
+        </a>
+
+        <SegmentedControl
+          id="header-nav"
+          role="tablist"
+          ariaLabel="Component pages"
+          className="header-nav-tabs"
+          options={[
+            { value: 'buttons', label: 'Buttons' },
+            { value: 'button-groups', label: 'Button Groups' }
+          ]}
+          value={page}
+          onChange={onPageChange}
+        />
+
+        <button
+          type="button"
+          className="icon-toggle"
+          onClick={onToggleTheme}
+          aria-label="Toggle Light and Dark mode"
+          title="Toggle Light / Dark mode"
+        >
+          {theme === 'dark' ? (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" />
+            </svg>
+          ) : (
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+            </svg>
+          )}
+        </button>
+      </div>
+    </header>
+  );
+}
