@@ -37,7 +37,7 @@ const RADIUS_PRESETS = [
 const FRAMEWORKS: { value: FrameworkTab; label: string }[] = [
   { value: 'react', label: 'React' },
   { value: 'vue', label: 'Vue 3' },
-  { value: 'svelte', label: 'Svelte 5' },
+  { value: 'angular', label: 'Angular' },
   { value: 'vanilla', label: 'HTML / CSS' },
   { value: 'tailwind', label: 'Tailwind' },
   { value: 'framer', label: 'Framer' }
@@ -378,18 +378,17 @@ export default function App() {
                 </div>
 
                 <div className="sandbox-stage-foot">
-                  <SegmentedControl
-                    id="sandbox-mode"
-                    role="tablist"
-                    ariaLabel="Sandbox mode"
-                    className="sandbox-mode-toggle"
-                    options={[
-                      { value: 'preview', label: 'Preview' },
-                      { value: 'handles', label: 'Handles' }
-                    ]}
-                    value={showHandles ? 'handles' : 'preview'}
-                    onChange={(v) => setShowHandles(v === 'handles')}
-                  />
+                  <button
+                    type="button"
+                    aria-pressed={showHandles}
+                    className={`handles-pill-btn${showHandles ? ' active' : ''}`}
+                    onClick={() => setShowHandles((v) => !v)}
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                    </svg>
+                    <span>Handles</span>
+                  </button>
                 </div>
             </div>
 

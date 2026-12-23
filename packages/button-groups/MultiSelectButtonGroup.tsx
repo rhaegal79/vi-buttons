@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ButtonGroupSize } from './ButtonGroup';
+import type { ButtonGroupSize, ButtonGroupVariant } from './ButtonGroup';
 import './vi-button-group.css';
 
 export interface MultiSelectOption<T extends string = string> {
@@ -15,7 +15,7 @@ export interface MultiSelectButtonGroupProps<T extends string = string> {
   values: T[];
   onChange: (values: T[]) => void;
   size?: ButtonGroupSize;
-  variant?: 'secondary' | 'outline';
+  variant?: ButtonGroupVariant;
   ariaLabel?: string;
   className?: string;
 }
@@ -25,7 +25,7 @@ export function MultiSelectButtonGroup<T extends string = string>({
   values,
   onChange,
   size = 'md',
-  variant = 'secondary',
+  variant = 'primary',
   ariaLabel = 'Multi-select options',
   className = ''
 }: MultiSelectButtonGroupProps<T>) {

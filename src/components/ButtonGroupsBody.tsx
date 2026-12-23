@@ -10,7 +10,8 @@ import {
   type ButtonGroupVariant
 } from '../../packages/button-groups';
 import { SegmentedControl } from './SegmentedControl';
-import { buildGroupSnippet, type GroupCodeTab, type GroupType } from '../lib/groupSnippets';
+import { buildGroupSnippet, type GroupType } from '../lib/groupSnippets';
+import type { FrameworkTab } from '../lib/snippets';
 
 const FIGMA_GROUPS_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=181-358';
@@ -23,12 +24,12 @@ const GROUP_TYPES: { value: GroupType; label: string }[] = [
   { value: 'pagination', label: 'Pagination' }
 ];
 
-const SIZES: ButtonGroupSize[] = ['sm', 'md', 'lg'];
+const SIZES: ButtonGroupSize[] = ['sm', 'md', 'lg', 'xl'];
 
 const VARIANTS: { value: ButtonGroupVariant; label: string }[] = [
-  { value: 'secondary', label: 'Secondary' },
-  { value: 'outline', label: 'Outline' },
-  { value: 'ghost', label: 'Ghost' }
+  { value: 'primary', label: 'Primary' },
+  { value: 'floating', label: 'Floating' },
+  { value: 'glass', label: 'Glass' }
 ];
 
 const RADIUS_PRESETS = [
@@ -38,12 +39,14 @@ const RADIUS_PRESETS = [
   { label: 'Pill (Full)', value: 9999 }
 ];
 
-const CODE_TABS: { value: GroupCodeTab; label: string }[] = [
-  { value: 'react', label: 'React / JSX' },
-  { value: 'tailwind', label: 'Tailwind / CSS' }
+const CODE_TABS: { value: FrameworkTab; label: string }[] = [
+  { value: 'react', label: 'React' },
+  { value: 'vue', label: 'Vue 3' },
+  { value: 'angular', label: 'Angular' },
+  { value: 'vanilla', label: 'HTML / CSS' },
+  { value: 'tailwind', label: 'Tailwind' },
+  { value: 'framer', label: 'Framer' }
 ];
-
-const TOTAL_PRESETS = [5, 8, 12, 24];
 
 const Icon = ({ path, size = 15 }: { path: string; size?: number }) => (
   <svg
@@ -97,20 +100,20 @@ export interface ButtonGroupsBodyProps {
 export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
   const [groupType, setGroupType] = useState<GroupType>('standard');
   const [size, setSize] = useState<ButtonGroupSize>('md');
-  const [variant, setVariant] = useState<ButtonGroupVariant>('secondary');
+  const [variant, setVariant] = useState<ButtonGroupVariant>('primary');
   const [orientation, setOrientation] = useState<ButtonGroupOrientation>('horizontal');
   const [showIcons, setShowIcons] = useState(true);
   const [disabled, setDisabled] = useState(false);
   const [radius, setRadius] = useState<number>(8);
   const [showHandles, setShowHandles] = useState(false);
-  const [codeTab, setCodeTab] = useState<GroupCodeTab>('react');
+  const [codeTab, setCodeTab] = useState<FrameworkTab>('react');
   const [copied, setCopied] = useState(false);
 
   // Interactive sandbox states
   const [toggleValue, setToggleValue] = useState<'list' | 'grid' | 'board'>('list');
   const [multiValues, setMultiValues] = useState<string[]>(['bold', 'italic']);
   const [page, setPage] = useState(2);
-  const [totalPages, setTotalPages] = useState(12);
+  const totalPages = 12;
 
   // Real-interface showcase interactive states
   const [alignVal, setAlignVal] = useState<'left' | 'center' | 'right'>('left');
@@ -176,7 +179,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
     if (RADIUS_PRESETS[nextIdx].value !== radius) setRadius(RADIUS_PRESETS[nextIdx].value);
   };
 
-  const icSize = size === 'sm' ? 14 : size === 'md' ? 15 : 17;
+  const icSize = size === 'sm' ? 14 : size === 'md' ? 15 : size === 'lg' ? 17 : 18;
   const visualRadius = radius === 9999 ? 24 : radius;
 
   return (
@@ -266,6 +269,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                 {groupType === 'toggle' && (
                   <ToggleButtonGroup
                     size={size}
+                    variant={variant}
                     value={toggleValue}
                     onChange={setToggleValue}
                     layoutId="sandbox-toggle-group"
@@ -295,7 +299,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                 {groupType === 'multi' && (
                   <MultiSelectButtonGroup
                     size={size}
-                    variant={variant === 'ghost' ? 'secondary' : variant}
+                    variant={variant}
                     values={multiValues}
                     onChange={setMultiValues}
                     options={[
@@ -330,7 +334,8 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                     totalPages={totalPages}
                     onPageChange={setPage}
                     size={size}
-                    variant={variant === 'ghost' ? 'secondary' : variant}
+                    variant={variant}
+                    disabled={disabled}
                   />
                 )}
               </motion.div>
@@ -339,7 +344,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                 <button
                   type="button"
                   className="manip-size-bar"
-                  title="Drag horizontally to resize (sm, md, lg)"
+                  title="Drag horizontally to resize (sm, md, lg, xl)"
                   aria-label="Drag to resize group"
                   onPointerDown={onSizeHandleDown}
                   onPointerMove={onSizeHandleMove}
@@ -347,25 +352,52 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                   onPointerCancel={onDragEnd}
                 />
               )}
+
+              {showHandles && (
+                <div className="manip-bottom-bar">
+                  {groupType === 'standard' && (
+                    <button
+                      type="button"
+                      className={`manip-micro-pill${orientation === 'vertical' ? ' active' : ''}`}
+                      onClick={() => setOrientation((o) => (o === 'horizontal' ? 'vertical' : 'horizontal'))}
+                      title="Switch between horizontal and vertical"
+                    >
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" />
+                      </svg>
+                      <span>{orientation === 'vertical' ? 'Vertical' : 'Horizontal'}</span>
+                    </button>
+                  )}
+                  {groupType !== 'pagination' && (
+                    <button
+                      type="button"
+                      className={`manip-micro-pill${showIcons ? ' active' : ''}`}
+                      onClick={() => setShowIcons((v) => !v)}
+                      title="Toggle icons"
+                    >
+                      <span>{showIcons ? 'Icons on' : 'Icons off'}</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="sandbox-stage-foot">
-              <SegmentedControl
-                id="group-sandbox-mode"
-                role="tablist"
-                ariaLabel="Sandbox mode"
-                className="sandbox-mode-toggle"
-                options={[
-                  { value: 'preview', label: 'Preview' },
-                  { value: 'handles', label: 'Handles' }
-                ]}
-                value={showHandles ? 'handles' : 'preview'}
-                onChange={(v) => setShowHandles(v === 'handles')}
-              />
+              <button
+                type="button"
+                aria-pressed={showHandles}
+                className={`handles-pill-btn${showHandles ? ' active' : ''}`}
+                onClick={() => setShowHandles((v) => !v)}
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                </svg>
+                <span>Handles</span>
+              </button>
             </div>
           </div>
 
-          {/* Interactive Controls */}
+          {/* Interactive Controls (Fixed Order & Fixed Height Across Every Type) */}
           <div className="controls-box">
             <div className="ctrl-row">
               <span className="ctrl-label">Type</span>
@@ -380,6 +412,19 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
             </div>
 
             <div className="ctrl-row">
+              <span className="ctrl-label">Style</span>
+              <SegmentedControl
+                id="bg-variant"
+                ariaLabel="Button group style"
+                fill
+                className="style-tabs"
+                options={VARIANTS}
+                value={variant}
+                onChange={setVariant}
+              />
+            </div>
+
+            <div className="ctrl-row">
               <span className="ctrl-label">Size</span>
               <SegmentedControl
                 id="bg-size"
@@ -390,20 +435,6 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                 onChange={setSize}
               />
             </div>
-
-            {groupType !== 'toggle' && (
-              <div className="ctrl-row">
-                <span className="ctrl-label">Style</span>
-                <SegmentedControl
-                  id="bg-variant"
-                  ariaLabel="Button group style"
-                  fill
-                  options={groupType === 'standard' ? VARIANTS : VARIANTS.filter((v) => v.value !== 'ghost')}
-                  value={groupType !== 'standard' && variant === 'ghost' ? 'secondary' : variant}
-                  onChange={setVariant}
-                />
-              </div>
-            )}
 
             <div className="ctrl-row">
               <span className="ctrl-label">Radius</span>
@@ -422,57 +453,19 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
               />
             </div>
 
-            {groupType === 'pagination' ? (
-              <div className="ctrl-row">
-                <span className="ctrl-label">Pages</span>
-                <div className="pag-ctrl-row">
-                  <div className="pag-stepper">
-                    <button
-                      type="button"
-                      className="toggle-chip"
-                      disabled={page <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    >
-                      Prev
-                    </button>
-                    <span className="pag-readout">
-                      {page} / {totalPages}
-                    </span>
-                    <button
-                      type="button"
-                      className="toggle-chip"
-                      disabled={page >= totalPages}
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    >
-                      Next
-                    </button>
-                  </div>
-                  <SegmentedControl
-                    id="bg-total-pages"
-                    ariaLabel="Total pages"
-                    options={TOTAL_PRESETS.map((n) => ({ value: String(n), label: `${n}` }))}
-                    value={String(totalPages)}
-                    onChange={(v) => {
-                      const nextTotal = Number(v);
-                      setTotalPages(nextTotal);
-                      if (page > nextTotal) setPage(nextTotal);
-                    }}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div className="ctrl-row">
-                <span className="ctrl-label">Options</span>
-                <div className="group-options-grid">
-                  {groupType === 'standard' && (
-                    <button
-                      type="button"
-                      className={`toggle-chip${orientation === 'vertical' ? ' active' : ''}`}
-                      onClick={() => setOrientation((o) => (o === 'horizontal' ? 'vertical' : 'horizontal'))}
-                    >
-                      {orientation === 'vertical' ? 'Vertical' : 'Horizontal'}
-                    </button>
-                  )}
+            <div className="ctrl-row">
+              <span className="ctrl-label">Options</span>
+              <div className="group-options-grid">
+                {groupType === 'standard' && (
+                  <button
+                    type="button"
+                    className={`toggle-chip${orientation === 'vertical' ? ' active' : ''}`}
+                    onClick={() => setOrientation((o) => (o === 'horizontal' ? 'vertical' : 'horizontal'))}
+                  >
+                    {orientation === 'vertical' ? 'Vertical' : 'Horizontal'}
+                  </button>
+                )}
+                {groupType !== 'pagination' && (
                   <button
                     type="button"
                     className={`toggle-chip${showIcons ? ' active' : ''}`}
@@ -480,16 +473,16 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                   >
                     Icons
                   </button>
-                  <button
-                    type="button"
-                    className={`toggle-chip${disabled ? ' active' : ''}`}
-                    onClick={() => setDisabled((v) => !v)}
-                  >
-                    Disabled
-                  </button>
-                </div>
+                )}
+                <button
+                  type="button"
+                  className={`toggle-chip${disabled ? ' active' : ''}`}
+                  onClick={() => setDisabled((v) => !v)}
+                >
+                  Disabled
+                </button>
               </div>
-            )}
+            </div>
           </div>
         </div>
 
@@ -500,7 +493,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
             role="tablist"
             ariaLabel="Code format"
             fill
-            className="code-tabs"
+            className="code-tabs fw-tabs"
             options={CODE_TABS}
             value={codeTab}
             onChange={setCodeTab}

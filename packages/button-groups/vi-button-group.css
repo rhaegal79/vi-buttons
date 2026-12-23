@@ -4,12 +4,45 @@
 .vi-bg-group {
   --vi-group-radius: var(--radius-default, var(--vi-radius-default, 8px));
   --vi-group-inner-radius: clamp(0px, calc(var(--vi-group-radius) - 3px), 9999px);
+  position: relative;
   display: inline-flex;
   align-items: stretch;
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
   border-radius: var(--vi-group-radius);
   overflow: hidden;
   transition: border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vi-bg-group--draggable,
+.vi-seg-group {
+  touch-action: none;
+}
+
+.vi-bg-group--draggable.is-dragging,
+.vi-bg-group--draggable.is-dragging .vi-bg-item,
+.vi-seg-group.is-dragging,
+.vi-seg-group.is-dragging .vi-seg-item {
+  cursor: grabbing !important;
+}
+
+/* Continuous Draggable Active Pill Indicator (Shared by Toggle & Pagination) */
+.vi-drag-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: var(--vi-group-inner-radius);
+  background: var(--toggle-active-bg, var(--vi-bg-surface));
+  border: 1px solid var(--toggle-active-border, var(--vi-border-default));
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+.vi-bg-group--floating .vi-drag-pill,
+.vi-seg-group--floating .vi-drag-pill {
+  background: var(--toggle-track-bg, var(--vi-bg-tertiary));
+  border-color: var(--vi-border-default);
 }
 
 .vi-bg-group--horizontal {
@@ -20,36 +53,47 @@
   flex-direction: column;
 }
 
-.vi-bg-group--secondary {
+.vi-bg-group--primary {
+  background: var(--toggle-track-bg, var(--vi-bg-tertiary));
+  border: 1px solid transparent;
+  padding: 3px;
+  gap: 2px;
+}
+
+.vi-bg-group--floating {
   background: var(--vi-bg-surface);
   border: 1px solid var(--vi-border-default);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  padding: 3px;
+  gap: 2px;
 }
 
-.vi-bg-group--outline {
-  background: transparent;
-  border: 1px solid var(--vi-border-strong);
+[data-theme='light'] .vi-bg-group--floating {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-.vi-bg-group--ghost {
-  background: transparent;
-  border: 1px solid transparent;
+.vi-bg-group--floating .vi-bg-item[data-active='true'],
+.vi-bg-group--floating .vi-bg-item--pag .vi-seg-indicator {
+  background: var(--toggle-track-bg, var(--vi-bg-tertiary));
+  border-color: var(--vi-border-default);
 }
 
-/* Shared 1px Hairline Dividers (Zero Double Borders) */
-.vi-bg-group--horizontal > .vi-bg-item + .vi-bg-item {
-  border-left: 1px solid var(--vi-border-default);
+.vi-bg-group--glass {
+  background: color-mix(in srgb, var(--vi-bg-surface) 70%, transparent);
+  border: 1px solid var(--vi-border-default);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 3px;
+  gap: 2px;
 }
 
-.vi-bg-group--vertical > .vi-bg-item + .vi-bg-item {
-  border-top: 1px solid var(--vi-border-default);
-}
-
-.vi-bg-group--ghost.vi-bg-group--horizontal > .vi-bg-item + .vi-bg-item {
-  border-left-color: var(--vi-border-default);
-}
-
-.vi-bg-group--ghost.vi-bg-group--vertical > .vi-bg-item + .vi-bg-item {
-  border-top-color: var(--vi-border-default);
+/* Remove harsh inner vertical dividers so groups match the clean inset track aesthetic */
+.vi-bg-group--horizontal > .vi-bg-item + .vi-bg-item,
+.vi-bg-group--vertical > .vi-bg-item + .vi-bg-item,
+.vi-bg-group--horizontal > .vi-bg-ellipsis + .vi-bg-item,
+.vi-bg-group--horizontal > .vi-bg-item + .vi-bg-ellipsis {
+  border-left: 0;
+  border-top: 0;
 }
 
 /* Atomic Connected Button Group Item */
@@ -59,21 +103,23 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 0;
-  border-radius: 0;
+  border: 1px solid transparent;
+  border-radius: var(--vi-group-inner-radius);
   margin: 0;
   background: transparent;
-  color: var(--vi-text-primary);
+  color: var(--text-secondary, var(--vi-text-disabled));
   font-family: inherit;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
   outline: none;
   transition:
-    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
     color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 120ms ease-out,
     transform 110ms ease-out;
 }
@@ -84,11 +130,10 @@
 }
 
 .vi-bg-item:hover:not(:disabled):not([data-active='true']) {
-  background: var(--vi-bg-surface-hover);
+  color: var(--text-strong, var(--vi-text-primary));
 }
 
 .vi-bg-item:active:not(:disabled) {
-  background: var(--vi-bg-tertiary);
   transform: scale(0.985);
 }
 
@@ -98,12 +143,25 @@
 }
 
 .vi-bg-item[data-active='true'] {
-  background: var(--vi-bg-brand);
-  color: var(--vi-text-on-brand);
+  background: var(--toggle-active-bg, var(--vi-bg-surface));
+  border-color: var(--toggle-active-border, var(--vi-border-default));
+  color: var(--toggle-active-text, var(--vi-text-primary));
+  font-weight: 600;
+}
+
+.vi-bg-item--pag[data-active='true'],
+.vi-bg-item--pag[data-active='true']:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+}
+
+.vi-bg-item--pag .vi-seg-indicator {
+  background: var(--toggle-active-bg, var(--vi-bg-surface));
+  border-color: var(--toggle-active-border, var(--vi-border-default));
 }
 
 .vi-bg-item[data-active='true']:hover:not(:disabled) {
-  background: var(--vi-bg-brand-hover);
+  background: var(--toggle-active-bg, var(--vi-bg-surface));
 }
 
 .vi-bg-item:disabled {
@@ -115,27 +173,35 @@
 
 /* Sizes (Apple HIG 44px Mobile Hit Target at lg) */
 .vi-bg-group--sm .vi-bg-item {
-  height: 32px;
-  min-width: 32px;
-  padding: 0 12px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 11px;
   font-size: 12px;
   gap: 6px;
 }
 
 .vi-bg-group--md .vi-bg-item {
-  height: 40px;
-  min-width: 40px;
+  height: 34px;
+  min-width: 34px;
   padding: 0 14px;
-  font-size: 13.5px;
+  font-size: 13px;
   gap: 8px;
 }
 
 .vi-bg-group--lg .vi-bg-item {
-  height: 44px;
-  min-width: 44px;
+  height: 38px;
+  min-width: 38px;
   padding: 0 16px;
-  font-size: 14.5px;
+  font-size: 14px;
   gap: 8px;
+}
+
+.vi-bg-group--xl .vi-bg-item {
+  height: 42px;
+  min-width: 42px;
+  padding: 0 18px;
+  font-size: 14.5px;
+  gap: 9px;
 }
 
 .vi-bg-item--icon-only {
@@ -184,8 +250,9 @@
   color: var(--vi-text-primary);
 }
 
-.vi-seg-item[aria-checked='true'] {
-  color: var(--vi-text-primary);
+.vi-seg-item[aria-checked='true'],
+.vi-seg-item[data-highlighted='true'] {
+  color: var(--toggle-active-text, var(--vi-text-primary));
   font-weight: 600;
 }
 
@@ -231,10 +298,51 @@
   font-size: 13px;
 }
 
+.vi-seg-group--primary {
+  background: var(--toggle-track-bg, var(--vi-bg-tertiary));
+  border-color: transparent;
+}
+
+.vi-seg-group--primary .vi-seg-indicator {
+  background: var(--toggle-active-bg, var(--vi-bg-surface));
+  border-color: var(--toggle-active-border, var(--vi-border-default));
+}
+
+.vi-seg-group--primary .vi-seg-item[aria-checked='true'] {
+  color: var(--toggle-active-text, var(--vi-text-primary));
+}
+
+.vi-seg-group--floating {
+  background: var(--vi-bg-surface);
+  border-color: var(--vi-border-default);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+[data-theme='light'] .vi-seg-group--floating {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.vi-seg-group--floating .vi-seg-indicator {
+  background: var(--toggle-track-bg, var(--vi-bg-tertiary));
+  border-color: var(--vi-border-default);
+}
+
+.vi-seg-group--glass {
+  background: color-mix(in srgb, var(--vi-bg-surface) 65%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
 .vi-seg-group--lg .vi-seg-item {
   height: 38px;
   padding: 0 16px;
   font-size: 14px;
+}
+
+.vi-seg-group--xl .vi-seg-item {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 14.5px;
 }
 
 /* ==========================================================================
@@ -251,14 +359,10 @@
   font-weight: 600;
 }
 
-.vi-bg-group--horizontal > .vi-bg-ellipsis + .vi-bg-item,
-.vi-bg-group--horizontal > .vi-bg-item + .vi-bg-ellipsis {
-  border-left: 1px solid var(--vi-border-default);
-}
-
-.vi-bg-group--sm .vi-bg-ellipsis { height: 32px; min-width: 32px; font-size: 12px; }
-.vi-bg-group--md .vi-bg-ellipsis { height: 40px; min-width: 40px; font-size: 13.5px; }
-.vi-bg-group--lg .vi-bg-ellipsis { height: 44px; min-width: 44px; font-size: 14.5px; }
+.vi-bg-group--sm .vi-bg-ellipsis { height: 26px; min-width: 26px; font-size: 12px; }
+.vi-bg-group--md .vi-bg-ellipsis { height: 34px; min-width: 34px; font-size: 13px; }
+.vi-bg-group--lg .vi-bg-ellipsis { height: 38px; min-width: 38px; font-size: 14px; }
+.vi-bg-group--xl .vi-bg-ellipsis { height: 42px; min-width: 42px; font-size: 14.5px; }
 
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {

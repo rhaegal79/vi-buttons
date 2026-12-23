@@ -1,5 +1,13 @@
-import { useRef, useState, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode
+} from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export interface SegOption<T extends string | number> {
   value: T;
@@ -21,9 +29,9 @@ interface SegmentedControlProps<T extends string | number> {
 
 const SPRING_THUMB = {
   type: 'spring' as const,
-  stiffness: 520,
-  damping: 36,
-  mass: 0.7
+  stiffness: 480,
+  damping: 34,
+  mass: 0.65
 };
 
 export function SegmentedControl<T extends string | number>({
@@ -36,22 +44,153 @@ export function SegmentedControl<T extends string | number>({
   className = '',
   role = 'group'
 }: SegmentedControlProps<T>) {
+  const prefersReduced = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
-  const [dragging, setDragging] = useState(false);
+  const btnRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const selectFromClientX = (clientX: number) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const totalW = el.scrollWidth || rect.width;
-    const x = clientX - rect.left + el.scrollLeft;
-    const ratio = Math.max(0, Math.min(0.9999, x / totalW));
-    const idx = Math.floor(ratio * options.length);
-    const next = options[idx];
-    if (next && next.value !== value) {
-      onChange(next.value);
+  const [dragging, setDragging] = useState(false);
+  const [isSingleRow, setIsSingleRow] = useState(true);
+  const [pill, setPill] = useState<{ x: number; width: number } | null>(null);
+  const [previewIdx, setPreviewIdx] = useState<number | null>(null);
+
+  const dragMeta = useRef<{
+    pointerId: number;
+    startX: number;
+    moved: boolean;
+    pillW: number;
+    rects: { idx: number; left: number; width: number; center: number }[];
+    minX: number;
+    lastX: number;
+  } | null>(null);
+
+  const activeIdx = Math.max(
+    0,
+    options.findIndex((o) => o.value === value)
+  );
+
+  const measureRects = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return [];
+    const tRect = track.getBoundingClientRect();
+    const borderL = track.clientLeft || 0;
+    const out: { idx: number; left: number; width: number; center: number }[] = [];
+    options.forEach((_, idx) => {
+      const el = btnRefs.current[idx];
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const left = r.left - tRect.left - borderL;
+      out.push({ idx, left, width: r.width, center: left + r.width / 2 });
+    });
+    return out;
+  }, [options]);
+
+  const syncPill = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const single = track.getBoundingClientRect().height <= 48;
+    setIsSingleRow(single);
+    if (!single) return;
+    const activeEl = btnRefs.current[activeIdx];
+    if (!activeEl) return;
+    const tRect = track.getBoundingClientRect();
+    const r = activeEl.getBoundingClientRect();
+    setPill({ x: r.left - tRect.left - (track.clientLeft || 0), width: r.width });
+  }, [activeIdx]);
+
+  useLayoutEffect(() => {
+    if (!dragging) syncPill();
+  }, [syncPill, dragging, options]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (!dragging) syncPill();
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [dragging, syncPill]);
+
+  const findNearest = (centerX: number, rects: { idx: number; left: number; width: number; center: number }[]) => {
+    let best = rects[0];
+    let bestDist = Infinity;
+    for (const r of rects) {
+      const d = Math.abs(r.center - centerX);
+      if (d < bestDist) {
+        bestDist = d;
+        best = r;
+      }
+    }
+    return best;
+  };
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || !isSingleRow) return;
+    const rects = measureRects();
+    if (!rects.length) return;
+    const activeRect = rects.find((r) => r.idx === activeIdx) ?? rects[0];
+    dragMeta.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      moved: false,
+      pillW: activeRect.width,
+      rects,
+      minX: rects[0].left,
+      lastX: activeRect.left
+    };
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const meta = dragMeta.current;
+    const track = trackRef.current;
+    if (!meta || !track) return;
+
+    if (!meta.moved && Math.abs(e.clientX - meta.startX) > 3) {
+      meta.moved = true;
+      setDragging(true);
+      track.setPointerCapture(meta.pointerId);
+    }
+    if (!meta.moved) return;
+
+    const tRect = track.getBoundingClientRect();
+    const localX = e.clientX - tRect.left - (track.clientLeft || 0);
+    const nearest = findNearest(localX, meta.rects);
+    const w = nearest ? nearest.width : meta.pillW;
+    const last = meta.rects[meta.rects.length - 1];
+    const maxX = Math.max(meta.minX, last.left + last.width - w);
+    const clampedX = Math.max(meta.minX, Math.min(maxX, localX - w / 2));
+
+    meta.lastX = clampedX;
+    meta.pillW = w;
+    setPill({ x: clampedX, width: w });
+    if (nearest) setPreviewIdx(nearest.idx);
+  };
+
+  const finishDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const meta = dragMeta.current;
+    const track = trackRef.current;
+    if (!meta) return;
+
+    if (meta.moved) {
+      if (track && track.hasPointerCapture(meta.pointerId)) {
+        track.releasePointerCapture(meta.pointerId);
+      }
+      const center = meta.lastX + meta.pillW / 2;
+      const nearest = findNearest(center, meta.rects);
+      setDragging(false);
+      setPreviewIdx(null);
+      dragMeta.current = null;
+      if (nearest) {
+        onChange(options[nearest.idx].value);
+        setPill({ x: nearest.left, width: nearest.width });
+      } else {
+        syncPill();
+      }
+      e.preventDefault();
+    } else {
+      dragMeta.current = null;
     }
   };
+
+  const highlightedIdx = dragging && previewIdx !== null ? previewIdx : activeIdx;
 
   return (
     <div
@@ -59,36 +198,43 @@ export function SegmentedControl<T extends string | number>({
       role={role}
       aria-label={ariaLabel}
       className={`pill-switch${fill ? ' pill-switch-fill' : ''}${dragging ? ' is-dragging' : ''} ${className}`.trim()}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        // Skip horizontal scrub when rendered as a multi-row 2D grid on mobile
-        if (e.currentTarget.getBoundingClientRect().height > 48) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        setDragging(true);
-        selectFromClientX(e.clientX);
-      }}
-      onPointerMove={(e) => {
-        if (!dragging) return;
-        selectFromClientX(e.clientX);
-      }}
-      onPointerUp={() => setDragging(false)}
-      onPointerCancel={() => setDragging(false)}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
     >
-      {options.map((opt) => {
-        const isActive = opt.value === value;
+      {isSingleRow && pill && (
+        <motion.span
+          aria-hidden="true"
+          className="pill-opt-thumb pill-opt-thumb-floating"
+          initial={false}
+          animate={{
+            x: pill.x,
+            width: pill.width,
+            scale: dragging ? 1.03 : 1
+          }}
+          transition={dragging || prefersReduced ? { duration: 0 } : SPRING_THUMB}
+        />
+      )}
+
+      {options.map((opt, idx) => {
+        const isActive = idx === highlightedIdx;
         return (
           <button
             key={String(opt.value)}
+            ref={(el) => {
+              btnRefs.current[idx] = el;
+            }}
             type="button"
             role={role === 'tablist' ? 'tab' : undefined}
-            aria-selected={role === 'tablist' ? isActive : undefined}
-            aria-pressed={role === 'group' ? isActive : undefined}
+            aria-selected={role === 'tablist' ? opt.value === value : undefined}
+            aria-pressed={role === 'group' ? opt.value === value : undefined}
             title={opt.title}
             aria-label={opt.ariaLabel}
             className={`pill-opt${isActive ? ' active' : ''}`}
             onClick={() => onChange(opt.value)}
           >
-            {isActive && (
+            {!isSingleRow && opt.value === value && (
               <motion.span
                 layoutId={`seg-thumb-${id}`}
                 className="pill-opt-thumb"

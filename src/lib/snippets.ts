@@ -1,6 +1,6 @@
 import type { ButtonSize, ButtonStyle } from '../../packages/react/ViButton';
 
-export type FrameworkTab = 'react' | 'vue' | 'svelte' | 'vanilla' | 'tailwind' | 'framer';
+export type FrameworkTab = 'react' | 'vue' | 'angular' | 'vanilla' | 'tailwind' | 'framer';
 
 export interface SnippetConfig {
   variant: ButtonStyle;
@@ -51,14 +51,23 @@ import ViButton from './packages/vue/ViButton.vue';
 </template>`;
   }
 
-  if (fw === 'svelte') {
-    return `<script lang="ts">
-  import ViButton from './packages/svelte/ViButton.svelte';
-</script>
+  if (fw === 'angular') {
+    return `import { Component } from '@angular/core';
+import { ViButtonComponent } from './packages/angular/vi-button.component';
 
-<ViButton variant="${variant}" size="${iconOnly ? iconSz : size}"${iconOnly ? ' iconOnly' : ''}${loading ? ' loading' : ''}${disabled ? ' disabled' : ''}>
-  ${iconOnly ? '<PlusIcon />' : loading ? 'Saving…' : label}
-</ViButton>`;
+@Component({
+  standalone: true,
+  imports: [ViButtonComponent],
+  template: \`
+    <vi-button
+      variant="${variant}"
+      size="${iconOnly ? iconSz : size}"${iconOnly ? '\n      [iconOnly]="true"' : ''}${loading ? '\n      [loading]="true"' : ''}${disabled ? '\n      [disabled]="true"' : ''}
+    >
+      ${iconOnly ? '<span class="vi-icon"></span>' : loading ? 'Loading…' : label}
+    </vi-button>
+  \`
+})
+export class ExampleComponent {}`;
   }
 
   if (fw === 'vanilla') {

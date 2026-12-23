@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import './vi-button-group.css';
 
-export type ButtonGroupSize = 'sm' | 'md' | 'lg';
+export type ButtonGroupSize = 'sm' | 'md' | 'lg' | 'xl';
 export type ButtonGroupOrientation = 'horizontal' | 'vertical';
-export type ButtonGroupVariant = 'secondary' | 'outline' | 'ghost';
+export type ButtonGroupVariant = 'primary' | 'floating' | 'glass';
 
 export interface ButtonGroupAction {
   id: string;
@@ -28,7 +28,7 @@ export function ButtonGroup({
   items,
   orientation = 'horizontal',
   size = 'md',
-  variant = 'secondary',
+  variant = 'primary',
   ariaLabel = 'Action group',
   className = ''
 }: ButtonGroupProps) {
