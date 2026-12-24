@@ -318,9 +318,9 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  margin-right: -4px;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
   padding: 0;
   border: 0;
   border-radius: 9999px;
@@ -352,18 +352,19 @@
 }
 
 .vi-input-action > svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 
 .vi-input-control--sm .vi-input-action {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  margin-right: -5px;
 }
 
 .vi-input-control--sm .vi-input-action > svg {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
 }
 
 /* ==========================================================================
@@ -390,7 +391,28 @@
     background-color var(--vi-dur-exit) var(--vi-ease),
     border-color var(--vi-dur-exit) var(--vi-ease),
     box-shadow var(--vi-dur-exit) var(--vi-ease),
+    min-height var(--vi-dur-enter) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
+    font-size var(--vi-dur-enter) var(--vi-ease),
     border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-textarea-el--sm {
+  min-height: 72px;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+.vi-textarea-el--md {
+  min-height: 92px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.vi-textarea-el--lg {
+  min-height: 116px;
+  padding: 14px 16px;
+  font-size: 15px;
 }
 
 .vi-textarea-el::placeholder {

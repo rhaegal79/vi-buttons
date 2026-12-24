@@ -42,17 +42,48 @@ const CloseGlyph = () => (
   </svg>
 );
 
-const EyeGlyph = ({ open }: { open: boolean }) =>
-  open ? (
+const UPPER_LID_OPEN = 'M4 12 C7.2 7.2 16.8 7.2 20 12';
+const UPPER_LID_CLOSED = 'M4 12.2 C7.2 15.8 16.8 15.8 20 12.2';
+const LOWER_LID_OPEN = 'M4 12 C7.2 16.8 16.8 16.8 20 12';
+
+const EyeGlyph = ({ open }: { open: boolean }) => {
+  const tr = {
+    duration: open ? VI_DURATION_ENTER : VI_DURATION_EXIT,
+    ease: VI_EASE
+  };
+
+  return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  ) : (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20" />
+      <motion.path
+        initial={false}
+        animate={{ d: open ? UPPER_LID_OPEN : UPPER_LID_CLOSED }}
+        transition={tr}
+      />
+      <motion.path
+        initial={false}
+        animate={{
+          d: open ? LOWER_LID_OPEN : UPPER_LID_CLOSED,
+          opacity: open ? 1 : 0
+        }}
+        transition={tr}
+      />
+      <motion.circle
+        cx="12"
+        cy="12"
+        r="2.2"
+        fill="currentColor"
+        stroke="none"
+        initial={false}
+        animate={{
+          scale: open ? 1 : 0.2,
+          opacity: open ? 1 : 0,
+          y: open ? 0 : 2
+        }}
+        transition={tr}
+      />
     </svg>
   );
+};
 
 export function ViInput({
   variant = 'outline',
@@ -168,17 +199,7 @@ export function ViInput({
             aria-pressed={showPassword}
             onClick={() => setShowPassword((v) => !v)}
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={showPassword ? 'open' : 'closed'}
-                style={{ display: 'inline-flex', width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
-                initial={{ opacity: 0, scale: 0.76 }}
-                animate={{ opacity: 1, scale: 1, transition: swapEnter }}
-                exit={{ opacity: 0, scale: 0.76, transition: swapExit }}
-              >
-                <EyeGlyph open={showPassword} />
-              </motion.span>
-            </AnimatePresence>
+            <EyeGlyph open={showPassword} />
           </button>
         )}
 

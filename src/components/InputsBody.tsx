@@ -119,7 +119,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
     dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: SIZES.indexOf(size) };
   };
   const onSizeMove = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (!dragOrigin.current || isTextarea) return;
+    if (!dragOrigin.current) return;
     const step = Math.round((e.clientX - dragOrigin.current.x) / 28);
     const next = SIZES[Math.max(0, Math.min(SIZES.length - 1, dragOrigin.current.startIdx + step))];
     if (next !== size) setSize(next);
@@ -236,6 +236,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 {isTextarea ? (
                   <ViTextarea
                     variant={variant}
+                    size={size}
                     status={status}
                     label={showLabel ? meta.label : undefined}
                     placeholder={meta.placeholder}
@@ -271,7 +272,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
               {/* Layer 2 (+40ms): Right Edge Size Drag Bar */}
               <AnimatePresence>
-                {showHandles && !isTextarea && (
+                {showHandles && (
                   <motion.div
                     key="size"
                     className="manip-size-bar-wrap"

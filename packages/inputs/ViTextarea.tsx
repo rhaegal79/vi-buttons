@@ -1,9 +1,10 @@
 import { useId, useState, type TextareaHTMLAttributes } from 'react';
-import type { InputStatus, InputStyle } from './ViInput';
+import type { InputSize, InputStatus, InputStyle } from './ViInput';
 import './vi-input.css';
 
 export interface ViTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   variant?: InputStyle;
+  size?: InputSize;
   status?: InputStatus;
   label?: string;
   helperText?: string;
@@ -15,6 +16,7 @@ export interface ViTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElem
 
 export function ViTextarea({
   variant = 'outline',
+  size = 'md',
   status = 'default',
   label,
   helperText,
@@ -51,7 +53,7 @@ export function ViTextarea({
   };
 
   return (
-    <div className={`vi-field ${containerClassName}`.trim()} data-disabled={disabled || undefined}>
+    <div className={`vi-field vi-field--${size} ${containerClassName}`.trim()} data-disabled={disabled || undefined}>
       {(label || showCount) && (
         <div className="vi-field__label-row">
           {label ? (
@@ -83,7 +85,7 @@ export function ViTextarea({
         aria-describedby={message ? hintId : undefined}
         data-invalid={isError || undefined}
         data-valid={isSuccess || undefined}
-        className={`vi-textarea-el vi-textarea-el--${variant} ${className}`.trim()}
+        className={`vi-textarea-el vi-textarea-el--${variant} vi-textarea-el--${size} ${className}`.trim()}
         {...rest}
       />
 

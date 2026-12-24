@@ -71,7 +71,8 @@ export function buildInputSnippet(tab: FrameworkTab, s: InputSnippetState): stri
       return `import { ViTextarea } from './packages/inputs';
 
 <ViTextarea
-  variant="${s.variant}"${s.status !== 'default' ? `\n  status="${s.status}"` : ''}${s.showLabel ? `\n  label="${m.label}"` : ''}
+  variant="${s.variant}"
+  size="${s.size}"${s.status !== 'default' ? `\n  status="${s.status}"` : ''}${s.showLabel ? `\n  label="${m.label}"` : ''}
   placeholder="${m.placeholder}"${statusMsg ? `\n  ${statusMsg}` : ''}
   showCount
   maxLength={180}${s.disabled ? '\n  disabled' : ''}
@@ -99,7 +100,8 @@ const notes = ref('');
 <template>
   <ViTextarea
     v-model="notes"
-    variant="${s.variant}"${s.status !== 'default' ? `\n    status="${s.status}"` : ''}${s.showLabel ? `\n    label="${m.label}"` : ''}
+    variant="${s.variant}"
+    size="${s.size}"${s.status !== 'default' ? `\n    status="${s.status}"` : ''}${s.showLabel ? `\n    label="${m.label}"` : ''}
     placeholder="${m.placeholder}"${s.disabled ? '\n    disabled' : ''}
   />
 </template>`;
@@ -133,7 +135,8 @@ import { ${comp} } from './packages/angular/${isTextarea ? 'vi-textarea' : 'vi-i
   imports: [${comp}],
   template: \`
     <${tag}${isTextarea ? '' : `\n      type="${s.kind}"`}
-      variant="${s.variant}"${isTextarea ? '' : `\n      size="${s.size}"`}${s.status !== 'default' ? `\n      status="${s.status}"` : ''}${s.showLabel ? `\n      label="${m.label}"` : ''}
+      variant="${s.variant}"
+      size="${s.size}"${s.status !== 'default' ? `\n      status="${s.status}"` : ''}${s.showLabel ? `\n      label="${m.label}"` : ''}
       placeholder="${m.placeholder}"${s.disabled ? '\n      [disabled]="true"' : ''}
     ></${tag}>
   \`
@@ -146,9 +149,9 @@ export class ExampleComponent {}`;
     if (isTextarea) {
       return `<!-- Include packages/inputs/vi-input.css -->
 <!-- Set --vi-radius-default: ${rVal}px -->
-<div class="vi-field"${s.disabled ? ' data-disabled="true"' : ''}>${s.showLabel ? `\n  <label class="vi-field__label">${m.label}</label>` : ''}
+<div class="vi-field vi-field--${s.size}"${s.disabled ? ' data-disabled="true"' : ''}>${s.showLabel ? `\n  <label class="vi-field__label">${m.label}</label>` : ''}
   <textarea
-    class="vi-textarea-el vi-textarea-el--${s.variant}"
+    class="vi-textarea-el vi-textarea-el--${s.variant} vi-textarea-el--${s.size}"
     placeholder="${m.placeholder}"${s.status === 'error' ? '\n    data-invalid="true" aria-invalid="true"' : s.status === 'success' ? '\n    data-valid="true"' : ''}${s.disabled ? '\n    disabled' : ''}
   ></textarea>
 </div>`;
@@ -176,11 +179,12 @@ export class ExampleComponent {}`;
           : 'focus:border-zinc-500';
     const r = twRadius(s.radius, isTextarea);
     if (isTextarea) {
+      const taSize = s.size === 'sm' ? 'min-h-[72px] px-3 py-2.5 text-xs' : s.size === 'md' ? 'min-h-[92px] px-3.5 py-3 text-sm' : 'min-h-[116px] px-4 py-3.5 text-[15px]';
       return `<!-- Vi Textarea (Tailwind) -->
 <div class="flex flex-col gap-1.5 w-full">${s.showLabel ? `\n  <label class="text-[13px] font-semibold">${m.label}</label>` : ''}
   <textarea
     placeholder="${m.placeholder}"${s.disabled ? '\n    disabled' : ''}
-    class="w-full min-h-[92px] p-3.5 text-sm border outline-none ${r} ${surf} ${borderStatus} transition-colors duration-[140ms] focus:duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] disabled:opacity-50"
+    class="w-full border outline-none ${taSize} ${r} ${surf} ${borderStatus} transition-colors duration-[140ms] focus:duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] disabled:opacity-50"
   ></textarea>
 </div>`;
     }
@@ -196,7 +200,8 @@ export class ExampleComponent {}`;
 
   return `// Paste into Framer Assets -> Code
 <${isTextarea ? 'ViTextarea' : 'ViInput'}${isTextarea ? '' : `\n  type="${s.kind}"`}
-  variant="${s.variant}"${isTextarea ? '' : `\n  size="${s.size}"`}
+  variant="${s.variant}"
+  size="${s.size}"
   status="${s.status}"
   label={${s.showLabel ? `"${m.label}"` : '""'}}
   placeholder="${m.placeholder}"

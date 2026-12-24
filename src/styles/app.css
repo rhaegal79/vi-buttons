@@ -840,7 +840,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+  box-shadow: none;
   transition:
     border-color var(--vi-dur-exit) var(--vi-ease) 0ms,
     color var(--vi-dur-exit) var(--vi-ease) 0ms,
