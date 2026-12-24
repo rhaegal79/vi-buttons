@@ -138,6 +138,8 @@
   font-weight: 600;
   letter-spacing: -0.005em;
   line-height: 1;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
   white-space: nowrap;
   border: 1px solid transparent;
   border-radius: var(--vi-badge-radius);

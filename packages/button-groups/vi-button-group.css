@@ -109,6 +109,8 @@
   cursor: pointer;
   user-select: none;
   outline: none;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),
     border-color var(--vi-dur-exit) var(--vi-ease),
@@ -267,6 +269,8 @@
   cursor: pointer;
   user-select: none;
   outline: none;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
   transition:
     color var(--vi-dur-exit) var(--vi-ease),
     opacity var(--vi-dur-exit) var(--vi-ease),

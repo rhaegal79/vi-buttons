@@ -86,6 +86,8 @@
   white-space: nowrap;
   text-decoration: none;
   outline: none;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
   /* Base rule = exit timing (140ms) for interactive states; geometry morphs enter in 220ms */
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),

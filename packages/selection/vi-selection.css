@@ -112,6 +112,8 @@
   font-weight: 600;
   letter-spacing: -0.005em;
   color: var(--vi-sel-text-primary);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
   transition: color var(--vi-dur-exit) var(--vi-ease);
 }
 
