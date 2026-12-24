@@ -22,7 +22,7 @@ import type { FrameworkTab } from '../lib/snippets';
 
 const FIGMA_GROUPS_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=181-358';
-const GITHUB_GROUPS_URL = 'https://github.com/rhaegal79/vi-buttons/tree/main/packages/button-groups';
+const GITHUB_GROUPS_URL = 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/button-groups';
 
 const GROUP_TYPES: { value: GroupType; label: string }[] = [
   { value: 'standard', label: 'Standard' },

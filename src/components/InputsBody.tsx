@@ -28,7 +28,7 @@ import type { FrameworkTab } from '../lib/snippets';
 
 const FIGMA_INPUTS_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=227-2';
-const GITHUB_INPUTS_URL = 'https://github.com/rhaegal79/vi-buttons/tree/main/packages/inputs';
+const GITHUB_INPUTS_URL = 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/inputs';
 
 const INPUT_KINDS: { value: InputKind; label: string }[] = [
   { value: 'text', label: 'Text' },

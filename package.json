@@ -1,9 +1,9 @@
 {
-  "name": "vi-buttons",
+  "name": "vi-design-system",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Vi Buttons — Apple HIG compliant, token-bound button system for React, Vue, Svelte, Tailwind, Vanilla CSS, and Framer.",
+  "description": "Vi Design System: token-bound monochrome UI components (Buttons, Button Groups, Badges, Inputs, Checkboxes & Radios) for React, Vue 3, Angular, Tailwind, HTML/CSS, and Framer.",
   "scripts": {
     "dev": "vite --port 5174",
     "build": "tsc && vite build",

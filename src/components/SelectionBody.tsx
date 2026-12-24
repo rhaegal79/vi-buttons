@@ -25,7 +25,7 @@ import type { FrameworkTab } from '../lib/snippets';
 
 const FIGMA_SELECTION_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=253-2';
-const GITHUB_SELECTION_URL = 'https://github.com/rhaegal79/vi-buttons/tree/main/packages/selection';
+const GITHUB_SELECTION_URL = 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/selection';
 
 const SELECTION_KINDS: { value: SelectionKind; label: string }[] = [
   { value: 'checkbox', label: 'Checkbox' },

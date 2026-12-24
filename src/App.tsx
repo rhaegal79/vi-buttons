@@ -25,7 +25,7 @@ import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
 const FIGMA_BUTTONS_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=159-358';
-const GITHUB_URL = 'https://github.com/rhaegal79/vi-buttons';
+const GITHUB_URL = 'https://github.com/rhaegal79/vi-design-system';
 
 const STYLES: { value: ButtonStyle; label: string }[] = [
   { value: 'primary', label: 'Primary' },
@@ -789,14 +789,18 @@ export default function App() {
             ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=181-358'
             : docPage === 'inputs'
               ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=227-2'
-              : FIGMA_BUTTONS_URL
+              : docPage === 'checkboxes'
+                ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=253-2'
+                : FIGMA_BUTTONS_URL
         }
         githubUrl={
           docPage === 'button-groups'
-            ? 'https://github.com/rhaegal79/vi-buttons/tree/main/packages/button-groups'
+            ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/button-groups'
             : docPage === 'inputs'
-              ? 'https://github.com/rhaegal79/vi-buttons/tree/main/packages/inputs'
-              : GITHUB_URL
+              ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/inputs'
+              : docPage === 'checkboxes'
+                ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/selection'
+                : GITHUB_URL
         }
       />
 

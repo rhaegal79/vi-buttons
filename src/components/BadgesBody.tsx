@@ -20,7 +20,7 @@ import { buildBadgeSnippet } from '../lib/badgeSnippets';
 import type { FrameworkTab } from '../lib/snippets';
 
 const FIGMA_BADGES_URL = 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=94-144';
-const GITHUB_BADGES_URL = 'https://github.com/rhaegal79/vi-buttons/tree/main/packages/badges';
+const GITHUB_BADGES_URL = 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/badges';
 
 const STYLES: { value: BadgeStyle; label: string }[] = [
   { value: 'subtle', label: 'Subtle' },
