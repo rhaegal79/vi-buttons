@@ -92,7 +92,8 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
   const [codeTab, setCodeTab] = useState<FrameworkTab>('react');
   const [copied, setCopied] = useState(false);
 
-  // Real Interfaces interactive trim depth
+  // Real Interfaces interactive trim depth & draggable sandbox active crumb
+  const [activeSandboxId, setActiveSandboxId] = useState('breadcrumbs');
   const [repoDepth, setRepoDepth] = useState(FULL_REPO_PATH.length);
 
   const copyTimer = useRef<number | null>(null);
@@ -229,7 +230,11 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
                   showHomeIcon={showHomeIcon}
                   homeIconOnly={homeIconOnly}
                   maxItems={collapsed ? 2 : undefined}
-                  onNavigate={(item) => onNotify(`Navigated to ${item.label}`)}
+                  activeId={activeSandboxId}
+                  onNavigate={(item) => {
+                    setActiveSandboxId(item.id);
+                    onNotify(`Navigated to ${item.label}`);
+                  }}
                 />
               </motion.div>
 

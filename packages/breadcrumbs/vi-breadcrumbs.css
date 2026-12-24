@@ -44,6 +44,7 @@
 }
 
 .vi-bc-list {
+  position: relative;
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -52,10 +53,33 @@
   padding: 0;
   list-style: none;
   box-sizing: border-box;
+  touch-action: none;
   transition:
     border-radius var(--vi-dur-enter) var(--vi-ease),
     background-color var(--vi-dur-exit) var(--vi-ease),
     border-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-bc-list.is-dragging,
+.vi-bc-list.is-dragging .vi-bc-item {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+.vi-bc-drag-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: var(--vi-bc-radius);
+  background: var(--vi-bc-bg-tertiary);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width;
+  transition: border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-bc-list--contained .vi-bc-drag-pill {
+  border-radius: max(0px, calc(var(--vi-bc-radius) - var(--space-4, 4px)));
 }
 
 .vi-bc-list--contained {
@@ -67,12 +91,15 @@
 
 .vi-bc-entry {
   position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2, 2px);
 }
 
 .vi-bc-item {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -133,15 +160,24 @@
   background: var(--vi-bc-bg-surface-hover);
 }
 
-.vi-bc-item[aria-current='page'] {
+.vi-bc-item[aria-current='page'],
+.vi-bc-item[data-highlighted='true'] {
   color: var(--vi-bc-text-primary);
   font-weight: 600;
+}
+
+.vi-bc-item[aria-current='page'] {
   cursor: default;
 }
 
-.vi-bc--subtle .vi-bc-item[aria-current='page'],
-.vi-bc--contained .vi-bc-item[aria-current='page'] {
+.vi-bc--subtle .vi-bc-list:not([data-has-pill='true']) .vi-bc-item[aria-current='page'],
+.vi-bc--contained .vi-bc-list:not([data-has-pill='true']) .vi-bc-item[aria-current='page'] {
   background: var(--vi-bc-bg-tertiary);
+}
+
+.vi-bc-list[data-has-pill='true'] .vi-bc-item[aria-current='page'],
+.vi-bc-list[data-has-pill='true'] .vi-bc-item[data-highlighted='true'] {
+  background: transparent;
 }
 
 .vi-bc-item:focus-visible {

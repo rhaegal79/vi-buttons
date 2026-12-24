@@ -1,14 +1,17 @@
 import {
+  useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE } from '../motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE, VI_ENTER } from '../motion';
 import './vi-dropdown.css';
 
 export type DropdownMode = 'menu' | 'select' | 'radio' | 'checkbox';
@@ -51,6 +54,11 @@ export interface ViDropdownProps {
   defaultOpen?: boolean;
   className?: string;
   'aria-label'?: string;
+}
+
+interface VerticalPillRect {
+  y: number;
+  height: number;
 }
 
 const panelVariants = {
@@ -115,9 +123,12 @@ export function ViDropdown({
   'aria-label': ariaLabel
 }: ViDropdownProps) {
   const autoId = useId();
+  const prefersReduced = useReducedMotion();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const submenuTimer = useRef<number | null>(null);
 
   const [open, setOpen] = useState(defaultOpen);
@@ -126,6 +137,14 @@ export function ViDropdown({
   const [openSubId, setOpenSubId] = useState<string | null>(null);
   const [flipSubLeft, setFlipSubLeft] = useState(false);
 
+  // Draggable vertical pill state for select / radio
+  const [pill, setPill] = useState<VerticalPillRect | null>(null);
+  const [draggingPill, setDraggingPill] = useState(false);
+  const [previewIdx, setPreviewIdx] = useState<number | null>(null);
+
+  // Checkbox drag-paint sweep state
+  const [painting, setPainting] = useState(false);
+
   const isSingleControlled = value !== undefined;
   const isMultiControlled = values !== undefined;
   const [innerSingle, setInnerSingle] = useState<string | undefined>(defaultValue);
@@ -133,12 +152,40 @@ export function ViDropdown({
 
   const selectedSingle = isSingleControlled ? value : innerSingle;
   const selectedMulti = isMultiControlled ? values : innerMulti;
+  const selectedMultiRef = useRef<string[]>(selectedMulti);
+  selectedMultiRef.current = selectedMulti;
+
+  const paintRef = useRef<{
+    active: boolean;
+    target: boolean;
+    lastIdx: number;
+    suppressClick: boolean;
+  }>({ active: false, target: true, lastIdx: -1, suppressClick: false });
+
+  const pillDragRef = useRef<{
+    pointerId: number;
+    startY: number;
+    moved: boolean;
+    pillH: number;
+    minY: number;
+    maxY: number;
+    lastY: number;
+    rects: { idx: number; top: number; height: number; center: number }[];
+  } | null>(null);
+  const suppressSingleClickRef = useRef(false);
+
+  const hasVerticalPill = mode === 'select' || mode === 'radio';
 
   const closeMenu = (restoreFocus = false) => {
     setOpen(false);
     setOpenSubId(null);
     setQuery('');
     setActiveIdx(-1);
+    setDraggingPill(false);
+    setPreviewIdx(null);
+    setPainting(false);
+    paintRef.current.active = false;
+    pillDragRef.current = null;
     if (restoreFocus) triggerRef.current?.focus();
   };
 
@@ -152,6 +199,24 @@ export function ViDropdown({
     document.addEventListener('mousedown', onDocDown);
     return () => document.removeEventListener('mousedown', onDocDown);
   }, [open]);
+
+  // Global pointerup cleanup for checkbox paint sweep
+  useEffect(() => {
+    if (!painting) return;
+    const stopPaint = () => {
+      paintRef.current.active = false;
+      setPainting(false);
+      window.setTimeout(() => {
+        paintRef.current.suppressClick = false;
+      }, 0);
+    };
+    window.addEventListener('pointerup', stopPaint);
+    window.addEventListener('pointercancel', stopPaint);
+    return () => {
+      window.removeEventListener('pointerup', stopPaint);
+      window.removeEventListener('pointercancel', stopPaint);
+    };
+  }, [painting]);
 
   useEffect(() => {
     if (open && searchable) {
@@ -176,6 +241,220 @@ export function ViDropdown({
       return false;
     });
   }, [items, query]);
+
+  const measureVerticalRects = useCallback(() => {
+    const panel = panelRef.current;
+    if (!panel) return [];
+    const pRect = panel.getBoundingClientRect();
+    const borderT = panel.clientTop || 0;
+    const out: { idx: number; top: number; height: number; center: number }[] = [];
+    filteredItems.forEach((item, idx) => {
+      if (item.disabled) return;
+      const el = itemRefs.current[idx];
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const top = r.top - pRect.top - borderT;
+      out.push({ idx, top, height: r.height, center: top + r.height / 2 });
+    });
+    return out;
+  }, [filteredItems]);
+
+  const syncPillToSelected = useCallback(() => {
+    if (!open || !hasVerticalPill) {
+      setPill(null);
+      return;
+    }
+    const selIdx = filteredItems.findIndex((it) => it.id === selectedSingle);
+    if (selIdx < 0) {
+      setPill(null);
+      return;
+    }
+    const panel = panelRef.current;
+    const el = itemRefs.current[selIdx];
+    if (!panel || !el) return;
+    const pRect = panel.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    setPill({ y: r.top - pRect.top - (panel.clientTop || 0), height: r.height });
+  }, [open, hasVerticalPill, filteredItems, selectedSingle]);
+
+  useLayoutEffect(() => {
+    if (!draggingPill) syncPillToSelected();
+  }, [syncPillToSelected, draggingPill, size, query, open]);
+
+  const findNearestY = (
+    centerY: number,
+    rects: { idx: number; top: number; height: number; center: number }[]
+  ) => {
+    let best = rects[0];
+    let bestDist = Infinity;
+    for (const r of rects) {
+      const d = Math.abs(r.center - centerY);
+      if (d < bestDist) {
+        bestDist = d;
+        best = r;
+      }
+    }
+    return best;
+  };
+
+  // Checkbox drag-paint helpers (interpolates range so fast sweeps never skip items)
+  const applyCheckboxRange = (fromIdx: number, toIdx: number, targetChecked: boolean) => {
+    const start = Math.min(fromIdx, toIdx);
+    const end = Math.max(fromIdx, toIdx);
+    const nextSet = new Set(selectedMultiRef.current);
+    let changed = false;
+
+    for (let i = start; i <= end; i++) {
+      const it = filteredItems[i];
+      if (!it || it.disabled) continue;
+      const has = nextSet.has(it.id);
+      if (targetChecked && !has) {
+        nextSet.add(it.id);
+        changed = true;
+      } else if (!targetChecked && has) {
+        nextSet.delete(it.id);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      const nextArr = Array.from(nextSet);
+      selectedMultiRef.current = nextArr;
+      if (!isMultiControlled) setInnerMulti(nextArr);
+      onMultiChange?.(nextArr);
+    }
+  };
+
+  const onCheckboxItemPointerDown = (e: ReactPointerEvent<HTMLButtonElement>, idx: number, item: DropdownItem) => {
+    if (mode !== 'checkbox' || e.button !== 0 || item.disabled) return;
+    e.preventDefault();
+    const targetChecked = !selectedMultiRef.current.includes(item.id);
+    paintRef.current = {
+      active: true,
+      target: targetChecked,
+      lastIdx: idx,
+      suppressClick: true
+    };
+    setPainting(true);
+    setActiveIdx(idx);
+    applyCheckboxRange(idx, idx, targetChecked);
+  };
+
+  const onPanelPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!hasVerticalPill || e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('.vi-dd-search')) return;
+    const rects = measureVerticalRects();
+    if (!rects.length) return;
+    const selIdx = filteredItems.findIndex((it) => it.id === selectedSingle);
+    const activeRect = rects.find((r) => r.idx === selIdx) ?? rects[0];
+    const minY = rects[0].top;
+    const last = rects[rects.length - 1];
+    const maxY = Math.max(minY, last.top + last.height - activeRect.height);
+
+    pillDragRef.current = {
+      pointerId: e.pointerId,
+      startY: e.clientY,
+      moved: false,
+      pillH: activeRect.height,
+      minY,
+      maxY,
+      lastY: activeRect.top,
+      rects
+    };
+  };
+
+  const onPanelPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    // 1. Checkbox drag-paint sweep
+    if (mode === 'checkbox' && paintRef.current.active) {
+      const hitEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-dd-idx]') as HTMLElement | null;
+      if (hitEl) {
+        const hitIdx = Number(hitEl.dataset.ddIdx);
+        if (!Number.isNaN(hitIdx) && hitIdx !== paintRef.current.lastIdx) {
+          applyCheckboxRange(paintRef.current.lastIdx, hitIdx, paintRef.current.target);
+          paintRef.current.lastIdx = hitIdx;
+          setActiveIdx(hitIdx);
+        }
+      }
+      return;
+    }
+
+    // 2. Vertical pill drag scrub (select / radio)
+    const meta = pillDragRef.current;
+    const panel = panelRef.current;
+    if (!meta || !panel) return;
+
+    if (!meta.moved && Math.abs(e.clientY - meta.startY) > 4) {
+      meta.moved = true;
+      setDraggingPill(true);
+      panel.setPointerCapture(meta.pointerId);
+    }
+    if (!meta.moved) return;
+
+    const pRect = panel.getBoundingClientRect();
+    const localY = e.clientY - pRect.top - (panel.clientTop || 0);
+    const nearest = findNearestY(localY, meta.rects);
+    const h = nearest ? nearest.height : meta.pillH;
+    const last = meta.rects[meta.rects.length - 1];
+    const maxY = Math.max(meta.minY, last.top + last.height - h);
+    const clampedY = Math.max(meta.minY, Math.min(maxY, localY - h / 2));
+
+    meta.lastY = clampedY;
+    meta.pillH = h;
+    setPill({ y: clampedY, height: h });
+    if (nearest) {
+      setPreviewIdx(nearest.idx);
+      setActiveIdx(nearest.idx);
+    }
+  };
+
+  const onPanelPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (mode === 'checkbox' && paintRef.current.active) {
+      paintRef.current.active = false;
+      setPainting(false);
+      window.setTimeout(() => {
+        paintRef.current.suppressClick = false;
+      }, 0);
+      return;
+    }
+
+    const meta = pillDragRef.current;
+    const panel = panelRef.current;
+    if (!meta) return;
+
+    if (meta.moved) {
+      if (panel && panel.hasPointerCapture(meta.pointerId)) {
+        panel.releasePointerCapture(meta.pointerId);
+      }
+      suppressSingleClickRef.current = true;
+      window.setTimeout(() => {
+        suppressSingleClickRef.current = false;
+      }, 0);
+
+      const center = meta.lastY + meta.pillH / 2;
+      const nearest = findNearestY(center, meta.rects);
+      setDraggingPill(false);
+      setPreviewIdx(null);
+      pillDragRef.current = null;
+
+      if (nearest) {
+        const hitItem = filteredItems[nearest.idx];
+        if (hitItem && !hitItem.disabled) {
+          if (!isSingleControlled) setInnerSingle(hitItem.id);
+          setPill({ y: nearest.top, height: nearest.height });
+          onChange?.(hitItem.id);
+          onSelect?.(hitItem.id);
+        } else {
+          syncPillToSelected();
+        }
+      } else {
+        syncPillToSelected();
+      }
+      e.preventDefault();
+    } else {
+      pillDragRef.current = null;
+    }
+  };
 
   const computeTriggerText = () => {
     if (mode === 'menu') return label ?? 'Actions';
@@ -227,11 +506,11 @@ export function ViDropdown({
       closeMenu(true);
       return;
     }
-    // mode === 'checkbox': stay open while toggling multiple options
-    const exists = selectedMulti.includes(item.id);
+    const exists = selectedMultiRef.current.includes(item.id);
     const next = exists
-      ? selectedMulti.filter((id) => id !== item.id)
-      : [...selectedMulti, item.id];
+      ? selectedMultiRef.current.filter((id) => id !== item.id)
+      : [...selectedMultiRef.current, item.id];
+    selectedMultiRef.current = next;
     if (!isMultiControlled) setInnerMulti(next);
     onMultiChange?.(next);
     onSelect?.(item.id);
@@ -359,6 +638,7 @@ export function ViDropdown({
   };
 
   const safeStyle: DropdownTriggerStyle = triggerStyle === 'filled' ? 'filled' : 'outline';
+  const showPill = hasVerticalPill && Boolean(pill);
 
   return (
     <div ref={rootRef} className={`vi-dd-root ${className}`.trim()}>
@@ -399,16 +679,36 @@ export function ViDropdown({
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={panelRef}
             key="panel"
             role="menu"
             aria-labelledby={autoId}
-            className={`vi-dd-panel${align === 'end' ? ' vi-dd-panel--end' : ''}`}
+            data-has-pill={showPill ? 'true' : undefined}
+            className={`vi-dd-panel${align === 'end' ? ' vi-dd-panel--end' : ''}${mode === 'checkbox' ? ' vi-dd-panel--checkbox' : ''}${hasVerticalPill ? ' vi-dd-panel--draggable' : ''}${painting ? ' vi-dd-panel--painting' : ''}${draggingPill ? ' vi-dd-panel--dragging' : ''}`}
             variants={panelVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
+            onPointerDown={onPanelPointerDown}
+            onPointerMove={onPanelPointerMove}
+            onPointerUp={onPanelPointerUp}
+            onPointerCancel={onPanelPointerUp}
             onKeyDown={onPanelKeyDown}
           >
+            {showPill && pill && (
+              <motion.span
+                className="vi-dd-drag-pill"
+                aria-hidden="true"
+                initial={false}
+                animate={{
+                  y: pill.y,
+                  height: pill.height,
+                  scale: draggingPill ? 1.015 : 1
+                }}
+                transition={draggingPill || prefersReduced ? { duration: 0 } : VI_ENTER}
+              />
+            )}
+
             {searchable && (
               <>
                 <div className="vi-dd-search">
@@ -440,6 +740,7 @@ export function ViDropdown({
                   mode === 'checkbox'
                     ? selectedMulti.includes(item.id)
                     : (mode === 'select' || mode === 'radio') && selectedSingle === item.id;
+                const isHighlighted = draggingPill && previewIdx !== null ? previewIdx === idx : isSelected;
                 const hasSub = Boolean(item.children?.length);
                 const role =
                   mode === 'radio'
@@ -453,7 +754,7 @@ export function ViDropdown({
                     key={item.id}
                     className="vi-dd-item-wrap"
                     onMouseEnter={(e) => {
-                      setActiveIdx(idx);
+                      if (!draggingPill && !painting) setActiveIdx(idx);
                       if (hasSub && !item.disabled) handleOpenSub(item.id, e.currentTarget);
                       else if (openSubId) scheduleCloseSub();
                     }}
@@ -472,7 +773,11 @@ export function ViDropdown({
                     )}
 
                     <button
+                      ref={(el) => {
+                        itemRefs.current[idx] = el;
+                      }}
                       type="button"
+                      data-dd-idx={idx}
                       role={role}
                       aria-checked={mode === 'radio' || mode === 'checkbox' ? isSelected : undefined}
                       aria-haspopup={hasSub ? 'menu' : undefined}
@@ -480,11 +785,20 @@ export function ViDropdown({
                       disabled={item.disabled}
                       data-active={activeIdx === idx || undefined}
                       data-selected={isSelected || undefined}
+                      data-highlighted={isHighlighted || undefined}
                       data-submenu-open={openSubId === item.id || undefined}
                       className={`vi-dd-item vi-dd-item--${size}${item.destructive ? ' vi-dd-item--destructive' : mode === 'select' ? ' vi-dd-item--action' : ''}`}
-                      onClick={() => activateItem(item)}
+                      onPointerDown={(e) => onCheckboxItemPointerDown(e, idx, item)}
+                      onClick={() => {
+                        if (mode === 'checkbox' && paintRef.current.suppressClick) {
+                          paintRef.current.suppressClick = false;
+                          return;
+                        }
+                        if (hasVerticalPill && suppressSingleClickRef.current) return;
+                        activateItem(item);
+                      }}
                     >
-                      {renderLeading(item, isSelected)}
+                      {renderLeading(item, isHighlighted)}
                       <span className="vi-dd-item-label">{item.label}</span>
                       {mode === 'select' && isSelected && (
                         <span className="vi-dd-item-trail vi-dd-item-trail--check">
