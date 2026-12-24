@@ -5,6 +5,12 @@ import {
   ToggleButtonGroup,
   MultiSelectButtonGroup,
   PaginationGroup,
+  VI_DURATION_ENTER,
+  VI_DURATION_EXIT,
+  VI_EASE,
+  VI_ENTER,
+  VI_STAGGER,
+  createViLayerVariants,
   type ButtonGroupOrientation,
   type ButtonGroupSize,
   type ButtonGroupVariant
@@ -46,6 +52,15 @@ const CODE_TABS: { value: FrameworkTab; label: string }[] = [
   { value: 'tailwind', label: 'Tailwind' },
   { value: 'framer', label: 'Framer' }
 ];
+
+// Staggered 3-layer motion presets: backdrop (0ms) -> container (+40ms) -> content (+80ms)
+const PAGE_BACKDROP_VARIANTS = createViLayerVariants('backdrop', { y: 4 });
+const PAGE_CONTAINER_VARIANTS = createViLayerVariants('container', { y: 8 });
+const PAGE_CONTENT_VARIANTS = createViLayerVariants('content', { y: 6 });
+
+const HANDLE_BACKDROP_VARIANTS = createViLayerVariants('backdrop', { scale: 0.985 });
+const HANDLE_CONTAINER_VARIANTS = createViLayerVariants('container', { scale: 0.84 });
+const HANDLE_CONTENT_VARIANTS = createViLayerVariants('content', { y: 5, scale: 0.95 });
 
 const Icon = ({ path, size = 15 }: { path: string; size?: number }) => (
   <svg
@@ -182,9 +197,14 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
   const visualRadius = radius === 9999 ? 24 : radius;
 
   return (
-    <main className="shell">
-      {/* Compact Component-First Header */}
-      <section className="comp-header">
+    <motion.main
+      className="shell"
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+    >
+      {/* Layer 1 (0ms): Compact Component-First Header */}
+      <motion.section className="comp-header" variants={PAGE_BACKDROP_VARIANTS}>
         <div className="comp-header-left">
           <span className="comp-breadcrumb">Components / Button Groups</span>
           <h1 className="comp-title">Button Groups</h1>
@@ -203,12 +223,12 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
             </svg>
           </span>
         </a>
-      </section>
+      </motion.section>
 
-      {/* 2-Column Bento Studio (Exact Match to Buttons Page) */}
+      {/* 2-Column Bento Studio: Layer 2 (+40ms) Containers -> Layer 3 (+80ms) Content */}
       <section className="studio-bento" aria-label="Interactive button group workbench">
-        {/* Left Column: Unified Sandbox + Controls Card */}
-        <div className="sandbox-col">
+        {/* Left Column Container (+40ms) */}
+        <motion.div className="sandbox-col" variants={PAGE_CONTAINER_VARIANTS}>
           <div
             className="sandbox-stage"
             style={
@@ -218,24 +238,47 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
               } as CSSProperties
             }
           >
-            <div className={`manip-frame${showHandles ? '' : ' handles-hidden'}`}>
-              {showHandles && (
-                <button
-                  type="button"
-                  className="manip-radius-dot"
-                  title="Drag diagonally to adjust outer radius"
-                  aria-label="Drag to adjust outer radius"
-                  onPointerDown={onRadiusHandleDown}
-                  onPointerMove={onRadiusHandleMove}
-                  onPointerUp={onDragEnd}
-                  onPointerCancel={onDragEnd}
-                />
-              )}
+            <motion.div className="manip-frame" variants={PAGE_CONTENT_VARIANTS}>
+              {/* Layer 1 (0ms): Dashed Manipulation Backdrop Ring */}
+              <AnimatePresence>
+                {showHandles && (
+                  <motion.span
+                    key="manip-ring"
+                    aria-hidden="true"
+                    className="manip-backdrop-ring"
+                    variants={HANDLE_BACKDROP_VARIANTS}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                  />
+                )}
+              </AnimatePresence>
+
+              {/* Layer 2 (+40ms): Top-Left Radius Drag Handle */}
+              <AnimatePresence>
+                {showHandles && (
+                  <motion.button
+                    key="manip-radius"
+                    type="button"
+                    className="manip-radius-dot"
+                    title="Drag diagonally to adjust outer radius"
+                    aria-label="Drag to adjust outer radius"
+                    variants={HANDLE_CONTAINER_VARIANTS}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    onPointerDown={onRadiusHandleDown}
+                    onPointerMove={onRadiusHandleMove}
+                    onPointerUp={onDragEnd}
+                    onPointerCancel={onDragEnd}
+                  />
+                )}
+              </AnimatePresence>
 
               <motion.div
                 layout
-                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                style={{ display: 'inline-flex' }}
+                transition={VI_ENTER}
+                style={{ display: 'inline-flex', position: 'relative', zIndex: 1 }}
               >
                 {groupType === 'standard' && (
                   <ButtonGroup
@@ -339,47 +382,69 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                 )}
               </motion.div>
 
-              {showHandles && (
-                <button
-                  type="button"
-                  className="manip-size-bar"
-                  title="Drag horizontally to resize (sm, md, lg, xl)"
-                  aria-label="Drag to resize group"
-                  onPointerDown={onSizeHandleDown}
-                  onPointerMove={onSizeHandleMove}
-                  onPointerUp={onDragEnd}
-                  onPointerCancel={onDragEnd}
-                />
-              )}
+              {/* Layer 2 (+40ms): Right Edge Size Drag Handle */}
+              <AnimatePresence>
+                {showHandles && (
+                  <motion.div
+                    key="manip-size"
+                    className="manip-size-bar-wrap"
+                    variants={HANDLE_CONTAINER_VARIANTS}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                  >
+                    <button
+                      type="button"
+                      className="manip-size-bar"
+                      title="Drag horizontally to resize (sm, md, lg, xl)"
+                      aria-label="Drag to resize group"
+                      onPointerDown={onSizeHandleDown}
+                      onPointerMove={onSizeHandleMove}
+                      onPointerUp={onDragEnd}
+                      onPointerCancel={onDragEnd}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-              {showHandles && (
-                <div className="manip-bottom-bar">
-                  {groupType === 'standard' && (
-                    <button
-                      type="button"
-                      className={`manip-micro-pill${orientation === 'vertical' ? ' active' : ''}`}
-                      onClick={() => setOrientation((o) => (o === 'horizontal' ? 'vertical' : 'horizontal'))}
-                      title="Switch between horizontal and vertical"
+              {/* Layer 3 (+80ms): Bottom Micro Action Strip Content */}
+              <AnimatePresence>
+                {showHandles && groupType !== 'pagination' && (
+                  <div className="manip-bottom-bar-wrap">
+                    <motion.div
+                      key="manip-bottom"
+                      className="manip-bottom-bar"
+                      variants={HANDLE_CONTENT_VARIANTS}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
                     >
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" />
-                      </svg>
-                      <span>{orientation === 'vertical' ? 'Vertical' : 'Horizontal'}</span>
-                    </button>
-                  )}
-                  {groupType !== 'pagination' && (
-                    <button
-                      type="button"
-                      className={`manip-micro-pill${showIcons ? ' active' : ''}`}
-                      onClick={() => setShowIcons((v) => !v)}
-                      title="Toggle icons"
-                    >
-                      <span>{showIcons ? 'Icons on' : 'Icons off'}</span>
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+                      {groupType === 'standard' && (
+                        <button
+                          type="button"
+                          className={`manip-micro-pill${orientation === 'vertical' ? ' active' : ''}`}
+                          onClick={() => setOrientation((o) => (o === 'horizontal' ? 'vertical' : 'horizontal'))}
+                          title="Switch between horizontal and vertical"
+                        >
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" />
+                          </svg>
+                          <span>{orientation === 'vertical' ? 'Vertical' : 'Horizontal'}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className={`manip-micro-pill${showIcons ? ' active' : ''}`}
+                        onClick={() => setShowIcons((v) => !v)}
+                        title="Toggle icons"
+                      >
+                        <span>{showIcons ? 'Icons on' : 'Icons off'}</span>
+                      </button>
+                    </motion.div>
+                  </div>
+                )}
+              </AnimatePresence>
+            </motion.div>
 
             <div className="sandbox-stage-foot">
               <button
@@ -396,8 +461,8 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
             </div>
           </div>
 
-          {/* Interactive Controls (Fixed Order & Fixed Height Across Every Type) */}
-          <div className="controls-box">
+          {/* Layer 3 (+80ms): Interactive Controls */}
+          <motion.div className="controls-box" variants={PAGE_CONTENT_VARIANTS}>
             <div className="ctrl-row">
               <span className="ctrl-label">Type</span>
               <SegmentedControl
@@ -482,11 +547,11 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        {/* Right Column: Live Code Panel + Copy + View on GitHub */}
-        <div className="code-box">
+        {/* Right Column Container (+40ms) -> Content (+80ms) */}
+        <motion.div className="code-box" variants={PAGE_CONTAINER_VARIANTS}>
           <SegmentedControl
             id="group-code-tabs"
             role="tablist"
@@ -498,7 +563,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
             onChange={setCodeTab}
           />
 
-          <div className="code-editor-shell">
+          <motion.div className="code-editor-shell" variants={PAGE_CONTENT_VARIANTS}>
             <pre className="code-pre">
               <code>{code}</code>
             </pre>
@@ -508,22 +573,38 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                 type="button"
                 className={`copy-anim-btn${copied ? ' is-copied' : ''}`}
                 onClick={copyCode}
-                whileTap={{ scale: 0.96 }}
+                whileTap={{ scale: 0.96, transition: { duration: VI_DURATION_ENTER, ease: VI_EASE } }}
+                transition={{ duration: VI_DURATION_EXIT, ease: VI_EASE }}
               >
+                {/* Layer 1 (0ms): Radial Emerald Fill Backdrop */}
                 <span className="copy-green-fill" aria-hidden="true" />
                 <span className="copy-sizer" aria-hidden="true">
                   <span className="copy-icon-box" />
                   <span>Copy {CODE_TABS.find((t) => t.value === codeTab)?.label}</span>
                 </span>
+                {/* Layer 3 (+80ms on copied entrance, 140ms on exit): Content Morph */}
                 <AnimatePresence initial={false}>
                   {copied ? (
                     <motion.span
                       key="copied"
                       className="copy-anim-layer"
-                      initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
-                      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                      exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
-                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      initial={{ opacity: 0, y: 8, filter: 'blur(3px)' }}
+                      animate={{
+                        opacity: 1,
+                        y: 0,
+                        filter: 'blur(0px)',
+                        transition: {
+                          duration: VI_DURATION_ENTER,
+                          delay: VI_STAGGER.content,
+                          ease: VI_EASE
+                        }
+                      }}
+                      exit={{
+                        opacity: 0,
+                        y: -6,
+                        filter: 'blur(2px)',
+                        transition: { duration: VI_DURATION_EXIT, ease: VI_EASE }
+                      }}
                     >
                       <motion.svg
                         width="15"
@@ -535,16 +616,33 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         aria-hidden="true"
-                        initial={{ scale: 0.6, rotate: -20 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        exit={{ scale: 0.6, rotate: 20 }}
-                        transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                        initial={{ scale: 0.7, rotate: -16 }}
+                        animate={{
+                          scale: 1,
+                          rotate: 0,
+                          transition: {
+                            duration: VI_DURATION_ENTER,
+                            delay: VI_STAGGER.content,
+                            ease: VI_EASE
+                          }
+                        }}
+                        exit={{
+                          scale: 0.7,
+                          rotate: 16,
+                          transition: { duration: VI_DURATION_EXIT, ease: VI_EASE }
+                        }}
                       >
                         <motion.path
                           d="M5 13l4 4L19 7"
                           initial={{ pathLength: 0 }}
-                          animate={{ pathLength: 1 }}
-                          transition={{ duration: 0.34, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+                          animate={{
+                            pathLength: 1,
+                            transition: {
+                              duration: VI_DURATION_ENTER,
+                              delay: VI_STAGGER.content,
+                              ease: VI_EASE
+                            }
+                          }}
                         />
                       </motion.svg>
                       <span>Copied</span>
@@ -553,12 +651,21 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                     <motion.span
                       key="idle"
                       className="copy-anim-layer"
-                      initial={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
-                      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                      exit={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
-                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      initial={{ opacity: 0, y: -8, filter: 'blur(3px)' }}
+                      animate={{
+                        opacity: 1,
+                        y: 0,
+                        filter: 'blur(0px)',
+                        transition: { duration: VI_DURATION_ENTER, ease: VI_EASE }
+                      }}
+                      exit={{
+                        opacity: 0,
+                        y: 6,
+                        filter: 'blur(2px)',
+                        transition: { duration: VI_DURATION_EXIT, ease: VI_EASE }
+                      }}
                     >
-                      <motion.svg
+                      <svg
                         width="14"
                         height="14"
                         viewBox="0 0 24 24"
@@ -571,14 +678,14 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                       >
                         <rect x="9" y="9" width="13" height="13" rx="2" />
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                      </motion.svg>
+                      </svg>
                       <span>Copy {CODE_TABS.find((t) => t.value === codeTab)?.label}</span>
                     </motion.span>
                   )}
                 </AnimatePresence>
               </motion.button>
             </div>
-          </div>
+          </motion.div>
 
           <a
             href={GITHUB_GROUPS_URL}
@@ -592,18 +699,18 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
             </svg>
             <span>View on GitHub</span>
           </a>
-        </div>
+        </motion.div>
       </section>
 
       {/* In Real Interfaces (2 Matched Cards: Desktop Editor + Mobile Pagination) */}
       <section>
-        <div className="section-head">
+        <motion.div className="section-head" variants={PAGE_BACKDROP_VARIANTS}>
           <h2>In Real Interfaces</h2>
-        </div>
+        </motion.div>
 
         <div className="real-ui-grid">
-          <div className="real-ui-card">
-            <div className="real-ui-surface real-ui-canvas">
+          <motion.div className="real-ui-card" variants={PAGE_CONTAINER_VARIANTS}>
+            <motion.div className="real-ui-surface real-ui-canvas" variants={PAGE_CONTENT_VARIANTS}>
               <div className="real-ui-editor-bar">
                 <ToggleButtonGroup
                   size="sm"
@@ -627,29 +734,29 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                   ]}
                 />
               </div>
-            </div>
+            </motion.div>
             <div className="real-ui-caption">
               <span>Desktop editor</span>
               <span>Toggle, Multi-Select</span>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="real-ui-card">
-            <div className="real-ui-surface real-ui-canvas">
+          <motion.div className="real-ui-card" variants={PAGE_CONTAINER_VARIANTS}>
+            <motion.div className="real-ui-surface real-ui-canvas" variants={PAGE_CONTENT_VARIANTS}>
               <PaginationGroup
                 page={demoPage}
                 totalPages={12}
                 onPageChange={setDemoPage}
                 size="lg"
               />
-            </div>
+            </motion.div>
             <div className="real-ui-caption">
               <span>Mobile pagination</span>
               <span>44px Apple HIG (lg)</span>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
-    </main>
+    </motion.main>
   );
 }

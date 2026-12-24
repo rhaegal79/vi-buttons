@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { VI_EASE, VI_DURATION_ENTER, VI_DURATION_EXIT } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 
 export type DocPage = 'buttons' | 'button-groups';
@@ -46,15 +48,39 @@ export function ComponentHeader({ page, onPageChange, theme, onToggleTheme }: Co
           aria-label="Toggle Light and Dark mode"
           title="Toggle Light / Dark mode"
         >
-          {theme === 'dark' ? (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 3v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" />
-            </svg>
-          ) : (
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
-            </svg>
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.svg
+              key={theme}
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              initial={{ opacity: 0, rotate: -35, scale: 0.72 }}
+              animate={{
+                opacity: 1,
+                rotate: 0,
+                scale: 1,
+                transition: { duration: VI_DURATION_ENTER, ease: VI_EASE }
+              }}
+              exit={{
+                opacity: 0,
+                rotate: 35,
+                scale: 0.72,
+                transition: { duration: VI_DURATION_EXIT, ease: VI_EASE }
+              }}
+            >
+              {theme === 'dark' ? (
+                <path d="M12 3v2m0 14v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M3 12h2m14 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" />
+              ) : (
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+              )}
+            </motion.svg>
+          </AnimatePresence>
         </button>
       </div>
     </header>

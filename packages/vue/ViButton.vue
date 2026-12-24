@@ -1,6 +1,6 @@
 <script setup lang="ts">
 export interface Props {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'glass';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   loading?: boolean;
   disabled?: boolean;

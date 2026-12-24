@@ -2,6 +2,9 @@
 /* Syncs with vi-button.css semantic variables & global --radius-default / --vi-radius-default */
 
 .vi-bg-group {
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
   --vi-group-radius: var(--radius-default, var(--vi-radius-default, 8px));
   --vi-group-inner-radius: clamp(0px, calc(var(--vi-group-radius) - 3px), 9999px);
   position: relative;
@@ -10,7 +13,7 @@
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
   border-radius: var(--vi-group-radius);
   overflow: hidden;
-  transition: border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
 .vi-bg-group--draggable,
@@ -38,6 +41,7 @@
   z-index: 0;
   pointer-events: none;
   will-change: transform, width;
+  transition: border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
 .vi-bg-group--floating .vi-drag-pill,
@@ -78,15 +82,15 @@
 }
 
 /* Remove harsh inner vertical dividers so groups match the clean inset track aesthetic */
-.vi-bg-group--horizontal>.vi-bg-item+.vi-bg-item,
-.vi-bg-group--vertical>.vi-bg-item+.vi-bg-item,
-.vi-bg-group--horizontal>.vi-bg-ellipsis+.vi-bg-item,
-.vi-bg-group--horizontal>.vi-bg-item+.vi-bg-ellipsis {
+.vi-bg-group--horizontal > .vi-bg-item + .vi-bg-item,
+.vi-bg-group--vertical > .vi-bg-item + .vi-bg-item,
+.vi-bg-group--horizontal > .vi-bg-ellipsis + .vi-bg-item,
+.vi-bg-group--horizontal > .vi-bg-item + .vi-bg-ellipsis {
   border-left: 0;
   border-top: 0;
 }
 
-/* Atomic Connected Button Group Item */
+/* Atomic Connected Button Group Item (140ms exit on base, 220ms enter on active/hover/press) */
 .vi-bg-item {
   position: relative;
   display: inline-flex;
@@ -106,15 +110,26 @@
   user-select: none;
   outline: none;
   transition:
-    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 120ms ease-out,
-    transform 110ms ease-out;
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    min-width var(--vi-dur-enter) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
+    font-size var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
-.vi-bg-group--vertical>.vi-bg-item {
+.vi-bg-item:hover:not(:disabled),
+.vi-bg-item:focus-visible,
+.vi-bg-item:active:not(:disabled),
+.vi-bg-item[data-active='true'] {
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-bg-group--vertical > .vi-bg-item {
   width: 100%;
   justify-content: flex-start;
 }
@@ -202,6 +217,9 @@
    2. TOGGLE / SEGMENTED CONTROL (Single Choice with Sliding Indicator)
    ========================================================================== */
 .vi-seg-group {
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
   --vi-group-radius: var(--radius-default, var(--vi-radius-default, 8px));
   --vi-group-inner-radius: clamp(0px, calc(var(--vi-group-radius) - 3px), 9999px);
   position: relative;
@@ -213,7 +231,7 @@
   background: var(--vi-bg-tertiary);
   border: 1px solid var(--vi-border-default);
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
-  transition: border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
 .vi-seg-item {
@@ -233,7 +251,20 @@
   cursor: pointer;
   user-select: none;
   outline: none;
-  transition: color 160ms ease, opacity 120ms ease;
+  transition:
+    color var(--vi-dur-exit) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
+    font-size var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-seg-item:hover:not(:disabled),
+.vi-seg-item:focus-visible,
+.vi-seg-item[aria-checked='true'],
+.vi-seg-item[data-highlighted='true'] {
+  transition-duration: var(--vi-dur-enter);
 }
 
 .vi-seg-item:hover:not(:disabled):not([aria-checked='true']) {
@@ -367,11 +398,11 @@
 
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-
   .vi-bg-group,
   .vi-bg-item,
   .vi-seg-group,
-  .vi-seg-item {
+  .vi-seg-item,
+  .vi-drag-pill {
     transition: none !important;
   }
 

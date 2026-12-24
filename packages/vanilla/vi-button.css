@@ -2,6 +2,14 @@
 :root {
   --vi-radius-default: 8px;
 
+  /* Vi Motion Contract: 220ms enter, 140ms exit, snappy ease-out (0.2, 0.8, 0.2, 1) */
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
+  --vi-stagger-backdrop: 0ms;
+  --vi-stagger-container: 40ms;
+  --vi-stagger-content: 80ms;
+
   /* Dark Mode (Default) */
   --vi-bg-brand: #ffffff;
   --vi-bg-brand-hover: #e5e5e5;
@@ -62,18 +70,28 @@
   white-space: nowrap;
   text-decoration: none;
   outline: none;
+  /* Base rule = exit timing (140ms) for interactive states; geometry morphs enter in 220ms */
   transition:
-    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 160ms ease-out,
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    font-size 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    gap 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-radius 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    width var(--vi-dur-enter) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
+    font-size var(--vi-dur-enter) var(--vi-ease),
+    gap var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-btn:hover:not(:disabled),
+.vi-btn:focus-visible,
+.vi-btn:active:not(:disabled),
+.vi-btn[data-state='hover'],
+.vi-btn[data-state='focus'],
+.vi-btn[data-state='pressed'] {
+  transition-duration: var(--vi-dur-enter);
 }
 
 .vi-btn:active:not(:disabled),
@@ -294,7 +312,7 @@
   stroke-linecap: round;
   stroke-dasharray: 44;
   stroke-dashoffset: 32;
-  animation: vi-icon-dash 1.35s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  animation: vi-icon-dash 1.35s var(--vi-ease) infinite;
 }
 
 @keyframes vi-icon-spin {
@@ -315,5 +333,15 @@
   100% {
     stroke-dasharray: 6 44;
     stroke-dashoffset: -44;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vi-btn {
+    transition: none !important;
+  }
+  .vi-btn:active:not(:disabled),
+  .vi-btn[data-state='pressed'] {
+    transform: none !important;
   }
 }

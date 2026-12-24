@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent
 } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { VI_ENTER } from '../motion';
 import type { ButtonGroupSize, ButtonGroupVariant } from './ButtonGroup';
 import './vi-button-group.css';
 
@@ -217,7 +218,7 @@ export function PaginationGroup({
             transition={
               dragging || prefersReduced
                 ? { duration: 0 }
-                : { type: 'spring', stiffness: 480, damping: 34, mass: 0.65 }
+                : VI_ENTER
             }
           />
         )}

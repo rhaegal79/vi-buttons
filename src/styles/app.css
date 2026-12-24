@@ -6,6 +6,12 @@
 
 :root {
   --vi-radius-default: 9999px;
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
+  --vi-stagger-backdrop: 0ms;
+  --vi-stagger-container: 40ms;
+  --vi-stagger-content: 80ms;
   --page-bg: #0a0a0a;
   --card-bg: #111111;
   --card-hover: #171717;
@@ -154,15 +160,17 @@ body {
   justify-content: center;
   min-height: 30px;
   z-index: 1;
-  transition: color 0.16s ease;
+  transition: color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .pill-opt:hover {
   color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .pill-opt.active {
   color: var(--toggle-active-text);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .pill-opt-thumb {
@@ -203,12 +211,16 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    background-color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .icon-toggle:hover {
   border-color: var(--border-strong);
   color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
 }
 
 /* Page Shell */
@@ -263,11 +275,12 @@ body {
   font-weight: 500;
   color: var(--text-muted);
   text-decoration: none;
-  transition: color 160ms ease;
+  transition: color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .site-footer-links a:hover {
   color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
 }
 
 /* Compact Component-First Header (Reusable across all Component Docs) */
@@ -361,16 +374,21 @@ body {
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  transition: background 160ms ease, border-color 160ms ease, transform 120ms ease;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
 }
 
 .hero-secondary-btn:hover {
   background: var(--card-hover);
   border-color: var(--text-secondary);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .hero-secondary-btn:active {
   transform: scale(0.98);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .radius-bar {
@@ -430,22 +448,29 @@ body {
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: background 180ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease, border-color 160ms ease, transform 120ms ease;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
 }
 
 .handles-pill-btn:hover {
   color: var(--text-strong);
   border-color: var(--border-strong);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .handles-pill-btn:active {
   transform: scale(0.96);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .handles-pill-btn.active {
   background: var(--toggle-track-bg);
   color: var(--text-strong);
   border-color: var(--border-strong);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .manip-frame.handles-hidden {
@@ -478,12 +503,21 @@ body {
   justify-content: center;
   padding: 14px 20px;
   border-radius: 18px;
-  border: 1px dashed var(--border-strong);
-  transition: border-color 0.18s ease;
+  border: 1px dashed transparent;
 }
 
-.manip-frame:hover {
+.manip-backdrop-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  border: 1px dashed var(--border-strong);
+  pointer-events: none;
+  transition: border-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.manip-frame:hover .manip-backdrop-ring {
   border-color: var(--text-secondary);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .manip-radius-dot {
@@ -498,20 +532,32 @@ body {
   cursor: nwse-resize;
   touch-action: none;
   padding: 0;
-  transition: transform 0.15s ease, background 0.15s ease;
+  z-index: 2;
+  transition:
+    transform var(--vi-dur-exit) var(--vi-ease),
+    background var(--vi-dur-exit) var(--vi-ease);
 }
 
 .manip-radius-dot:hover,
 .manip-radius-dot:active {
   transform: scale(1.22);
   background: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.manip-size-bar-wrap {
+  position: absolute;
+  right: -6px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .manip-size-bar {
-  position: absolute;
-  right: -6px;
-  top: 50%;
-  transform: translateY(-50%);
+  pointer-events: auto;
   width: 10px;
   height: 30px;
   border-radius: 9999px;
@@ -520,13 +566,16 @@ body {
   cursor: ew-resize;
   touch-action: none;
   padding: 0;
-  transition: height 0.16s ease, background 0.15s ease;
+  transition:
+    height var(--vi-dur-exit) var(--vi-ease),
+    background var(--vi-dur-exit) var(--vi-ease);
 }
 
 .manip-size-bar:hover,
 .manip-size-bar:active {
   height: 38px;
   background: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .manip-slot-btn {
@@ -541,7 +590,11 @@ body {
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  transition: all 0.15s ease;
+  z-index: 2;
+  transition:
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    background var(--vi-dur-exit) var(--vi-ease);
 }
 
 .manip-slot-left {
@@ -557,13 +610,22 @@ body {
   border-color: var(--text-strong);
   color: var(--text-strong);
   background: var(--card-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.manip-bottom-bar-wrap {
+  position: absolute;
+  bottom: -32px;
+  left: -80px;
+  right: -80px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .manip-bottom-bar {
-  position: absolute;
-  bottom: -32px;
-  left: 50%;
-  transform: translateX(-50%);
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -584,7 +646,10 @@ body {
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.14s ease;
+  transition:
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    background var(--vi-dur-exit) var(--vi-ease);
 }
 
 .manip-micro-pill:hover,
@@ -592,6 +657,7 @@ body {
   border-color: var(--border-strong);
   color: var(--text-strong);
   background: var(--card-hover);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .controls-box {
@@ -646,12 +712,17 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  transition:
+    background var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease);
 }
 
 .toggle-chip:hover:not(:disabled) {
   border-color: var(--border-strong);
   color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .toggle-chip.active {
@@ -659,6 +730,7 @@ body {
   color: var(--text-strong);
   border-color: var(--border-strong);
   font-weight: 600;
+  transition-duration: var(--vi-dur-enter);
 }
 
 .toggle-chip:disabled {
@@ -769,17 +841,23 @@ body {
   align-items: center;
   justify-content: center;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
-  transition: border-color 280ms cubic-bezier(0.22, 1, 0.36, 1), color 240ms ease, background 200ms ease;
+  transition:
+    border-color var(--vi-dur-exit) var(--vi-ease) 0ms,
+    color var(--vi-dur-exit) var(--vi-ease) 0ms,
+    background var(--vi-dur-exit) var(--vi-ease) 0ms;
 }
 
 .copy-anim-btn:hover:not(.is-copied) {
   background: var(--card-hover);
   border-color: var(--text-secondary);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .copy-anim-btn.is-copied {
   color: #ffffff;
   border-color: #16a34a;
+  transition-duration: var(--vi-dur-enter);
+  transition-delay: var(--vi-stagger-container);
 }
 
 .copy-green-fill {
@@ -788,13 +866,15 @@ body {
   border-radius: inherit;
   background: #16a34a;
   clip-path: circle(0% at 22px 50%);
-  transition: clip-path 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: clip-path var(--vi-dur-exit) var(--vi-ease) 0ms;
   pointer-events: none;
   z-index: 0;
 }
 
 .copy-anim-btn.is-copied .copy-green-fill {
   clip-path: circle(155% at 22px 50%);
+  transition-duration: var(--vi-dur-enter);
+  transition-delay: var(--vi-stagger-backdrop);
 }
 
 .copy-sizer {
@@ -842,11 +922,18 @@ body {
   font-weight: 600;
   text-decoration: none;
   isolation: isolate;
-  transition: border-color 180ms ease, transform 120ms ease;
+  transition:
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.btn-figma-arrow:hover {
+  transition-duration: var(--vi-dur-enter);
 }
 
 .btn-figma-arrow:active {
   transform: scale(0.98);
+  transition-duration: var(--vi-dur-enter);
 }
 
 .btn-figma-fill {
@@ -859,10 +946,10 @@ body {
   background: var(--pill-text);
   z-index: 0;
   transition:
-    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    top 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    right 360ms cubic-bezier(0.22, 1, 0.36, 1),
-    bottom 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    width var(--vi-dur-exit) var(--vi-ease) 0ms,
+    top var(--vi-dur-exit) var(--vi-ease) 0ms,
+    right var(--vi-dur-exit) var(--vi-ease) 0ms,
+    bottom var(--vi-dur-exit) var(--vi-ease) 0ms;
 }
 
 .btn-figma-arrow:hover .btn-figma-fill {
@@ -870,16 +957,20 @@ body {
   right: -1px;
   bottom: -1px;
   width: calc(100% + 2px);
+  transition-duration: var(--vi-dur-enter);
+  transition-delay: var(--vi-stagger-backdrop);
 }
 
 .btn-figma-label {
   position: relative;
   z-index: 1;
-  transition: color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: color var(--vi-dur-exit) var(--vi-ease) 0ms;
 }
 
 .btn-figma-arrow:hover .btn-figma-label {
   color: var(--pill-bg);
+  transition-duration: var(--vi-dur-enter);
+  transition-delay: var(--vi-stagger-content);
 }
 
 .btn-figma-circle {
@@ -894,11 +985,13 @@ body {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform var(--vi-dur-exit) var(--vi-ease) 0ms;
 }
 
 .btn-figma-arrow:hover .btn-figma-circle {
   transform: translateX(2px);
+  transition-duration: var(--vi-dur-enter);
+  transition-delay: var(--vi-stagger-container);
 }
 
 /* Matrix Section */
@@ -1133,18 +1226,59 @@ body {
   gap: 10px;
 }
 
-.toast {
+.toast-portal {
   position: fixed;
   left: 50%;
   bottom: 24px;
   transform: translateX(-50%);
+  z-index: 50;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast-backdrop {
+  position: absolute;
+  inset: -6px -10px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--page-bg) 52%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 0;
+}
+
+.toast {
+  position: relative;
+  z-index: 1;
   padding: 10px 18px;
   border-radius: 9999px;
   background: var(--pill-bg);
   color: var(--pill-text);
   font-size: 13px;
   font-weight: 600;
-  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.toast-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Mobile Responsive Overrides (Must Stay at Bottom of Stylesheet) */

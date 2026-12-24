@@ -8,6 +8,7 @@ import {
   type ReactNode
 } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { VI_ENTER } from '../../packages/motion';
 
 export interface SegOption<T extends string | number> {
   value: T;
@@ -27,12 +28,7 @@ interface SegmentedControlProps<T extends string | number> {
   role?: 'group' | 'tablist';
 }
 
-const SPRING_THUMB = {
-  type: 'spring' as const,
-  stiffness: 480,
-  damping: 34,
-  mass: 0.65
-};
+// Uses shared VI_ENTER (220ms snappy ease-out [0.2, 0.8, 0.2, 1])
 
 export function SegmentedControl<T extends string | number>({
   id,
@@ -213,7 +209,7 @@ export function SegmentedControl<T extends string | number>({
             width: pill.width,
             scale: dragging ? 1.03 : 1
           }}
-          transition={dragging || prefersReduced ? { duration: 0 } : SPRING_THUMB}
+          transition={dragging || prefersReduced ? { duration: 0 } : VI_ENTER}
         />
       )}
 
@@ -238,7 +234,7 @@ export function SegmentedControl<T extends string | number>({
               <motion.span
                 layoutId={`seg-thumb-${id}`}
                 className="pill-opt-thumb"
-                transition={SPRING_THUMB}
+                transition={VI_ENTER}
               />
             )}
             <span className="pill-opt-label">{opt.label}</span>

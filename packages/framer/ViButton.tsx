@@ -2,13 +2,14 @@
 import { addPropertyControls, ControlType } from 'framer';
 import { motion } from 'framer-motion';
 
+const VI_EASE = [0.2, 0.8, 0.2, 1] as const;
 const HEIGHTS = { sm: 32, md: 40, lg: 44, xl: 48 };
 const PADDINGS = { sm: '0 12px', md: '0 16px', lg: '0 20px', xl: '0 24px' };
 const FONT_SIZES = { sm: 12, md: 14, lg: 15, xl: 16 };
 
 export default function ViButton(props: {
   label: string;
-  variant: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'glass';
+  variant: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
   size: 'sm' | 'md' | 'lg' | 'xl';
   radius: number;
   disabled: boolean;
@@ -21,8 +22,7 @@ export default function ViButton(props: {
     secondary: { bg: '#FFFFFF', color: '#0A0A0A', border: '#E4E4E7' },
     outline: { bg: 'transparent', color: '#0A0A0A', border: '#A1A1AA' },
     ghost: { bg: 'transparent', color: '#0A0A0A', border: 'transparent' },
-    destructive: { bg: '#DC2626', color: '#FFFFFF', border: 'transparent' },
-    glass: { bg: 'rgba(255,255,255,0.72)', color: '#0A0A0A', border: '#E4E4E7' }
+    destructive: { bg: '#DC2626', color: '#FFFFFF', border: 'transparent' }
   }[variant];
 
   return (
@@ -30,9 +30,17 @@ export default function ViButton(props: {
       type="button"
       disabled={disabled}
       onClick={onTap}
-      whileHover={disabled ? undefined : { opacity: 0.92 }}
-      whileTap={disabled ? undefined : { scale: 0.975 }}
-      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={
+        disabled
+          ? undefined
+          : { opacity: 0.92, transition: { duration: 0.22, ease: VI_EASE } }
+      }
+      whileTap={
+        disabled
+          ? undefined
+          : { scale: 0.975, transition: { duration: 0.22, ease: VI_EASE } }
+      }
+      transition={{ duration: 0.14, ease: VI_EASE }}
       style={{
         height: HEIGHTS[size],
         padding: PADDINGS[size],
@@ -43,7 +51,6 @@ export default function ViButton(props: {
         background: disabled ? '#F4F4F5' : palette.bg,
         color: disabled ? '#A1A1AA' : palette.color,
         border: `1px solid ${disabled ? '#E4E4E7' : palette.border}`,
-        backdropFilter: variant === 'glass' ? 'blur(16px)' : undefined,
         cursor: disabled ? 'not-allowed' : 'pointer',
         display: 'inline-flex',
         alignItems: 'center',
@@ -68,8 +75,8 @@ addPropertyControls(ViButton, {
   variant: {
     type: ControlType.Enum,
     title: 'Style',
-    options: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'glass'],
-    optionTitles: ['Primary', 'Secondary', 'Outline', 'Ghost', 'Destructive', 'Glass']
+    options: ['primary', 'secondary', 'outline', 'ghost', 'destructive'],
+    optionTitles: ['Primary', 'Secondary', 'Outline', 'Ghost', 'Destructive']
   },
   size: {
     type: ControlType.Enum,
