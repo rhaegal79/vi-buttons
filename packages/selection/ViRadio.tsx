@@ -10,7 +10,7 @@ interface RadioGroupCtxValue {
   onSelect: (val: string) => void;
   size: SelectionSize;
   variant: SelectionVariant;
-  cardStyle: SelectionCardStyle;
+  cardStyle?: SelectionCardStyle;
   error: boolean;
   disabled: boolean;
 }
@@ -42,7 +42,7 @@ export function ViRadioGroup({
   orientation = 'vertical',
   size = 'md',
   variant = 'default',
-  cardStyle = 'outline',
+  cardStyle,
   error = false,
   errorText,
   disabled = false,
@@ -122,12 +122,12 @@ export function ViRadio({
   const resolvedName = name ?? ctx?.name ?? autoId;
   const resolvedSize = size ?? ctx?.size ?? 'md';
   const resolvedVariant = variant ?? ctx?.variant ?? 'default';
-  const resolvedCardStyle = cardStyle ?? ctx?.cardStyle ?? 'outline';
+  const isCard = resolvedVariant === 'card';
+  const resolvedCardStyle = cardStyle ?? ctx?.cardStyle ?? (isCard ? 'outline' : 'filled');
   const resolvedError = error ?? ctx?.error ?? false;
   const resolvedDisabled = disabled ?? ctx?.disabled ?? false;
   const isChecked = checked !== undefined ? checked : ctx ? ctx.value === value : false;
 
-  const isCard = resolvedVariant === 'card';
   const descText = resolvedError && errorText ? errorText : description;
   const isSingle = !descText;
 
@@ -139,7 +139,7 @@ export function ViRadio({
 
   const rootClass = isCard
     ? `vi-sel-card vi-sel-card--${resolvedCardStyle} vi-sel-card--${resolvedSize} ${className}`.trim()
-    : `vi-sel-item vi-sel-item--${resolvedSize} ${className}`.trim();
+    : `vi-sel-item vi-sel-item--${resolvedCardStyle} vi-sel-item--${resolvedSize} ${className}`.trim();
 
   return (
     <label

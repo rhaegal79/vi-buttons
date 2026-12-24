@@ -25,12 +25,14 @@ export function buildSelectionSnippet(tab: FrameworkTab, s: SelectionSnippetStat
   const errMsg = isCard ? 'Selection required to continue.' : 'Please select an option to continue.';
   const clampedR = isCard ? Math.min(s.radius, 20) : Math.min(s.radius, 8);
 
+  const emitStyle = isCard || s.cardStyle === 'outline';
+
   if (tab === 'react') {
     if (!isRadio) {
       return `import { ViCheckbox } from './packages/selection';
 
 <ViCheckbox
-  size="${s.size}"${isCard ? `\n  variant="card"\n  cardStyle="${s.cardStyle}"` : ''}
+  size="${s.size}"${isCard ? '\n  variant="card"' : ''}${emitStyle ? `\n  cardStyle="${s.cardStyle}"` : ''}
   label="${label}"${s.showDescription ? `\n  description="${desc}"` : ''}${s.indeterminate && !isCard ? '\n  indeterminate' : ''}${s.error ? `\n  error\n  errorText="${errMsg}"` : ''}${s.disabled ? '\n  disabled' : ''}
 />`;
     }
@@ -38,7 +40,7 @@ export function buildSelectionSnippet(tab: FrameworkTab, s: SelectionSnippetStat
 
 <ViRadioGroup
   defaultValue="pro"
-  size="${s.size}"${isCard ? `\n  variant="card"\n  cardStyle="${s.cardStyle}"` : ''}${s.horizontal && !isCard ? '\n  orientation="horizontal"' : ''}${s.error ? `\n  error\n  errorText="${errMsg}"` : ''}${s.disabled ? '\n  disabled' : ''}
+  size="${s.size}"${isCard ? '\n  variant="card"' : ''}${emitStyle ? `\n  cardStyle="${s.cardStyle}"` : ''}${s.horizontal && !isCard ? '\n  orientation="horizontal"' : ''}${s.error ? `\n  error\n  errorText="${errMsg}"` : ''}${s.disabled ? '\n  disabled' : ''}
 >
   <ViRadio value="starter" label="Starter"${s.showDescription ? '\n    description="Core components and tokens."' : ''} />
   <ViRadio value="pro" label="Pro workspace"${s.showDescription ? `\n    description="${desc}"` : ''} />
@@ -57,7 +59,7 @@ const enabled = ref(true);
 <template>
   <ViCheckbox
     v-model="enabled"
-    size="${s.size}"${isCard ? `\n    variant="card"\n    card-style="${s.cardStyle}"` : ''}
+    size="${s.size}"${isCard ? '\n    variant="card"' : ''}${emitStyle ? `\n    card-style="${s.cardStyle}"` : ''}
     label="${label}"${s.showDescription ? `\n    description="${desc}"` : ''}${s.indeterminate && !isCard ? '\n    indeterminate' : ''}${s.disabled ? '\n    disabled' : ''}
   />
 </template>`;
@@ -70,7 +72,7 @@ const plan = ref('pro');
 </script>
 
 <template>
-  <ViRadioGroup v-model="plan" size="${s.size}"${isCard ? `\n    variant="card"\n    card-style="${s.cardStyle}"` : ''}${s.disabled ? '\n    disabled' : ''}>
+  <ViRadioGroup v-model="plan" size="${s.size}"${isCard ? '\n    variant="card"' : ''}${emitStyle ? `\n    card-style="${s.cardStyle}"` : ''}${s.disabled ? '\n    disabled' : ''}>
     <ViRadio value="starter" label="Starter" />
     <ViRadio value="pro" label="Pro workspace" />
   </ViRadioGroup>
@@ -88,13 +90,13 @@ import { ${comp} } from './packages/angular/${isRadio ? 'vi-radio' : 'vi-checkbo
   template: \`${
     isRadio
       ? `
-    <vi-radio-group size="${s.size}"${isCard ? ` variant="card" cardStyle="${s.cardStyle}"` : ''}${s.disabled ? ' [disabled]="true"' : ''}>
+    <vi-radio-group size="${s.size}"${isCard ? ' variant="card"' : ''}${emitStyle ? ` cardStyle="${s.cardStyle}"` : ''}${s.disabled ? ' [disabled]="true"' : ''}>
       <vi-radio value="starter" label="Starter"></vi-radio>
       <vi-radio value="pro" label="Pro workspace"></vi-radio>
     </vi-radio-group>`
       : `
     <vi-checkbox
-      size="${s.size}"${isCard ? `\n      variant="card"\n      cardStyle="${s.cardStyle}"` : ''}
+      size="${s.size}"${isCard ? '\n      variant="card"' : ''}${emitStyle ? `\n      cardStyle="${s.cardStyle}"` : ''}
       label="${label}"${s.showDescription ? `\n      description="${desc}"` : ''}${s.disabled ? '\n      [disabled]="true"' : ''}
     ></vi-checkbox>`
   }
@@ -106,7 +108,7 @@ export class ExampleComponent {}`;
   if (tab === 'vanilla') {
     const rootCls = isCard
       ? `vi-sel-card vi-sel-card--${s.cardStyle} vi-sel-card--${s.size}`
-      : `vi-sel-item vi-sel-item--${s.size}`;
+      : `vi-sel-item vi-sel-item--${s.cardStyle} vi-sel-item--${s.size}`;
     const ctrl = isRadio
       ? `<span class="vi-radio-ring vi-radio-ring--${s.size}"><span class="vi-radio-dot"></span></span>`
       : `<span class="vi-cb-box vi-cb-box--${s.size}"><svg viewBox="0 0 16 16"></svg></span>`;
@@ -144,7 +146,7 @@ export class ExampleComponent {}`;
 
   return `// Paste into Framer Assets -> Code
 <${isRadio ? 'ViRadioGroup' : 'ViCheckbox'}
-  size="${s.size}"${isCard ? `\n  variant="card"\n  cardStyle="${s.cardStyle}"` : ''}
+  size="${s.size}"${isCard ? '\n  variant="card"' : ''}${emitStyle ? `\n  cardStyle="${s.cardStyle}"` : ''}
   label="${label}"${s.showDescription ? `\n  description="${desc}"` : ''}
   radius={${clampedR}}
   error={${s.error}}

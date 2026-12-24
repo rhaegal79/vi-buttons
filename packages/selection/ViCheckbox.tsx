@@ -32,7 +32,7 @@ export function ViCheckbox({
   onChange,
   size = 'md',
   variant = 'default',
-  cardStyle = 'outline',
+  cardStyle,
   label,
   description,
   error = false,
@@ -64,14 +64,15 @@ export function ViCheckbox({
 
   const active = isChecked || indeterminate;
   const isCard = variant === 'card';
+  const resolvedCardStyle = cardStyle ?? (isCard ? 'outline' : 'filled');
   const descText = error && errorText ? errorText : description;
   const isSingle = !descText;
   const enter = { duration: VI_DURATION_ENTER, ease: VI_EASE };
   const exit = { duration: VI_DURATION_EXIT, ease: VI_EASE };
 
   const rootClass = isCard
-    ? `vi-sel-card vi-sel-card--${cardStyle} vi-sel-card--${size} ${className}`.trim()
-    : `vi-sel-item vi-sel-item--${size} ${className}`.trim();
+    ? `vi-sel-card vi-sel-card--${resolvedCardStyle} vi-sel-card--${size} ${className}`.trim()
+    : `vi-sel-item vi-sel-item--${resolvedCardStyle} vi-sel-item--${size} ${className}`.trim();
 
   return (
     <label

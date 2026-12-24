@@ -228,6 +228,7 @@ export function SelectionBody({ onNotify }: { onNotify: (msg: string) => void })
               <div className="input-stage-slot">
                 {kind === 'checkbox' && (
                   <ViCheckbox
+                    cardStyle={cardStyle}
                     size={size}
                     checked={cbChecked}
                     indeterminate={indeterminate}
@@ -246,6 +247,7 @@ export function SelectionBody({ onNotify }: { onNotify: (msg: string) => void })
                 {kind === 'radio' && (
                   <ViRadioGroup
                     ariaLabel="Plan choice"
+                    cardStyle={cardStyle}
                     size={size}
                     orientation={horizontal ? 'horizontal' : 'vertical'}
                     value={radioVal}
@@ -355,7 +357,6 @@ export function SelectionBody({ onNotify }: { onNotify: (msg: string) => void })
                       />
                       <HandleCyclePill
                         prefix="Style"
-                        disabled={!isCard}
                         label={CARD_STYLES.find((s) => s.value === cardStyle)?.label ?? cardStyle}
                         onClick={() => setCardStyle(cycleValue(CARD_STYLES.map((s) => s.value), cardStyle))}
                       />
