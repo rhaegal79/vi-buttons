@@ -1,0 +1,397 @@
+/* Vi Selection Controls: Checkboxes, Radios & Selectable Option Cards */
+/* Synced with Figma TC | Design System: Checkboxes & Radios (253:2) */
+
+.vi-sel-item,
+.vi-sel-card,
+.vi-sel-group {
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
+
+  /* Dark Mode Semantic Tokens (Default) */
+  --vi-sel-bg-surface: #141416;
+  --vi-sel-bg-surface-hover: #1c1c20;
+  --vi-sel-bg-tertiary: #1e1e22;
+  --vi-sel-bg-disabled: #18181b;
+  --vi-sel-bg-brand: #ffffff;
+  --vi-sel-bg-brand-hover: #e5e5e5;
+  --vi-sel-bg-danger-subtle: #2c1311;
+
+  --vi-sel-text-primary: #fafafa;
+  --vi-sel-text-muted: #8a8a93;
+  --vi-sel-text-disabled: #52525b;
+  --vi-sel-text-danger: #f97066;
+
+  --vi-sel-icon-on-brand: #0a0a0a;
+  --vi-sel-icon-disabled: #52525b;
+
+  --vi-sel-border-default: #27272a;
+  --vi-sel-border-strong: #4a4a52;
+  --vi-sel-border-focus: #a1a1aa;
+  --vi-sel-border-danger: #f97066;
+  --vi-sel-border-disabled: #222226;
+
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+[data-theme='light'] .vi-sel-item,
+[data-theme='light'] .vi-sel-card,
+[data-theme='light'] .vi-sel-group {
+  --vi-sel-bg-surface: #ffffff;
+  --vi-sel-bg-surface-hover: #e1e1e7;
+  --vi-sel-bg-tertiary: #e9e9ee;
+  --vi-sel-bg-disabled: #efeff3;
+  --vi-sel-bg-brand: #0a0a0a;
+  --vi-sel-bg-brand-hover: #262626;
+  --vi-sel-bg-danger-subtle: #fef3f2;
+
+  --vi-sel-text-primary: #18181b;
+  --vi-sel-text-muted: #71717a;
+  --vi-sel-text-disabled: #a1a1aa;
+  --vi-sel-text-danger: #d92d20;
+
+  --vi-sel-icon-on-brand: #ffffff;
+  --vi-sel-icon-disabled: #a1a1aa;
+
+  --vi-sel-border-default: #e4e4e7;
+  --vi-sel-border-strong: #b4b4bc;
+  --vi-sel-border-focus: #52525b;
+  --vi-sel-border-danger: #f04438;
+  --vi-sel-border-disabled: #e4e4e7;
+}
+
+/* Visually hidden native input for full keyboard + screen-reader semantics */
+.vi-sel-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   Selection Row (Checkbox / Radio + Label + Description)
+   ========================================================================== */
+.vi-sel-item {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  cursor: pointer;
+  user-select: none;
+  padding: var(--space-2, 2px) 0;
+}
+
+.vi-sel-item--sm { gap: var(--space-8, 8px); }
+.vi-sel-item--md { gap: var(--space-10, 10px); }
+.vi-sel-item--lg { gap: var(--space-12, 12px); }
+
+.vi-sel-item[data-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.vi-sel-ctrl-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding-top: var(--space-2, 2px);
+}
+
+.vi-sel-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 2px);
+  min-width: 0;
+}
+
+.vi-sel-label {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--vi-sel-text-primary);
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-sel-item--sm .vi-sel-label,
+.vi-sel-card--sm .vi-sel-label { font-size: 13px; line-height: 18px; }
+.vi-sel-item--md .vi-sel-label,
+.vi-sel-card--md .vi-sel-label { font-size: 14px; line-height: 20px; }
+.vi-sel-item--lg .vi-sel-label,
+.vi-sel-card--lg .vi-sel-label { font-size: 15px; line-height: 22px; }
+
+.vi-sel-desc {
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--vi-sel-text-muted);
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-sel-item--sm .vi-sel-desc,
+.vi-sel-card--sm .vi-sel-desc { font-size: 12px; line-height: 16px; }
+
+.vi-sel-desc--error {
+  color: var(--vi-sel-text-danger);
+  font-weight: 500;
+}
+
+[data-disabled='true'] > .vi-sel-copy .vi-sel-label,
+[data-disabled='true'] > .vi-sel-copy .vi-sel-desc {
+  color: var(--vi-sel-text-disabled);
+}
+
+/* ==========================================================================
+   Checkbox Visual Box (sm 16 / md 20 / lg 24)
+   ========================================================================== */
+.vi-cb-box {
+  --vi-cb-radius: min(var(--radius-default, var(--vi-radius-default, 6px)), 8px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border-radius: var(--vi-cb-radius);
+  border: 1.25px solid var(--vi-sel-border-strong);
+  background: var(--vi-sel-bg-surface);
+  color: var(--vi-sel-icon-on-brand);
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    box-shadow var(--vi-dur-exit) var(--vi-ease),
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-cb-box--sm { width: 16px; height: 16px; padding: var(--space-2, 2px); }
+.vi-cb-box--md { width: 20px; height: 20px; padding: var(--space-4, 4px); }
+.vi-cb-box--lg { width: 24px; height: 24px; padding: var(--space-4, 4px); }
+
+.vi-cb-box > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vi-sel-item:hover:not([data-disabled='true']) .vi-cb-box,
+.vi-sel-card:hover:not([data-disabled='true']) .vi-cb-box {
+  background: var(--vi-sel-bg-surface-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-cb-box[data-checked='true'],
+.vi-cb-box[data-indeterminate='true'] {
+  background: var(--vi-sel-bg-brand);
+  border-color: var(--vi-sel-bg-brand);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sel-item:hover:not([data-disabled='true']) .vi-cb-box[data-checked='true'],
+.vi-sel-item:hover:not([data-disabled='true']) .vi-cb-box[data-indeterminate='true'],
+.vi-sel-card:hover:not([data-disabled='true']) .vi-cb-box[data-checked='true'],
+.vi-sel-card:hover:not([data-disabled='true']) .vi-cb-box[data-indeterminate='true'] {
+  background: var(--vi-sel-bg-brand-hover);
+  border-color: var(--vi-sel-bg-brand-hover);
+}
+
+.vi-sel-native:focus-visible + .vi-sel-ctrl-wrap .vi-cb-box {
+  box-shadow: 0 0 0 2px var(--vi-sel-border-focus);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-cb-box[data-invalid='true']:not([data-checked='true']):not([data-indeterminate='true']) {
+  border-color: var(--vi-sel-border-danger);
+}
+
+.vi-cb-box[data-disabled='true'] {
+  background: var(--vi-sel-bg-disabled);
+  border-color: var(--vi-sel-border-disabled);
+  color: var(--vi-sel-icon-disabled);
+}
+
+/* ==========================================================================
+   Radio Visual Ring (Always Circular, sm 16 / md 20 / lg 24)
+   ========================================================================== */
+.vi-radio-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  border: 1.25px solid var(--vi-sel-border-strong);
+  background: var(--vi-sel-bg-surface);
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    box-shadow var(--vi-dur-exit) var(--vi-ease),
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-radio-ring--sm { width: 16px; height: 16px; }
+.vi-radio-ring--md { width: 20px; height: 20px; }
+.vi-radio-ring--lg { width: 24px; height: 24px; }
+
+.vi-radio-dot {
+  border-radius: 9999px;
+  background: var(--vi-sel-icon-on-brand);
+}
+
+.vi-radio-ring--sm .vi-radio-dot { width: 8px; height: 8px; }
+.vi-radio-ring--md .vi-radio-dot { width: 8px; height: 8px; }
+.vi-radio-ring--lg .vi-radio-dot { width: 12px; height: 12px; }
+
+.vi-sel-item:hover:not([data-disabled='true']) .vi-radio-ring,
+.vi-sel-card:hover:not([data-disabled='true']) .vi-radio-ring {
+  background: var(--vi-sel-bg-surface-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-radio-ring[data-checked='true'] {
+  background: var(--vi-sel-bg-brand);
+  border-color: var(--vi-sel-bg-brand);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sel-item:hover:not([data-disabled='true']) .vi-radio-ring[data-checked='true'],
+.vi-sel-card:hover:not([data-disabled='true']) .vi-radio-ring[data-checked='true'] {
+  background: var(--vi-sel-bg-brand-hover);
+  border-color: var(--vi-sel-bg-brand-hover);
+}
+
+.vi-sel-native:focus-visible + .vi-sel-ctrl-wrap .vi-radio-ring {
+  box-shadow: 0 0 0 2px var(--vi-sel-border-focus);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-radio-ring[data-invalid='true']:not([data-checked='true']) {
+  border-color: var(--vi-sel-border-danger);
+}
+
+.vi-radio-ring[data-disabled='true'] {
+  background: var(--vi-sel-bg-disabled);
+  border-color: var(--vi-sel-border-disabled);
+}
+
+.vi-radio-ring[data-disabled='true'] .vi-radio-dot {
+  background: var(--vi-sel-icon-disabled);
+}
+
+/* ==========================================================================
+   Selectable Option Cards (Concentric radius clamped to 20px, zero shadows)
+   ========================================================================== */
+.vi-sel-card {
+  --vi-card-radius: min(var(--radius-default, var(--vi-radius-default, 20px)), 20px);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-16, 16px);
+  gap: var(--space-12, 12px);
+  border-radius: var(--vi-card-radius);
+  border: 1px solid transparent;
+  background: var(--vi-sel-bg-surface);
+  cursor: pointer;
+  user-select: none;
+  box-shadow: none;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    box-shadow var(--vi-dur-exit) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-sel-card--outline {
+  background: var(--vi-sel-bg-surface);
+  border-color: var(--vi-sel-border-default);
+}
+
+.vi-sel-card--outline:hover:not([data-disabled='true']):not([data-checked='true']):not([data-invalid='true']) {
+  border-color: var(--vi-sel-border-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sel-card--filled {
+  background: var(--vi-sel-bg-tertiary);
+  border-color: transparent;
+}
+
+.vi-sel-card--filled:hover:not([data-disabled='true']):not([data-checked='true']):not([data-invalid='true']) {
+  background: var(--vi-sel-bg-surface-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sel-card[data-checked='true']:not([data-disabled='true']):not([data-invalid='true']) {
+  background: var(--vi-sel-bg-surface);
+  border-color: var(--vi-sel-border-focus);
+  box-shadow: inset 0 0 0 0.5px var(--vi-sel-border-focus);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sel-card[data-invalid='true'] {
+  border-color: var(--vi-sel-border-danger);
+  box-shadow: inset 0 0 0 0.5px var(--vi-sel-border-danger);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sel-card--filled[data-invalid='true'] {
+  background: var(--vi-sel-bg-danger-subtle);
+}
+
+.vi-sel-card[data-disabled='true'] {
+  background: var(--vi-sel-bg-disabled);
+  cursor: not-allowed;
+}
+
+.vi-sel-card--outline[data-disabled='true'] {
+  border-color: var(--vi-sel-border-disabled);
+}
+
+.vi-sel-card .vi-sel-copy {
+  flex: 1 1 auto;
+  gap: var(--space-4, 4px);
+}
+
+/* ==========================================================================
+   Radio Group Layout
+   ========================================================================== */
+.vi-sel-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10, 10px);
+  width: 100%;
+}
+
+.vi-sel-group--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-16, 16px);
+}
+
+.vi-sel-group--cards {
+  gap: var(--space-10, 10px);
+}
+
+.vi-sel-group-err {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--vi-sel-text-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vi-sel-item,
+  .vi-sel-item *,
+  .vi-sel-card,
+  .vi-sel-card *,
+  .vi-cb-box,
+  .vi-radio-ring {
+    transition: none !important;
+  }
+}

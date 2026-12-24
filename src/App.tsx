@@ -19,6 +19,7 @@ import { ComponentHeader, type DocPage } from './components/ComponentHeader';
 import { ComponentFooter } from './components/ComponentFooter';
 import { ButtonGroupsBody } from './components/ButtonGroupsBody';
 import { InputsBody } from './components/InputsBody';
+import { SelectionBody } from './components/SelectionBody';
 import { RadiusHandleIcon, SizeHandleContent } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
@@ -104,6 +105,7 @@ export default function App() {
   const parseHash = (): DocPage => {
     if (window.location.hash === '#button-groups') return 'button-groups';
     if (window.location.hash === '#inputs') return 'inputs';
+    if (window.location.hash === '#checkboxes') return 'checkboxes';
     return 'buttons';
   };
   const [docPage, setDocPage] = useState<DocPage>(parseHash);
@@ -250,6 +252,8 @@ export default function App() {
           <ButtonGroupsBody key="button-groups" onNotify={notify} />
         ) : docPage === 'inputs' ? (
           <InputsBody key="inputs" onNotify={notify} />
+        ) : docPage === 'checkboxes' ? (
+          <SelectionBody key="checkboxes" onNotify={notify} />
         ) : (
           <motion.main
             key="buttons"
