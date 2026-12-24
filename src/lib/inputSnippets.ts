@@ -1,0 +1,206 @@
+import type { InputSize, InputStatus, InputStyle } from '../../packages/inputs';
+import type { FrameworkTab } from './snippets';
+
+export type InputKind = 'text' | 'search' | 'password' | 'textarea';
+
+export interface InputSnippetState {
+  kind: InputKind;
+  variant: InputStyle;
+  size: InputSize;
+  status: InputStatus;
+  showLabel: boolean;
+  showIcon: boolean;
+  disabled: boolean;
+  radius: number;
+}
+
+const META: Record<InputKind, { label: string; placeholder: string; icon: string; helper: string; error: string; success: string }> = {
+  text: {
+    label: 'Email address',
+    placeholder: 'arsham@itsarsham.com',
+    icon: '<MailIcon />',
+    helper: 'We will never share your email.',
+    error: 'Please enter a valid email address.',
+    success: 'Email looks good.'
+  },
+  search: {
+    label: 'Search',
+    placeholder: 'Search components...',
+    icon: '<SearchIcon />',
+    helper: 'Press Enter to jump to a match.',
+    error: 'No matching component found.',
+    success: 'Results are up to date.'
+  },
+  password: {
+    label: 'Password',
+    placeholder: 'Enter password',
+    icon: '<LockIcon />',
+    helper: 'Use at least 8 characters.',
+    error: 'Password must be at least 8 characters.',
+    success: 'Strong password.'
+  },
+  textarea: {
+    label: 'Release notes',
+    placeholder: 'Write a short note about this release...',
+    icon: '',
+    helper: 'Supports plain text.',
+    error: 'Message must be at least 12 characters long.',
+    success: 'Ready to publish.'
+  }
+};
+
+function twRadius(r: number, isTextarea: boolean) {
+  if (isTextarea) {
+    return r === 0 ? 'rounded-none' : r === 8 ? 'rounded-lg' : r === 12 ? 'rounded-xl' : 'rounded-[20px]';
+  }
+  return r === 0 ? 'rounded-none' : r === 8 ? 'rounded-lg' : r === 12 ? 'rounded-xl' : 'rounded-full';
+}
+
+export function buildInputSnippet(tab: FrameworkTab, s: InputSnippetState): string {
+  const m = META[s.kind];
+  const isTextarea = s.kind === 'textarea';
+  const statusMsg =
+    s.status === 'error'
+      ? `errorText="${m.error}"`
+      : s.status === 'success'
+        ? `successText="${m.success}"`
+        : '';
+
+  if (tab === 'react') {
+    if (isTextarea) {
+      return `import { ViTextarea } from './packages/inputs';
+
+<ViTextarea
+  variant="${s.variant}"${s.status !== 'default' ? `\n  status="${s.status}"` : ''}${s.showLabel ? `\n  label="${m.label}"` : ''}
+  placeholder="${m.placeholder}"${statusMsg ? `\n  ${statusMsg}` : ''}
+  showCount
+  maxLength={180}${s.disabled ? '\n  disabled' : ''}
+/>`;
+    }
+    return `import { ViInput } from './packages/inputs';
+
+<ViInput
+  type="${s.kind}"
+  variant="${s.variant}"
+  size="${s.size}"${s.status !== 'default' ? `\n  status="${s.status}"` : ''}${s.showLabel ? `\n  label="${m.label}"` : ''}
+  placeholder="${m.placeholder}"${s.showIcon ? `\n  leadingIcon={${m.icon}}` : ''}${s.kind === 'search' ? '\n  clearable' : ''}${s.kind === 'password' ? '\n  passwordToggle' : ''}${statusMsg ? `\n  ${statusMsg}` : ''}${s.disabled ? '\n  disabled' : ''}
+/>`;
+  }
+
+  if (tab === 'vue') {
+    if (isTextarea) {
+      return `<script setup lang="ts">
+import { ref } from 'vue';
+import ViTextarea from './packages/vue/ViTextarea.vue';
+
+const notes = ref('');
+</script>
+
+<template>
+  <ViTextarea
+    v-model="notes"
+    variant="${s.variant}"${s.status !== 'default' ? `\n    status="${s.status}"` : ''}${s.showLabel ? `\n    label="${m.label}"` : ''}
+    placeholder="${m.placeholder}"${s.disabled ? '\n    disabled' : ''}
+  />
+</template>`;
+    }
+    return `<script setup lang="ts">
+import { ref } from 'vue';
+import ViInput from './packages/vue/ViInput.vue';
+
+const value = ref('');
+</script>
+
+<template>
+  <ViInput
+    v-model="value"
+    type="${s.kind}"
+    variant="${s.variant}"
+    size="${s.size}"${s.status !== 'default' ? `\n    status="${s.status}"` : ''}${s.showLabel ? `\n    label="${m.label}"` : ''}
+    placeholder="${m.placeholder}"${s.kind === 'search' ? '\n    clearable' : ''}${s.kind === 'password' ? '\n    password-toggle' : ''}${s.disabled ? '\n    disabled' : ''}
+  />
+</template>`;
+  }
+
+  if (tab === 'angular') {
+    const comp = isTextarea ? 'ViTextareaComponent' : 'ViInputComponent';
+    const tag = isTextarea ? 'vi-textarea' : 'vi-input';
+    return `import { Component } from '@angular/core';
+import { ${comp} } from './packages/angular/${isTextarea ? 'vi-textarea' : 'vi-input'}.component';
+
+@Component({
+  standalone: true,
+  imports: [${comp}],
+  template: \`
+    <${tag}${isTextarea ? '' : `\n      type="${s.kind}"`}
+      variant="${s.variant}"${isTextarea ? '' : `\n      size="${s.size}"`}${s.status !== 'default' ? `\n      status="${s.status}"` : ''}${s.showLabel ? `\n      label="${m.label}"` : ''}
+      placeholder="${m.placeholder}"${s.disabled ? '\n      [disabled]="true"' : ''}
+    ></${tag}>
+  \`
+})
+export class ExampleComponent {}`;
+  }
+
+  if (tab === 'vanilla') {
+    const rVal = isTextarea ? Math.min(s.radius, 20) : s.radius;
+    if (isTextarea) {
+      return `<!-- Include packages/inputs/vi-input.css -->
+<!-- Set --vi-radius-default: ${rVal}px -->
+<div class="vi-field"${s.disabled ? ' data-disabled="true"' : ''}>${s.showLabel ? `\n  <label class="vi-field__label">${m.label}</label>` : ''}
+  <textarea
+    class="vi-textarea-el vi-textarea-el--${s.variant}"
+    placeholder="${m.placeholder}"${s.status === 'error' ? '\n    data-invalid="true" aria-invalid="true"' : s.status === 'success' ? '\n    data-valid="true"' : ''}${s.disabled ? '\n    disabled' : ''}
+  ></textarea>
+</div>`;
+    }
+    return `<!-- Include packages/inputs/vi-input.css -->
+<!-- Set --vi-radius-default: ${rVal}px -->
+<div class="vi-field vi-field--${s.size}"${s.disabled ? ' data-disabled="true"' : ''}>${s.showLabel ? `\n  <label class="vi-field__label">${m.label}</label>` : ''}
+  <div class="vi-input-control vi-input-control--${s.variant} vi-input-control--${s.size}"${s.status === 'error' ? ' data-invalid="true"' : s.status === 'success' ? ' data-valid="true"' : ''}${s.disabled ? ' data-disabled="true"' : ''}>${s.showIcon ? '\n    <span class="vi-input-icon vi-input-icon--lead"><svg>...</svg></span>' : ''}
+    <input class="vi-input-el" type="${s.kind}" placeholder="${m.placeholder}"${s.disabled ? ' disabled' : ''} />
+  </div>
+</div>`;
+  }
+
+  if (tab === 'tailwind') {
+    const h = s.size === 'sm' ? 'h-8 px-3 text-xs' : s.size === 'md' ? 'h-10 px-3.5 text-sm' : 'h-11 px-4 text-[15px]';
+    const surf =
+      s.variant === 'filled'
+        ? 'bg-zinc-100 dark:bg-zinc-900 border-transparent focus:bg-white dark:focus:bg-zinc-950'
+        : 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800';
+    const borderStatus =
+      s.status === 'error'
+        ? 'border-red-500'
+        : s.status === 'success'
+          ? 'border-emerald-500'
+          : 'focus:border-zinc-500';
+    const r = twRadius(s.radius, isTextarea);
+    if (isTextarea) {
+      return `<!-- Vi Textarea (Tailwind) -->
+<div class="flex flex-col gap-1.5 w-full">${s.showLabel ? `\n  <label class="text-[13px] font-semibold">${m.label}</label>` : ''}
+  <textarea
+    placeholder="${m.placeholder}"${s.disabled ? '\n    disabled' : ''}
+    class="w-full min-h-[92px] p-3.5 text-sm border outline-none ${r} ${surf} ${borderStatus} transition-colors duration-[140ms] focus:duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] disabled:opacity-50"
+  ></textarea>
+</div>`;
+    }
+    return `<!-- Vi Input (Tailwind) -->
+<div class="flex flex-col gap-1.5 w-full">${s.showLabel ? `\n  <label class="text-[13px] font-semibold">${m.label}</label>` : ''}
+  <input
+    type="${s.kind}"
+    placeholder="${m.placeholder}"${s.disabled ? '\n    disabled' : ''}
+    class="w-full border outline-none ${h} ${r} ${surf} ${borderStatus} transition-colors duration-[140ms] focus:duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] disabled:opacity-50"
+  />
+</div>`;
+  }
+
+  return `// Paste into Framer Assets -> Code
+<${isTextarea ? 'ViTextarea' : 'ViInput'}${isTextarea ? '' : `\n  type="${s.kind}"`}
+  variant="${s.variant}"${isTextarea ? '' : `\n  size="${s.size}"`}
+  status="${s.status}"
+  label={${s.showLabel ? `"${m.label}"` : '""'}}
+  placeholder="${m.placeholder}"
+  radius={${isTextarea ? Math.min(s.radius, 20) : s.radius}}
+  disabled={${s.disabled}}
+/>`;
+}

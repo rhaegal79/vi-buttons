@@ -1,0 +1,347 @@
+/* Vi Badges & Badge Groups — Semantic Tone Tokens (Dark default, Light override) */
+/* Synced with Figma TC | Design System: badge (94:721) & badge-group (94:847) */
+
+.vi-badge,
+.vi-badge-group {
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
+}
+
+/* ---------- Tone tokens (Dark Mode default) ---------- */
+.vi-tone--neutral {
+  --b-subtle: #1c1c1f;
+  --b-border: #2e2e33;
+  --b-text: #d4d4d8;
+  --b-icon: #a1a1aa;
+  --b-solid: #3f3f46;
+  --b-on-solid: #ffffff;
+}
+.vi-tone--brand {
+  --b-subtle: #1c1c1f;
+  --b-border: #fafafa;
+  --b-text: #fafafa;
+  --b-icon: #fafafa;
+  --b-solid: #fafafa;
+  --b-on-solid: #0a0a0a;
+}
+.vi-tone--success {
+  --b-subtle: #0b2419;
+  --b-border: #17b26a;
+  --b-text: #47cd89;
+  --b-icon: #47cd89;
+  --b-solid: #079455;
+  --b-on-solid: #ffffff;
+}
+.vi-tone--warning {
+  --b-subtle: #2a1d08;
+  --b-border: #f79009;
+  --b-text: #fdb022;
+  --b-icon: #fdb022;
+  --b-solid: #dc6803;
+  --b-on-solid: #ffffff;
+}
+.vi-tone--error {
+  --b-subtle: #2c1311;
+  --b-border: #f04438;
+  --b-text: #f97066;
+  --b-icon: #f97066;
+  --b-solid: #d92d20;
+  --b-on-solid: #ffffff;
+}
+.vi-tone--info {
+  --b-subtle: #0d1f36;
+  --b-border: #2e90fa;
+  --b-text: #53b1fd;
+  --b-icon: #53b1fd;
+  --b-solid: #1570ef;
+  --b-on-solid: #ffffff;
+}
+.vi-tone--disabled {
+  --b-subtle: #18181b;
+  --b-border: #27272a;
+  --b-text: #52525b;
+  --b-icon: #3f3f46;
+  --b-solid: #18181b;
+  --b-on-solid: #52525b;
+}
+
+/* ---------- Tone tokens (Light Mode, exact Figma values) ---------- */
+[data-theme='light'] .vi-tone--neutral {
+  --b-subtle: #f4f4f5;
+  --b-border: #e4e4e7;
+  --b-text: #3f3f46;
+  --b-icon: #52525b;
+  --b-solid: #52525b;
+  --b-on-solid: #ffffff;
+}
+[data-theme='light'] .vi-tone--brand {
+  --b-subtle: #f4f4f5;
+  --b-border: #0e0e11;
+  --b-text: #0e0e11;
+  --b-icon: #0e0e11;
+  --b-solid: #0e0e11;
+  --b-on-solid: #ffffff;
+}
+[data-theme='light'] .vi-tone--success {
+  --b-subtle: #ecfdf3;
+  --b-border: #17b26a;
+  --b-text: #067647;
+  --b-icon: #079455;
+  --b-solid: #079455;
+  --b-on-solid: #ffffff;
+}
+[data-theme='light'] .vi-tone--warning {
+  --b-subtle: #fffaeb;
+  --b-border: #f79009;
+  --b-text: #b54708;
+  --b-icon: #dc6803;
+  --b-solid: #dc6803;
+  --b-on-solid: #ffffff;
+}
+[data-theme='light'] .vi-tone--error {
+  --b-subtle: #fef3f2;
+  --b-border: #f04438;
+  --b-text: #d92d20;
+  --b-icon: #d92d20;
+  --b-solid: #d92d20;
+  --b-on-solid: #ffffff;
+}
+[data-theme='light'] .vi-tone--info {
+  --b-subtle: #eff8ff;
+  --b-border: #2e90fa;
+  --b-text: #175cd3;
+  --b-icon: #1570ef;
+  --b-solid: #1570ef;
+  --b-on-solid: #ffffff;
+}
+[data-theme='light'] .vi-tone--disabled {
+  --b-subtle: #f4f4f5;
+  --b-border: #e4e4e7;
+  --b-text: #a1a1aa;
+  --b-icon: #d4d4d8;
+  --b-solid: #f4f4f5;
+  --b-on-solid: #a1a1aa;
+}
+
+/* ==========================================================================
+   1. BADGE
+   ========================================================================== */
+.vi-badge {
+  --vi-badge-radius: var(--radius-default, var(--vi-radius-default, 9999px));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: var(--vi-badge-radius);
+  color: var(--b-text);
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
+    font-size var(--vi-dur-enter) var(--vi-ease),
+    gap var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+/* Sizes (Figma: sm 24 / md 26 / lg 30) */
+.vi-badge--sm { height: 24px; padding: 0 8px; font-size: 12px; gap: 4px; }
+.vi-badge--md { height: 26px; padding: 0 10px; font-size: 12.5px; gap: 6px; }
+.vi-badge--lg { height: 30px; padding: 0 12px; font-size: 14px; gap: 6px; }
+
+/* Styles */
+.vi-badge--subtle { background: var(--b-subtle); border-color: var(--b-border); }
+.vi-badge--soft { background: var(--b-subtle); }
+.vi-badge--outline { background: transparent; border-color: var(--b-border); }
+.vi-badge--solid { background: var(--b-solid); color: var(--b-on-solid); }
+.vi-badge--ghost { background: transparent; }
+
+.vi-badge[data-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* Parts */
+.vi-badge__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--b-icon);
+  flex-shrink: 0;
+  transition: background-color var(--vi-dur-exit) var(--vi-ease), width var(--vi-dur-enter) var(--vi-ease), height var(--vi-dur-enter) var(--vi-ease);
+}
+.vi-badge--lg .vi-badge__dot { width: 8px; height: 8px; }
+.vi-badge--solid .vi-badge__dot { background: var(--b-on-solid); }
+
+.vi-badge__icon,
+.vi-badge__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--b-icon);
+}
+.vi-badge--solid .vi-badge__icon,
+.vi-badge--solid .vi-badge__arrow { color: var(--b-on-solid); }
+
+.vi-badge__icon > svg,
+.vi-badge__arrow > svg,
+.vi-badge__close > svg {
+  width: 12px;
+  height: 12px;
+  transition: width var(--vi-dur-enter) var(--vi-ease), height var(--vi-dur-enter) var(--vi-ease);
+}
+.vi-badge--md .vi-badge__icon > svg,
+.vi-badge--md .vi-badge__arrow > svg,
+.vi-badge--md .vi-badge__close > svg { width: 14px; height: 14px; }
+.vi-badge--lg .vi-badge__icon > svg,
+.vi-badge--lg .vi-badge__arrow > svg,
+.vi-badge--lg .vi-badge__close > svg { width: 16px; height: 16px; }
+
+.vi-badge__arrow {
+  transition: transform var(--vi-dur-exit) var(--vi-ease);
+}
+.vi-badge:hover .vi-badge__arrow {
+  transform: translateX(2px);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-badge__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 -3px 0 0;
+  padding: 1px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  transition:
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    background-color var(--vi-dur-exit) var(--vi-ease);
+}
+.vi-badge__close:hover:not(:disabled),
+.vi-badge__close:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  transition-duration: var(--vi-dur-enter);
+  outline: none;
+}
+.vi-badge__close:disabled {
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   2. BADGE GROUP (Badge + Message, concentric radius)
+   ========================================================================== */
+.vi-badge-group {
+  --vi-bgp-radius: var(--radius-default, var(--vi-radius-default, 9999px));
+  --vi-bgp-pad: 4px;
+  --vi-badge-inner-bg: #111111;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  gap: 8px;
+  padding: var(--vi-bgp-pad) 12px var(--vi-bgp-pad) var(--vi-bgp-pad);
+  border: 1px solid transparent;
+  border-radius: var(--vi-bgp-radius);
+  background: var(--b-subtle);
+  color: var(--b-text);
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
+    font-size var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+[data-theme='light'] .vi-badge-group {
+  --vi-badge-inner-bg: #ffffff;
+}
+
+.vi-badge-group--trailing {
+  padding: var(--vi-bgp-pad) var(--vi-bgp-pad) var(--vi-bgp-pad) 12px;
+}
+
+.vi-badge-group--subtle { border-color: var(--b-border); }
+.vi-badge-group--soft { border-color: transparent; }
+
+.vi-badge-group:hover:not([data-disabled='true']) {
+  background: color-mix(in srgb, var(--b-subtle) 88%, var(--b-border));
+  transition-duration: var(--vi-dur-enter);
+}
+.vi-badge-group:active:not([data-disabled='true']) {
+  transform: scale(0.985);
+  transition-duration: var(--vi-dur-enter);
+}
+.vi-badge-group:focus-visible {
+  outline: 2px solid var(--b-border);
+  outline-offset: 2px;
+}
+.vi-badge-group[data-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* Concentric inner badge: Outer radius = Inner radius + Padding */
+.vi-badge-group .vi-badge-group__badge {
+  --vi-badge-radius: max(0px, calc(var(--vi-bgp-radius) - var(--vi-bgp-pad)));
+  flex-shrink: 0;
+}
+.vi-badge-group--subtle .vi-badge-group__badge {
+  background: var(--vi-badge-inner-bg);
+}
+
+.vi-badge-group__message {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vi-badge-group__arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--b-icon);
+  transition: transform var(--vi-dur-exit) var(--vi-ease);
+}
+.vi-badge-group:hover .vi-badge-group__arrow {
+  transform: translateX(2px);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-badge-group--sm { font-size: 12px; }
+.vi-badge-group--md { font-size: 13px; }
+.vi-badge-group--lg { font-size: 14px; gap: 10px; }
+
+.vi-badge-group__arrow > svg { width: 14px; height: 14px; }
+.vi-badge-group--lg .vi-badge-group__arrow > svg { width: 16px; height: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vi-badge,
+  .vi-badge *,
+  .vi-badge-group,
+  .vi-badge-group * {
+    transition: none !important;
+  }
+  .vi-badge-group:active { transform: none !important; }
+}

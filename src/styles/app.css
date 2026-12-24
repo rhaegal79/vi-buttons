@@ -1226,6 +1226,38 @@ body {
   gap: 10px;
 }
 
+/* Inputs Sandbox & Real UI Helpers */
+.manip-frame--fluid {
+  max-width: 100%;
+}
+
+.input-stage-frame {
+  width: min(340px, 100%);
+  padding: 16px 20px;
+}
+
+.input-stage-slot {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.real-ui-form {
+  gap: 14px;
+  justify-content: center;
+}
+
+.real-ui-search-wrap {
+  width: 100%;
+}
+
+.real-ui-search-wrap .vi-field {
+  max-width: 340px;
+}
+
 .toast-portal {
   position: fixed;
   left: 50%;

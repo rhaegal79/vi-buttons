@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { VI_EASE, VI_DURATION_ENTER, VI_DURATION_EXIT } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 
-export type DocPage = 'buttons' | 'button-groups';
+export type DocPage = 'buttons' | 'button-groups' | 'inputs';
 
 export interface ComponentHeaderProps {
   page: DocPage;
@@ -35,7 +35,8 @@ export function ComponentHeader({ page, onPageChange, theme, onToggleTheme }: Co
           className="header-nav-tabs"
           options={[
             { value: 'buttons', label: 'Buttons' },
-            { value: 'button-groups', label: 'Button Groups' }
+            { value: 'button-groups', label: 'Button Groups' },
+            { value: 'inputs', label: 'Inputs' }
           ]}
           value={page}
           onChange={onPageChange}

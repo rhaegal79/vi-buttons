@@ -1,0 +1,475 @@
+/* Vi Inputs: Semantic Token Styles synced with Figma TC | Design System */
+/* input (230:684), input/field (230:847), textarea (230:876) */
+
+.vi-field {
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
+
+  /* Dark Mode Semantic Tokens (Default) */
+  --vi-in-bg-surface: #141416;
+  --vi-in-bg-surface-hover: #1c1c20;
+  --vi-in-bg-tertiary: #1e1e22;
+  --vi-in-bg-disabled: #18181b;
+  --vi-in-bg-danger-subtle: #2c1311;
+  --vi-in-bg-success-subtle: #0b2419;
+
+  --vi-in-text-primary: #fafafa;
+  --vi-in-text-muted: #8a8a93;
+  --vi-in-text-placeholder: #6e6e77;
+  --vi-in-text-disabled: #52525b;
+  --vi-in-text-danger: #f97066;
+  --vi-in-text-success: #47cd89;
+
+  --vi-in-icon-primary: #fafafa;
+  --vi-in-icon-secondary: #d4d4d8;
+  --vi-in-icon-muted: #71717a;
+  --vi-in-icon-disabled: #52525b;
+  --vi-in-icon-danger: #f97066;
+  --vi-in-icon-success: #47cd89;
+
+  --vi-in-border-default: #27272a;
+  --vi-in-border-strong: #3f3f46;
+  --vi-in-border-disabled: #222226;
+  --vi-in-border-focus: #a1a1aa;
+  --vi-in-border-danger: #f97066;
+  --vi-in-border-success: #47cd89;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+[data-theme='light'] .vi-field {
+  --vi-in-bg-surface: #ffffff;
+  --vi-in-bg-surface-hover: #f4f4f6;
+  --vi-in-bg-tertiary: #f1f1f4;
+  --vi-in-bg-disabled: #f4f4f5;
+  --vi-in-bg-danger-subtle: #fef3f2;
+  --vi-in-bg-success-subtle: #ecfdf3;
+
+  --vi-in-text-primary: #18181b;
+  --vi-in-text-muted: #71717a;
+  --vi-in-text-placeholder: #a1a1aa;
+  --vi-in-text-disabled: #a1a1aa;
+  --vi-in-text-danger: #d92d20;
+  --vi-in-text-success: #067647;
+
+  --vi-in-icon-primary: #18181b;
+  --vi-in-icon-secondary: #52525b;
+  --vi-in-icon-muted: #a1a1aa;
+  --vi-in-icon-disabled: #d4d4d8;
+  --vi-in-icon-danger: #d92d20;
+  --vi-in-icon-success: #079455;
+
+  --vi-in-border-default: #e4e4e7;
+  --vi-in-border-strong: #d4d4d8;
+  --vi-in-border-disabled: #e4e4e7;
+  --vi-in-border-focus: #52525b;
+  --vi-in-border-danger: #f04438;
+  --vi-in-border-success: #17b26a;
+}
+
+.vi-field__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vi-field__label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--vi-in-text-primary);
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-field--sm .vi-field__label {
+  font-size: 12px;
+}
+
+.vi-field__req {
+  color: var(--vi-in-text-danger);
+  margin-left: 2px;
+}
+
+.vi-field__count {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--vi-in-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.vi-field[data-disabled='true'] .vi-field__label,
+.vi-field[data-disabled='true'] .vi-field__hint {
+  color: var(--vi-in-text-disabled);
+}
+
+.vi-field__hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--vi-in-text-muted);
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-field__hint--error {
+  color: var(--vi-in-text-danger);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-field__hint--success {
+  color: var(--vi-in-text-success);
+  transition-duration: var(--vi-dur-enter);
+}
+
+/* ==========================================================================
+   Single-Line Input Control
+   ========================================================================== */
+.vi-input-control {
+  --vi-input-radius: var(--radius-default, var(--vi-radius-default, 9999px));
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--vi-input-radius);
+  border: 1px solid transparent;
+  background: var(--vi-in-bg-surface);
+  color: var(--vi-in-text-primary);
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    box-shadow var(--vi-dur-exit) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
+    font-size var(--vi-dur-enter) var(--vi-ease),
+    gap var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+/* Exact Figma Sizes (Apple HIG 44px at lg) */
+.vi-input-control--sm {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  gap: 6px;
+}
+
+.vi-input-control--md {
+  height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  gap: 8px;
+}
+
+.vi-input-control--lg {
+  height: 44px;
+  padding: 0 16px;
+  font-size: 15px;
+  gap: 8px;
+}
+
+/* Styles */
+.vi-input-control--outline {
+  background: var(--vi-in-bg-surface);
+  border-color: var(--vi-in-border-default);
+}
+
+.vi-input-control--outline:hover:not([data-disabled='true']):not(:focus-within):not([data-invalid='true']):not([data-valid='true']) {
+  border-color: var(--vi-in-border-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-input-control--filled {
+  background: var(--vi-in-bg-tertiary);
+  border-color: transparent;
+}
+
+.vi-input-control--filled:hover:not([data-disabled='true']):not(:focus-within):not([data-invalid='true']):not([data-valid='true']) {
+  background: var(--vi-in-bg-surface-hover);
+  border-color: var(--vi-in-border-default);
+  transition-duration: var(--vi-dur-enter);
+}
+
+/* Focus State (220ms enter, crisp monochrome ring) */
+.vi-input-control:focus-within:not([data-disabled='true']) {
+  background: var(--vi-in-bg-surface);
+  border-color: var(--vi-in-border-focus);
+  box-shadow: inset 0 0 0 1px var(--vi-in-border-focus);
+  transition-duration: var(--vi-dur-enter);
+}
+
+/* Validation States */
+.vi-input-control[data-invalid='true'] {
+  border-color: var(--vi-in-border-danger);
+  box-shadow: inset 0 0 0 0.5px var(--vi-in-border-danger);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-input-control--filled[data-invalid='true'] {
+  background: var(--vi-in-bg-danger-subtle);
+}
+
+.vi-input-control[data-valid='true'] {
+  border-color: var(--vi-in-border-success);
+  box-shadow: inset 0 0 0 0.5px var(--vi-in-border-success);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-input-control--filled[data-valid='true'] {
+  background: var(--vi-in-bg-success-subtle);
+}
+
+/* Disabled State */
+.vi-input-control[data-disabled='true'] {
+  background: var(--vi-in-bg-disabled);
+  color: var(--vi-in-text-disabled);
+  cursor: not-allowed;
+}
+
+.vi-input-control--outline[data-disabled='true'] {
+  border-color: var(--vi-in-border-disabled);
+}
+
+.vi-input-control--filled[data-disabled='true'] {
+  border-color: transparent;
+}
+
+/* Native Input Element */
+.vi-input-el {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.vi-input-el::placeholder {
+  color: var(--vi-in-text-placeholder);
+  font-weight: 400;
+}
+
+.vi-input-el:disabled {
+  color: var(--vi-in-text-disabled);
+  cursor: not-allowed;
+}
+
+.vi-input-el:disabled::placeholder {
+  color: var(--vi-in-text-disabled);
+}
+
+/* Icons & Interactive Trailing Buttons */
+.vi-input-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--vi-in-icon-muted);
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-input-icon > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vi-input-control--sm .vi-input-icon > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vi-input-control:focus-within .vi-input-icon--lead {
+  color: var(--vi-in-icon-primary);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-input-control[data-invalid='true'] .vi-input-icon--lead,
+.vi-input-icon--error {
+  color: var(--vi-in-icon-danger);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-input-control[data-valid='true'] .vi-input-icon--lead,
+.vi-input-icon--success {
+  color: var(--vi-in-icon-success);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-input-control[data-disabled='true'] .vi-input-icon {
+  color: var(--vi-in-icon-disabled);
+}
+
+.vi-input-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--vi-in-icon-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-input-action:hover:not(:disabled),
+.vi-input-action:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--vi-in-icon-primary);
+  outline: none;
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-input-action:active:not(:disabled) {
+  transform: scale(0.92);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-input-action:disabled {
+  color: var(--vi-in-icon-disabled);
+  cursor: not-allowed;
+}
+
+.vi-input-action > svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vi-input-control--sm .vi-input-action {
+  width: 20px;
+  height: 20px;
+}
+
+.vi-input-control--sm .vi-input-action > svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ==========================================================================
+   Multi-Line Textarea (Clamped to 20px matching Figma radius/outer-lg)
+   ========================================================================== */
+.vi-textarea-el {
+  --vi-ta-radius: min(var(--radius-default, var(--vi-radius-default, 12px)), 20px);
+  width: 100%;
+  min-height: 92px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: var(--vi-ta-radius);
+  border: 1px solid transparent;
+  background: var(--vi-in-bg-surface);
+  color: var(--vi-in-text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  resize: vertical;
+  outline: none;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    box-shadow var(--vi-dur-exit) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-textarea-el::placeholder {
+  color: var(--vi-in-text-placeholder);
+  font-weight: 400;
+}
+
+.vi-textarea-el--outline {
+  background: var(--vi-in-bg-surface);
+  border-color: var(--vi-in-border-default);
+}
+
+.vi-textarea-el--outline:hover:not(:disabled):not(:focus):not([data-invalid='true']):not([data-valid='true']) {
+  border-color: var(--vi-in-border-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-textarea-el--filled {
+  background: var(--vi-in-bg-tertiary);
+  border-color: transparent;
+}
+
+.vi-textarea-el--filled:hover:not(:disabled):not(:focus):not([data-invalid='true']):not([data-valid='true']) {
+  background: var(--vi-in-bg-surface-hover);
+  border-color: var(--vi-in-border-default);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-textarea-el:focus:not(:disabled) {
+  background: var(--vi-in-bg-surface);
+  border-color: var(--vi-in-border-focus);
+  box-shadow: inset 0 0 0 1px var(--vi-in-border-focus);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-textarea-el[data-invalid='true'] {
+  border-color: var(--vi-in-border-danger);
+  box-shadow: inset 0 0 0 0.5px var(--vi-in-border-danger);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-textarea-el--filled[data-invalid='true'] {
+  background: var(--vi-in-bg-danger-subtle);
+}
+
+.vi-textarea-el[data-valid='true'] {
+  border-color: var(--vi-in-border-success);
+  box-shadow: inset 0 0 0 0.5px var(--vi-in-border-success);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-textarea-el--filled[data-valid='true'] {
+  background: var(--vi-in-bg-success-subtle);
+}
+
+.vi-textarea-el:disabled {
+  background: var(--vi-in-bg-disabled);
+  color: var(--vi-in-text-disabled);
+  cursor: not-allowed;
+  resize: none;
+}
+
+.vi-textarea-el--outline:disabled {
+  border-color: var(--vi-in-border-disabled);
+}
+
+.vi-textarea-el:disabled::placeholder {
+  color: var(--vi-in-text-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vi-field,
+  .vi-field *,
+  .vi-input-control,
+  .vi-input-control *,
+  .vi-textarea-el {
+    transition: none !important;
+  }
+  .vi-input-action:active:not(:disabled) {
+    transform: none !important;
+  }
+}

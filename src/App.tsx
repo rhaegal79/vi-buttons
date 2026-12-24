@@ -18,6 +18,7 @@ import { SegmentedControl } from './components/SegmentedControl';
 import { ComponentHeader, type DocPage } from './components/ComponentHeader';
 import { ComponentFooter } from './components/ComponentFooter';
 import { ButtonGroupsBody } from './components/ButtonGroupsBody';
+import { InputsBody } from './components/InputsBody';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
 const FIGMA_BUTTONS_URL =
@@ -99,9 +100,12 @@ const RadiusGlyph = ({ value }: { value: number }) => {
 };
 
 export default function App() {
-  const [docPage, setDocPage] = useState<DocPage>(() =>
-    window.location.hash === '#button-groups' ? 'button-groups' : 'buttons'
-  );
+  const parseHash = (): DocPage => {
+    if (window.location.hash === '#button-groups') return 'button-groups';
+    if (window.location.hash === '#inputs') return 'inputs';
+    return 'buttons';
+  };
+  const [docPage, setDocPage] = useState<DocPage>(parseHash);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [radius, setRadius] = useState<number>(8);
 
@@ -122,7 +126,7 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
-      setDocPage(window.location.hash === '#button-groups' ? 'button-groups' : 'buttons');
+      setDocPage(parseHash());
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -243,6 +247,8 @@ export default function App() {
       <AnimatePresence mode="wait">
         {docPage === 'button-groups' ? (
           <ButtonGroupsBody key="button-groups" onNotify={notify} />
+        ) : docPage === 'inputs' ? (
+          <InputsBody key="inputs" onNotify={notify} />
         ) : (
           <motion.main
             key="buttons"
@@ -772,12 +778,16 @@ export default function App() {
         figmaUrl={
           docPage === 'button-groups'
             ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=181-358'
-            : FIGMA_BUTTONS_URL
+            : docPage === 'inputs'
+              ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=227-2'
+              : FIGMA_BUTTONS_URL
         }
         githubUrl={
           docPage === 'button-groups'
             ? 'https://github.com/rhaegal79/vi-buttons/tree/main/packages/button-groups'
-            : GITHUB_URL
+            : docPage === 'inputs'
+              ? 'https://github.com/rhaegal79/vi-buttons/tree/main/packages/inputs'
+              : GITHUB_URL
         }
       />
 
