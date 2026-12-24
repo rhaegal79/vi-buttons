@@ -22,6 +22,7 @@ import { InputsBody } from './components/InputsBody';
 import { SelectionBody } from './components/SelectionBody';
 import { TogglesBody } from './components/TogglesBody';
 import { DropdownsBody } from './components/DropdownsBody';
+import { BreadcrumbsBody } from './components/BreadcrumbsBody';
 import { RadiusHandleIcon, SizeHandleContent } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
@@ -110,6 +111,7 @@ export default function App() {
     if (window.location.hash === '#checkboxes') return 'checkboxes';
     if (window.location.hash === '#toggles') return 'toggles';
     if (window.location.hash === '#dropdowns') return 'dropdowns';
+    if (window.location.hash === '#breadcrumbs') return 'breadcrumbs';
     return 'buttons';
   };
   const [docPage, setDocPage] = useState<DocPage>(parseHash);
@@ -262,6 +264,8 @@ export default function App() {
           <TogglesBody key="toggles" onNotify={notify} />
         ) : docPage === 'dropdowns' ? (
           <DropdownsBody key="dropdowns" onNotify={notify} />
+        ) : docPage === 'breadcrumbs' ? (
+          <BreadcrumbsBody key="breadcrumbs" onNotify={notify} />
         ) : (
           <motion.main
             key="buttons"
@@ -803,7 +807,9 @@ export default function App() {
                   ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=260-1184'
                   : docPage === 'dropdowns'
                     ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=264-2'
-                    : FIGMA_BUTTONS_URL
+                    : docPage === 'breadcrumbs'
+                      ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=267-2'
+                      : FIGMA_BUTTONS_URL
         }
         githubUrl={
           docPage === 'button-groups'
@@ -816,7 +822,9 @@ export default function App() {
                   ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/toggles'
                   : docPage === 'dropdowns'
                     ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/dropdowns'
-                    : GITHUB_URL
+                    : docPage === 'breadcrumbs'
+                      ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/breadcrumbs'
+                      : GITHUB_URL
         }
       />
 
