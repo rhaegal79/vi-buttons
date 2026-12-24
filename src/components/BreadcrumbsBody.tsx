@@ -42,6 +42,12 @@ const SIZES: BreadcrumbSize[] = ['sm', 'md', 'lg'];
 
 const SANDBOX_ITEMS: BreadcrumbItem[] = [
   { id: 'home', label: 'Home' },
+  { id: 'components', label: 'Components' },
+  { id: 'breadcrumbs', label: 'Breadcrumbs' }
+];
+
+const SANDBOX_COLLAPSED_ITEMS: BreadcrumbItem[] = [
+  { id: 'home', label: 'Home' },
   { id: 'system', label: 'Design System' },
   { id: 'components', label: 'Components' },
   { id: 'breadcrumbs', label: 'Breadcrumbs' }
@@ -212,13 +218,13 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
 
               <motion.div layout transition={VI_ENTER} style={{ position: 'relative', zIndex: 2 }}>
                 <ViBreadcrumbs
-                  items={SANDBOX_ITEMS}
+                  items={collapsed ? SANDBOX_COLLAPSED_ITEMS : SANDBOX_ITEMS}
                   variant={variant}
                   separator={separator}
                   size={size}
                   showHomeIcon={showHomeIcon}
                   homeIconOnly={homeIconOnly}
-                  maxItems={collapsed ? 3 : undefined}
+                  maxItems={collapsed ? 2 : undefined}
                   onNavigate={(item) => onNotify(`Navigated to ${item.label}`)}
                 />
               </motion.div>
@@ -377,7 +383,7 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
                 separator="slash"
                 size="md"
                 showHomeIcon={false}
-                maxItems={4}
+                maxItems={3}
                 items={activeRepoItems}
                 onNavigate={(item, idx) => {
                   setRepoDepth(idx + 1);
