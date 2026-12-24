@@ -65,6 +65,7 @@ export function ViCheckbox({
   const active = isChecked || indeterminate;
   const isCard = variant === 'card';
   const descText = error && errorText ? errorText : description;
+  const isSingle = !descText;
   const enter = { duration: VI_DURATION_ENTER, ease: VI_EASE };
   const exit = { duration: VI_DURATION_EXIT, ease: VI_EASE };
 
@@ -77,6 +78,7 @@ export function ViCheckbox({
       htmlFor={inputId}
       className={rootClass}
       data-checked={active || undefined}
+      data-single={isSingle || undefined}
       data-invalid={error || undefined}
       data-disabled={disabled || undefined}
     >

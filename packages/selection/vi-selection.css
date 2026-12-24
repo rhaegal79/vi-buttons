@@ -93,12 +93,19 @@
   cursor: not-allowed;
 }
 
+.vi-sel-item[data-single='true'],
+.vi-sel-card[data-single='true'],
+.vi-sel-item:not(:has(.vi-sel-desc)),
+.vi-sel-card:not(:has(.vi-sel-desc)) {
+  align-items: center;
+}
+
 .vi-sel-ctrl-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  padding-top: var(--space-2, 2px);
+  padding-top: 0;
 }
 
 .vi-sel-copy {
@@ -305,8 +312,13 @@
     background-color var(--vi-dur-exit) var(--vi-ease),
     border-color var(--vi-dur-exit) var(--vi-ease),
     box-shadow var(--vi-dur-exit) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
+
+.vi-sel-card--sm { padding: var(--space-12, 12px) var(--space-16, 16px); gap: var(--space-10, 10px); }
+.vi-sel-card--md { padding: var(--space-16, 16px); gap: var(--space-12, 12px); }
+.vi-sel-card--lg { padding: var(--space-16, 16px) var(--space-20, 20px); gap: var(--space-12, 12px); }
 
 .vi-sel-card--outline {
   background: var(--vi-sel-bg-surface);

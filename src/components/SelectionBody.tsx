@@ -7,7 +7,7 @@ import {
   type SelectionCardStyle,
   type SelectionSize
 } from '../../packages/selection';
-import { VI_ENTER, createViLayerVariants } from '../../packages/motion';
+import { createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 import {
   CODE_TABS,
@@ -225,7 +225,7 @@ export function SelectionBody({ onNotify }: { onNotify: (msg: string) => void })
                 )}
               </AnimatePresence>
 
-              <motion.div layout transition={VI_ENTER} className="input-stage-slot">
+              <div className="input-stage-slot">
                 {kind === 'checkbox' && (
                   <ViCheckbox
                     size={size}
@@ -305,7 +305,7 @@ export function SelectionBody({ onNotify }: { onNotify: (msg: string) => void })
                     />
                   </ViRadioGroup>
                 )}
-              </motion.div>
+              </div>
 
               <AnimatePresence>
                 {showHandles && (

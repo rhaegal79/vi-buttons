@@ -129,6 +129,7 @@ export function ViRadio({
 
   const isCard = resolvedVariant === 'card';
   const descText = resolvedError && errorText ? errorText : description;
+  const isSingle = !descText;
 
   const handleChange = () => {
     if (resolvedDisabled) return;
@@ -145,6 +146,7 @@ export function ViRadio({
       htmlFor={inputId}
       className={rootClass}
       data-checked={isChecked || undefined}
+      data-single={isSingle || undefined}
       data-invalid={resolvedError || undefined}
       data-disabled={resolvedDisabled || undefined}
     >
