@@ -12,6 +12,8 @@ import {
   HandlesToggle,
   RADIUS_PRESETS,
   RadiusGlyph,
+  RadiusHandleIcon,
+  SizeHandleContent,
   StrokeIcon
 } from './docShared';
 import { buildBadgeSnippet } from '../lib/badgeSnippets';
@@ -179,7 +181,9 @@ export function BadgesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                     onPointerMove={onRadiusMove}
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
-                  />
+                  >
+                    <RadiusHandleIcon />
+                  </motion.button>
                 )}
               </AnimatePresence>
 
@@ -222,7 +226,9 @@ export function BadgesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                       onPointerMove={onSizeMove}
                       onPointerUp={onDragEnd}
                       onPointerCancel={onDragEnd}
-                    />
+                    >
+                      <SizeHandleContent size={size} />
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>

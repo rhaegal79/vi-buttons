@@ -17,6 +17,8 @@ export interface ViInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>
   successText?: string;
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
+  prefix?: string;
+  suffix?: string;
   clearable?: boolean;
   onClear?: () => void;
   passwordToggle?: boolean;
@@ -42,9 +44,9 @@ const CloseGlyph = () => (
   </svg>
 );
 
-const UPPER_LID_OPEN = 'M4 12 C7.2 7.2 16.8 7.2 20 12';
-const UPPER_LID_CLOSED = 'M4 12.2 C7.2 15.8 16.8 15.8 20 12.2';
-const LOWER_LID_OPEN = 'M4 12 C7.2 16.8 16.8 16.8 20 12';
+const UPPER_LID_OPEN = 'M2.5 12 C6.2 4 17.8 4 21.5 12';
+const UPPER_LID_CLOSED = 'M2.5 11.5 C6.5 16.5 17.5 16.5 21.5 11.5';
+const LOWER_LID_OPEN = 'M2.5 12 C6.2 20 17.8 20 21.5 12';
 
 const EyeGlyph = ({ open }: { open: boolean }) => {
   const tr = {
@@ -70,12 +72,13 @@ const EyeGlyph = ({ open }: { open: boolean }) => {
       <motion.circle
         cx="12"
         cy="12"
-        r="2.2"
-        fill="currentColor"
-        stroke="none"
+        r="3.1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
         initial={false}
         animate={{
-          scale: open ? 1 : 0.2,
+          scale: open ? 1 : 0.3,
           opacity: open ? 1 : 0,
           y: open ? 0 : 2
         }}
@@ -95,6 +98,8 @@ export function ViInput({
   successText,
   leadingIcon,
   trailingIcon,
+  prefix,
+  suffix,
   clearable = false,
   onClear,
   passwordToggle = false,
@@ -160,6 +165,8 @@ export function ViInput({
           </span>
         )}
 
+        {prefix && <span className="vi-input-affix" aria-hidden="true">{prefix}</span>}
+
         <input
           id={inputId}
           type={resolvedType}
@@ -172,6 +179,8 @@ export function ViInput({
           className="vi-input-el"
           {...rest}
         />
+
+        {suffix && <span className="vi-input-affix" aria-hidden="true">{suffix}</span>}
 
         <AnimatePresence initial={false}>
           {clearable && currentVal.length > 0 && !disabled && (

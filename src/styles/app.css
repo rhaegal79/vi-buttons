@@ -522,32 +522,40 @@ body {
 
 .manip-radius-dot {
   position: absolute;
-  top: -6px;
-  left: -6px;
-  width: 14px;
-  height: 14px;
+  top: -11px;
+  left: -11px;
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
-  border: 2px solid var(--text-strong);
-  background: var(--stage-bg);
+  border: 1px solid var(--border-strong);
+  background: var(--card-bg);
+  color: var(--text-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: nwse-resize;
   touch-action: none;
   padding: 0;
   z-index: 2;
   transition:
     transform var(--vi-dur-exit) var(--vi-ease),
-    background var(--vi-dur-exit) var(--vi-ease);
+    background var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .manip-radius-dot:hover,
 .manip-radius-dot:active {
-  transform: scale(1.22);
+  transform: scale(1.08);
   background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--stage-bg);
   transition-duration: var(--vi-dur-enter);
 }
 
 .manip-size-bar-wrap {
   position: absolute;
-  right: -6px;
+  left: calc(100% + 10px);
   top: 0;
   bottom: 0;
   display: flex;
@@ -558,24 +566,67 @@ body {
 
 .manip-size-bar {
   pointer-events: auto;
-  width: 10px;
-  height: 30px;
+  height: 24px;
+  padding: 0 7px;
   border-radius: 9999px;
-  border: 1.5px solid var(--text-strong);
-  background: var(--stage-bg);
+  border: 1px solid var(--border-strong);
+  background: var(--card-bg);
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   cursor: ew-resize;
   touch-action: none;
-  padding: 0;
+  white-space: nowrap;
   transition:
-    height var(--vi-dur-exit) var(--vi-ease),
-    background var(--vi-dur-exit) var(--vi-ease);
+    transform var(--vi-dur-exit) var(--vi-ease),
+    background var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease);
 }
 
 .manip-size-bar:hover,
 .manip-size-bar:active {
-  height: 38px;
   background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--stage-bg);
+  transform: scale(1.05);
   transition-duration: var(--vi-dur-enter);
+}
+
+.manip-size-chev {
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition:
+    transform var(--vi-dur-exit) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease);
+}
+
+.manip-size-bar:hover .manip-size-chev,
+.manip-size-bar:active .manip-size-chev {
+  opacity: 1;
+  transition-duration: var(--vi-dur-enter);
+}
+
+.manip-size-bar:hover .manip-size-chev--l,
+.manip-size-bar:active .manip-size-chev--l {
+  transform: translateX(-1.5px);
+}
+
+.manip-size-bar:hover .manip-size-chev--r,
+.manip-size-bar:active .manip-size-chev--r {
+  transform: translateX(1.5px);
+}
+
+.manip-size-label {
+  line-height: 1;
+  min-width: 14px;
+  text-align: center;
 }
 
 .manip-slot-btn {
@@ -1232,7 +1283,13 @@ body {
 }
 
 .input-stage-frame {
-  width: min(340px, 100%);
+  width: min(300px, calc(100% - 116px));
+  padding: 16px 20px;
+}
+
+.input-stage-frame--otp {
+  width: auto;
+  max-width: calc(100% - 116px);
   padding: 16px 20px;
 }
 

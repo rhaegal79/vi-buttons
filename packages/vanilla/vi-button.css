@@ -2,6 +2,22 @@
 :root {
   --vi-radius-default: 8px;
 
+  /* Number Distance Tokens (Synced with Figma Size/space/0..64) */
+  --space-0: 0px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+
   /* Vi Motion Contract: 220ms enter, 140ms exit, snappy ease-out (0.2, 0.8, 0.2, 1) */
   --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --vi-dur-enter: 220ms;
@@ -116,16 +132,17 @@
   pointer-events: none;
 }
 
-/* Sizes (Apple HIG 44px default mobile tap target at lg) */
-.vi-btn--sm { height: 32px; padding: 0 12px; font-size: 12px; gap: 6px; }
-.vi-btn--md { height: 40px; padding: 0 16px; font-size: 14px; gap: 8px; }
-.vi-btn--lg { height: 44px; padding: 0 20px; font-size: 15px; gap: 8px; }
-.vi-btn--xl { height: 48px; padding: 0 24px; font-size: 16px; gap: 10px; }
+/* Sizes (Hug + Even Number Distance Tokens, Apple HIG 44px at lg) */
+.vi-btn--sm { padding: var(--space-8) var(--space-16); font-size: 12px; line-height: 18px; gap: var(--space-4); }
+.vi-btn--md { padding: var(--space-10) var(--space-24); font-size: 14px; line-height: 20px; gap: var(--space-8); }
+.vi-btn--lg { padding: var(--space-10) var(--space-32); font-size: 16px; line-height: 24px; gap: var(--space-8); }
+.vi-btn--xl { padding: var(--space-12) var(--space-48); font-size: 16px; line-height: 24px; gap: var(--space-8); }
 
-/* 1:1 Square Icon-Only Buttons */
-.vi-btn--icon.vi-btn--sm { width: 32px; padding: 0; }
-.vi-btn--icon.vi-btn--md { width: 40px; padding: 0; }
-.vi-btn--icon.vi-btn--lg { width: 44px; padding: 0; }
+/* 1:1 Square Icon-Only Buttons (Hug via even padding around icon) */
+.vi-btn--icon { gap: var(--space-0); }
+.vi-btn--icon.vi-btn--sm { padding: var(--space-8); }
+.vi-btn--icon.vi-btn--md { padding: var(--space-10); }
+.vi-btn--icon.vi-btn--lg { padding: var(--space-12); }
 
 /* Styles (Primary First) */
 .vi-btn--primary {

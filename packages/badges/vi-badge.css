@@ -154,10 +154,10 @@
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
-/* Sizes (Figma: sm 24 / md 26 / lg 30) */
-.vi-badge--sm { height: 24px; padding: 0 8px; font-size: 12px; gap: 4px; }
-.vi-badge--md { height: 26px; padding: 0 10px; font-size: 12.5px; gap: 6px; }
-.vi-badge--lg { height: 30px; padding: 0 12px; font-size: 14px; gap: 6px; }
+/* Sizes (Hug + Even Number Distance Tokens, synced with Figma badge 22 / 26 / 28) */
+.vi-badge--sm { padding: var(--space-2, 2px) var(--space-6, 6px); font-size: 12px; line-height: 18px; gap: var(--space-4, 4px); }
+.vi-badge--md { padding: var(--space-4, 4px) var(--space-8, 8px); font-size: 12px; line-height: 18px; gap: var(--space-6, 6px); }
+.vi-badge--lg { padding: var(--space-4, 4px) var(--space-12, 12px); font-size: 14px; line-height: 20px; gap: var(--space-6, 6px); }
 
 /* Styles */
 .vi-badge--subtle { background: var(--b-subtle); border-color: var(--b-border); }
@@ -247,15 +247,15 @@
    ========================================================================== */
 .vi-badge-group {
   --vi-bgp-radius: var(--radius-default, var(--vi-radius-default, 9999px));
-  --vi-bgp-pad: 4px;
+  --vi-bgp-pad: var(--space-4, 4px);
   --vi-badge-inner-bg: #111111;
   position: relative;
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
   max-width: 100%;
-  gap: 8px;
-  padding: var(--vi-bgp-pad) 12px var(--vi-bgp-pad) var(--vi-bgp-pad);
+  gap: var(--space-8, 8px);
+  padding: var(--vi-bgp-pad) var(--space-10, 10px) var(--vi-bgp-pad) var(--vi-bgp-pad);
   border: 1px solid transparent;
   border-radius: var(--vi-bgp-radius);
   background: var(--b-subtle);
@@ -280,7 +280,7 @@
 }
 
 .vi-badge-group--trailing {
-  padding: var(--vi-bgp-pad) var(--vi-bgp-pad) var(--vi-bgp-pad) 12px;
+  padding: var(--vi-bgp-pad) var(--vi-bgp-pad) var(--vi-bgp-pad) var(--space-10, 10px);
 }
 
 .vi-badge-group--subtle { border-color: var(--b-border); }

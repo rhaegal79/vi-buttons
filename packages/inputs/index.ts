@@ -6,6 +6,7 @@ export {
   type InputStatus
 } from './ViInput';
 export { ViTextarea, type ViTextareaProps } from './ViTextarea';
+export { ViOtpInput, type ViOtpInputProps } from './ViOtpInput';
 export {
   VI_EASE,
   VI_EASE_CSS,

@@ -16,6 +16,7 @@ import {
   type ButtonGroupVariant
 } from '../../packages/button-groups';
 import { SegmentedControl } from './SegmentedControl';
+import { RadiusHandleIcon, SizeHandleContent } from './docShared';
 import { buildGroupSnippet, type GroupType } from '../lib/groupSnippets';
 import type { FrameworkTab } from '../lib/snippets';
 
@@ -271,7 +272,9 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                     onPointerMove={onRadiusHandleMove}
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
-                  />
+                  >
+                    <RadiusHandleIcon />
+                  </motion.button>
                 )}
               </AnimatePresence>
 
@@ -402,7 +405,9 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                       onPointerMove={onSizeHandleMove}
                       onPointerUp={onDragEnd}
                       onPointerCancel={onDragEnd}
-                    />
+                    >
+                      <SizeHandleContent size={size} />
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>

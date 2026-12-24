@@ -1,0 +1,200 @@
+import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import type { InputSize, InputStatus, InputStyle } from './ViInput';
+import './vi-input.css';
+
+export interface ViOtpInputProps {
+  length?: number;
+  separator?: boolean;
+  masked?: boolean;
+  variant?: InputStyle;
+  size?: InputSize;
+  status?: InputStatus;
+  label?: string;
+  helperText?: string;
+  errorText?: string;
+  successText?: string;
+  value?: string;
+  defaultValue?: string;
+  onChange?: (code: string) => void;
+  onComplete?: (code: string) => void;
+  disabled?: boolean;
+  required?: boolean;
+  id?: string;
+  containerClassName?: string;
+}
+
+export function ViOtpInput({
+  length = 6,
+  separator = true,
+  masked = false,
+  variant = 'outline',
+  size = 'md',
+  status = 'default',
+  label,
+  helperText,
+  errorText,
+  successText,
+  value,
+  defaultValue = '',
+  onChange,
+  onComplete,
+  disabled = false,
+  required = false,
+  id,
+  containerClassName = ''
+}: ViOtpInputProps) {
+  const autoId = useId();
+  const groupId = id ?? autoId;
+  const hintId = `${groupId}-hint`;
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const isControlled = value !== undefined;
+  const [innerVal, setInnerVal] = useState(defaultValue.replace(/\D/g, '').slice(0, length));
+  const cleanVal = (isControlled ? value : innerVal).replace(/\D/g, '').slice(0, length);
+
+  const isError = status === 'error';
+  const isSuccess = status === 'success';
+  const message = isError ? (errorText ?? helperText) : isSuccess ? (successText ?? helperText) : helperText;
+
+  const showMidSep = separator && length >= 6 && length % 2 === 0;
+  const midIdx = length / 2;
+
+  const commit = (next: string) => {
+    const sanitized = next.replace(/\D/g, '').slice(0, length);
+    if (!isControlled) setInnerVal(sanitized);
+    onChange?.(sanitized);
+    if (sanitized.length === length) onComplete?.(sanitized);
+  };
+
+  const focusSlot = (idx: number) => {
+    const clamped = Math.max(0, Math.min(length - 1, idx));
+    inputRefs.current[clamped]?.focus();
+    inputRefs.current[clamped]?.select();
+  };
+
+  const handleDigitChange = (idx: number, raw: string) => {
+    const digits = raw.replace(/\D/g, '');
+    const chars = Array.from({ length }, (_, i) => cleanVal[i] ?? '');
+    if (!digits) {
+      chars[idx] = '';
+      commit(chars.join(''));
+      return;
+    }
+    if (digits.length > 1) {
+      let cursor = idx;
+      for (const ch of digits) {
+        if (cursor >= length) break;
+        chars[cursor] = ch;
+        cursor += 1;
+      }
+      commit(chars.join(''));
+      focusSlot(Math.min(length - 1, cursor));
+      return;
+    }
+    chars[idx] = digits;
+    commit(chars.join(''));
+    if (idx < length - 1) focusSlot(idx + 1);
+  };
+
+  const handleKeyDown = (idx: number, e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace') {
+      const chars = Array.from({ length }, (_, i) => cleanVal[i] ?? '');
+      if (chars[idx]) {
+        e.preventDefault();
+        chars[idx] = '';
+        commit(chars.join(''));
+      } else if (idx > 0) {
+        e.preventDefault();
+        chars[idx - 1] = '';
+        commit(chars.join(''));
+        focusSlot(idx - 1);
+      }
+    } else if (e.key === 'ArrowLeft' && idx > 0) {
+      e.preventDefault();
+      focusSlot(idx - 1);
+    } else if (e.key === 'ArrowRight' && idx < length - 1) {
+      e.preventDefault();
+      focusSlot(idx + 1);
+    }
+  };
+
+  const handlePaste = (idx: number, e: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '');
+    if (!pasted) return;
+    e.preventDefault();
+    const chars = Array.from({ length }, (_, i) => cleanVal[i] ?? '');
+    let cursor = idx;
+    for (const ch of pasted) {
+      if (cursor >= length) break;
+      chars[cursor] = ch;
+      cursor += 1;
+    }
+    commit(chars.join(''));
+    focusSlot(Math.min(length - 1, cursor));
+  };
+
+  return (
+    <div
+      className={`vi-field vi-field--${size} vi-otp-field ${containerClassName}`.trim()}
+      data-disabled={disabled || undefined}
+    >
+      {label && (
+        <div className="vi-field__label-row">
+          <span id={`${groupId}-label`} className="vi-field__label">
+            {label}
+            {required && <span className="vi-field__req" aria-hidden="true">*</span>}
+          </span>
+        </div>
+      )}
+
+      <div
+        role="group"
+        aria-labelledby={label ? `${groupId}-label` : undefined}
+        aria-describedby={message ? hintId : undefined}
+        aria-invalid={isError || undefined}
+        className={`vi-otp-row vi-otp-row--${size}`}
+      >
+        {Array.from({ length }, (_, i) => {
+          const digit = cleanVal[i] ?? '';
+          return (
+            <span key={i} className="vi-otp-unit">
+              {showMidSep && i === midIdx && <span className="vi-otp-sep" aria-hidden="true" />}
+              <input
+                ref={(el) => {
+                  inputRefs.current[i] = el;
+                }}
+                type={masked ? 'password' : 'text'}
+                inputMode="numeric"
+                autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                maxLength={length}
+                value={digit}
+                placeholder="0"
+                disabled={disabled}
+                aria-label={`Digit ${i + 1} of ${length}`}
+                aria-invalid={isError || undefined}
+                data-filled={digit.length > 0 || undefined}
+                data-invalid={isError || undefined}
+                data-valid={isSuccess || undefined}
+                className={`vi-otp-slot vi-otp-slot--${variant} vi-otp-slot--${size}`}
+                onChange={(e) => handleDigitChange(i, e.target.value)}
+                onKeyDown={(e) => handleKeyDown(i, e)}
+                onPaste={(e) => handlePaste(i, e)}
+                onFocus={(e) => e.currentTarget.select()}
+              />
+            </span>
+          );
+        })}
+      </div>
+
+      {message && (
+        <p
+          id={hintId}
+          className={`vi-field__hint${isError ? ' vi-field__hint--error' : isSuccess ? ' vi-field__hint--success' : ''}`}
+          role={isError ? 'alert' : undefined}
+        >
+          {message}
+        </p>
+      )}
+    </div>
+  );
+}

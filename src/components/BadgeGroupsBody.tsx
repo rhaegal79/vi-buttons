@@ -4,7 +4,7 @@ import { BadgeGroup, type BadgeGroupStyle, type BadgePosition, type BadgeSize, t
 import { ViButton } from '../../packages/react/ViButton';
 import { VI_ENTER, createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
-import { CODE_TABS, CopyCodeButton, FigmaLibraryButton, GitHubButton, HandlesToggle, RADIUS_PRESETS, RadiusGlyph } from './docShared';
+import { CODE_TABS, CopyCodeButton, FigmaLibraryButton, GitHubButton, HandlesToggle, RADIUS_PRESETS, RadiusGlyph, RadiusHandleIcon, SizeHandleContent } from './docShared';
 import { buildBadgeGroupSnippet } from '../lib/badgeSnippets';
 import type { FrameworkTab } from '../lib/snippets';
 
@@ -142,7 +142,9 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
                     onPointerMove={onRadiusMove}
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
-                  />
+                  >
+                    <RadiusHandleIcon />
+                  </motion.button>
                 )}
               </AnimatePresence>
 
@@ -172,7 +174,9 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
                       onPointerMove={onSizeMove}
                       onPointerUp={onDragEnd}
                       onPointerCancel={onDragEnd}
-                    />
+                    >
+                      <SizeHandleContent size={size} />
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>

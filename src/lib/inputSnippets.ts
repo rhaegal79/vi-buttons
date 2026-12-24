@@ -1,7 +1,7 @@
 import type { InputSize, InputStatus, InputStyle } from '../../packages/inputs';
 import type { FrameworkTab } from './snippets';
 
-export type InputKind = 'text' | 'search' | 'password' | 'textarea';
+export type InputKind = 'text' | 'search' | 'password' | 'otp' | 'textarea';
 
 export interface InputSnippetState {
   kind: InputKind;
@@ -10,6 +10,7 @@ export interface InputSnippetState {
   status: InputStatus;
   showLabel: boolean;
   showIcon: boolean;
+  masked?: boolean;
   disabled: boolean;
   radius: number;
 }
@@ -17,7 +18,7 @@ export interface InputSnippetState {
 const META: Record<InputKind, { label: string; placeholder: string; icon: string; helper: string; error: string; success: string }> = {
   text: {
     label: 'Email address',
-    placeholder: 'arsham@itsarsham.com',
+    placeholder: 'arshamjaf79@gmail.com',
     icon: '<MailIcon />',
     helper: 'We will never share your email.',
     error: 'Please enter a valid email address.',
@@ -39,6 +40,14 @@ const META: Record<InputKind, { label: string; placeholder: string; icon: string
     error: 'Password must be at least 8 characters.',
     success: 'Strong password.'
   },
+  otp: {
+    label: 'Verification code',
+    placeholder: '000000',
+    icon: '',
+    helper: 'Enter the 6-digit code sent to your email.',
+    error: 'Invalid verification code.',
+    success: 'Code verified.'
+  },
   textarea: {
     label: 'Release notes',
     placeholder: 'Write a short note about this release...',
@@ -59,6 +68,7 @@ function twRadius(r: number, isTextarea: boolean) {
 export function buildInputSnippet(tab: FrameworkTab, s: InputSnippetState): string {
   const m = META[s.kind];
   const isTextarea = s.kind === 'textarea';
+  const isOtp = s.kind === 'otp';
   const statusMsg =
     s.status === 'error'
       ? `errorText="${m.error}"`
@@ -67,6 +77,16 @@ export function buildInputSnippet(tab: FrameworkTab, s: InputSnippetState): stri
         : '';
 
   if (tab === 'react') {
+    if (isOtp) {
+      return `import { ViOtpInput } from './packages/inputs';
+
+<ViOtpInput
+  length={6}
+  variant="${s.variant}"
+  size="${s.size}"${s.status !== 'default' ? `\n  status="${s.status}"` : ''}${s.showLabel ? `\n  label="${m.label}"` : ''}${s.masked ? '\n  masked' : ''}${statusMsg ? `\n  ${statusMsg}` : ''}
+  onComplete={(code) => verify(code)}${s.disabled ? '\n  disabled' : ''}
+/>`;
+    }
     if (isTextarea) {
       return `import { ViTextarea } from './packages/inputs';
 
@@ -89,6 +109,23 @@ export function buildInputSnippet(tab: FrameworkTab, s: InputSnippetState): stri
   }
 
   if (tab === 'vue') {
+    if (isOtp) {
+      return `<script setup lang="ts">
+import { ref } from 'vue';
+import ViOtpInput from './packages/vue/ViOtpInput.vue';
+
+const code = ref('');
+</script>
+
+<template>
+  <ViOtpInput
+    v-model="code"
+    :length="6"
+    variant="${s.variant}"
+    size="${s.size}"${s.status !== 'default' ? `\n    status="${s.status}"` : ''}${s.showLabel ? `\n    label="${m.label}"` : ''}${s.masked ? '\n    masked' : ''}${s.disabled ? '\n    disabled' : ''}
+  />
+</template>`;
+    }
     if (isTextarea) {
       return `<script setup lang="ts">
 import { ref } from 'vue';
@@ -125,19 +162,19 @@ const value = ref('');
   }
 
   if (tab === 'angular') {
-    const comp = isTextarea ? 'ViTextareaComponent' : 'ViInputComponent';
-    const tag = isTextarea ? 'vi-textarea' : 'vi-input';
+    const comp = isOtp ? 'ViOtpInputComponent' : isTextarea ? 'ViTextareaComponent' : 'ViInputComponent';
+    const tag = isOtp ? 'vi-otp-input' : isTextarea ? 'vi-textarea' : 'vi-input';
+    const file = isOtp ? 'vi-otp-input' : isTextarea ? 'vi-textarea' : 'vi-input';
     return `import { Component } from '@angular/core';
-import { ${comp} } from './packages/angular/${isTextarea ? 'vi-textarea' : 'vi-input'}.component';
+import { ${comp} } from './packages/angular/${file}.component';
 
 @Component({
   standalone: true,
   imports: [${comp}],
   template: \`
-    <${tag}${isTextarea ? '' : `\n      type="${s.kind}"`}
+    <${tag}${isOtp ? '\n      [length]="6"' : isTextarea ? '' : `\n      type="${s.kind}"`}
       variant="${s.variant}"
-      size="${s.size}"${s.status !== 'default' ? `\n      status="${s.status}"` : ''}${s.showLabel ? `\n      label="${m.label}"` : ''}
-      placeholder="${m.placeholder}"${s.disabled ? '\n      [disabled]="true"' : ''}
+      size="${s.size}"${s.status !== 'default' ? `\n      status="${s.status}"` : ''}${s.showLabel ? `\n      label="${m.label}"` : ''}${isOtp && s.masked ? '\n      [masked]="true"' : ''}${!isOtp ? `\n      placeholder="${m.placeholder}"` : ''}${s.disabled ? '\n      [disabled]="true"' : ''}
     ></${tag}>
   \`
 })
@@ -146,6 +183,21 @@ export class ExampleComponent {}`;
 
   if (tab === 'vanilla') {
     const rVal = isTextarea ? Math.min(s.radius, 20) : s.radius;
+    if (isOtp) {
+      return `<!-- Include packages/inputs/vi-input.css -->
+<!-- Set --vi-radius-default: ${rVal}px -->
+<div class="vi-field vi-field--${s.size} vi-otp-field"${s.disabled ? ' data-disabled="true"' : ''}>${s.showLabel ? `\n  <span class="vi-field__label">${m.label}</span>` : ''}
+  <div class="vi-otp-row vi-otp-row--${s.size}" role="group">
+    <input class="vi-otp-slot vi-otp-slot--${s.variant} vi-otp-slot--${s.size}" type="${s.masked ? 'password' : 'text'}" inputmode="numeric" maxlength="1" placeholder="0"${s.disabled ? ' disabled' : ''} />
+    <input class="vi-otp-slot vi-otp-slot--${s.variant} vi-otp-slot--${s.size}" type="${s.masked ? 'password' : 'text'}" inputmode="numeric" maxlength="1" placeholder="0"${s.disabled ? ' disabled' : ''} />
+    <input class="vi-otp-slot vi-otp-slot--${s.variant} vi-otp-slot--${s.size}" type="${s.masked ? 'password' : 'text'}" inputmode="numeric" maxlength="1" placeholder="0"${s.disabled ? ' disabled' : ''} />
+    <span class="vi-otp-sep" aria-hidden="true"></span>
+    <input class="vi-otp-slot vi-otp-slot--${s.variant} vi-otp-slot--${s.size}" type="${s.masked ? 'password' : 'text'}" inputmode="numeric" maxlength="1" placeholder="0"${s.disabled ? ' disabled' : ''} />
+    <input class="vi-otp-slot vi-otp-slot--${s.variant} vi-otp-slot--${s.size}" type="${s.masked ? 'password' : 'text'}" inputmode="numeric" maxlength="1" placeholder="0"${s.disabled ? ' disabled' : ''} />
+    <input class="vi-otp-slot vi-otp-slot--${s.variant} vi-otp-slot--${s.size}" type="${s.masked ? 'password' : 'text'}" inputmode="numeric" maxlength="1" placeholder="0"${s.disabled ? ' disabled' : ''} />
+  </div>
+</div>`;
+    }
     if (isTextarea) {
       return `<!-- Include packages/inputs/vi-input.css -->
 <!-- Set --vi-radius-default: ${rVal}px -->
@@ -178,6 +230,16 @@ export class ExampleComponent {}`;
           ? 'border-emerald-500'
           : 'focus:border-zinc-500';
     const r = twRadius(s.radius, isTextarea);
+    if (isOtp) {
+      const slot = s.size === 'sm' ? 'h-8 w-8 text-sm' : s.size === 'md' ? 'h-10 w-10 text-base' : 'h-11 w-11 text-lg';
+      return `<!-- Vi OTP Input (Tailwind) -->
+<div class="inline-flex flex-col items-center gap-1.5">${s.showLabel ? `\n  <span class="text-[13px] font-semibold">${m.label}</span>` : ''}
+  <div class="inline-flex items-center gap-2" role="group">
+    <input inputmode="numeric" maxlength="1" class="${slot} ${r} border ${surf} ${borderStatus} text-center font-semibold tabular-nums outline-none" />
+    <!-- Repeat 6 slots with optional w-2 h-[1.5px] rounded-full bg-zinc-500 separator -->
+  </div>
+</div>`;
+    }
     if (isTextarea) {
       const taSize = s.size === 'sm' ? 'min-h-[72px] px-3 py-2.5 text-xs' : s.size === 'md' ? 'min-h-[92px] px-3.5 py-3 text-sm' : 'min-h-[116px] px-4 py-3.5 text-[15px]';
       return `<!-- Vi Textarea (Tailwind) -->
@@ -198,13 +260,13 @@ export class ExampleComponent {}`;
 </div>`;
   }
 
+  const framerComp = isOtp ? 'ViOtpInput' : isTextarea ? 'ViTextarea' : 'ViInput';
   return `// Paste into Framer Assets -> Code
-<${isTextarea ? 'ViTextarea' : 'ViInput'}${isTextarea ? '' : `\n  type="${s.kind}"`}
+<${framerComp}${isOtp ? '\n  length={6}' : isTextarea ? '' : `\n  type="${s.kind}"`}
   variant="${s.variant}"
   size="${s.size}"
   status="${s.status}"
-  label={${s.showLabel ? `"${m.label}"` : '""'}}
-  placeholder="${m.placeholder}"
+  label={${s.showLabel ? `"${m.label}"` : '""'}}${isOtp ? `\n  masked={${Boolean(s.masked)}}` : `\n  placeholder="${m.placeholder}"`}
   radius={${isTextarea ? Math.min(s.radius, 20) : s.radius}}
   disabled={${s.disabled}}
 />`;

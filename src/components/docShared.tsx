@@ -130,6 +130,28 @@ export function CopyCodeButton({ copied, label, onCopy }: { copied: boolean; lab
   );
 }
 
+export function RadiusHandleIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 16v-3a9 9 0 0 1 9-9h3" />
+    </svg>
+  );
+}
+
+export function SizeHandleContent({ size }: { size: string }) {
+  return (
+    <>
+      <svg className="manip-size-chev manip-size-chev--l" width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M7.5 2.5 4 6l3.5 3.5" />
+      </svg>
+      <span className="manip-size-label">{size}</span>
+      <svg className="manip-size-chev manip-size-chev--r" width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4.5 2.5 8 6l-3.5 3.5" />
+      </svg>
+    </>
+  );
+}
+
 export function HandlesToggle({ active, onToggle }: { active: boolean; onToggle: () => void }) {
   return (
     <div className="sandbox-stage-foot">

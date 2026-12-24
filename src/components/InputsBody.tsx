@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ViInput,
+  ViOtpInput,
   ViTextarea,
   type InputSize,
   type InputStatus,
@@ -18,6 +19,8 @@ import {
   HandlesToggle,
   RADIUS_PRESETS,
   RadiusGlyph,
+  RadiusHandleIcon,
+  SizeHandleContent,
   StrokeIcon
 } from './docShared';
 import { buildInputSnippet, type InputKind } from '../lib/inputSnippets';
@@ -31,6 +34,7 @@ const INPUT_KINDS: { value: InputKind; label: string }[] = [
   { value: 'text', label: 'Text' },
   { value: 'search', label: 'Search' },
   { value: 'password', label: 'Password' },
+  { value: 'otp', label: 'OTP' },
   { value: 'textarea', label: 'Textarea' }
 ];
 
@@ -60,6 +64,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const [radius, setRadius] = useState<number>(9999);
   const [showLabel, setShowLabel] = useState(true);
   const [showIcon, setShowIcon] = useState(true);
+  const [otpMasked, setOtpMasked] = useState(false);
   const [status, setStatus] = useState<InputStatus>('default');
   const [disabled, setDisabled] = useState(false);
   const [showHandles, setShowHandles] = useState(false);
@@ -68,9 +73,10 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
   // Interactive values so users can type, clear, and toggle password visibility live
   const [sandboxVal, setSandboxVal] = useState('');
+  const [otpVal, setOtpVal] = useState('482');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
-  const [mobileQuery, setMobileQuery] = useState('Button groups');
+  const [mobileOtp, setMobileOtp] = useState('4829');
 
   const copyTimer = useRef<number | null>(null);
   const dragOrigin = useRef<{ x: number; y: number; startIdx: number } | null>(null);
@@ -83,6 +89,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   );
 
   const isTextarea = kind === 'textarea';
+  const isOtp = kind === 'otp';
 
   const code = useMemo(
     () =>
@@ -93,10 +100,11 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
         status,
         showLabel,
         showIcon,
+        masked: otpMasked,
         disabled,
         radius
       }),
-    [codeTab, kind, variant, size, status, showLabel, showIcon, disabled, radius]
+    [codeTab, kind, variant, size, status, showLabel, showIcon, otpMasked, disabled, radius]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -147,7 +155,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const meta = {
     text: {
       label: 'Email address',
-      placeholder: 'arsham@itsarsham.com',
+      placeholder: 'arshamjaf79@gmail.com',
       error: 'Please enter a valid email address.',
       success: 'Email looks good.'
     },
@@ -162,6 +170,12 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
       placeholder: 'Enter password',
       error: 'Password must be at least 8 characters.',
       success: 'Strong password.'
+    },
+    otp: {
+      label: 'Verification code',
+      placeholder: '000000',
+      error: 'Invalid verification code.',
+      success: 'Code verified.'
     },
     textarea: {
       label: 'Release notes',
@@ -195,7 +209,10 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
               } as CSSProperties
             }
           >
-            <motion.div className="manip-frame manip-frame--fluid input-stage-frame" variants={PAGE_CONTENT}>
+            <motion.div
+              className={`manip-frame manip-frame--fluid input-stage-frame${isOtp ? ' input-stage-frame--otp' : ''}`}
+              variants={PAGE_CONTENT}
+            >
               {/* Layer 1 (0ms): Dashed Manipulation Ring */}
               <AnimatePresence>
                 {showHandles && (
@@ -228,12 +245,28 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                     onPointerMove={onRadiusMove}
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
-                  />
+                  >
+                    <RadiusHandleIcon />
+                  </motion.button>
                 )}
               </AnimatePresence>
 
               <motion.div layout transition={VI_ENTER} className="input-stage-slot">
-                {isTextarea ? (
+                {isOtp ? (
+                  <ViOtpInput
+                    length={6}
+                    variant={variant}
+                    size={size}
+                    status={status}
+                    masked={otpMasked}
+                    label={showLabel ? meta.label : undefined}
+                    errorText={status === 'error' ? meta.error : undefined}
+                    successText={status === 'success' ? meta.success : undefined}
+                    value={otpVal}
+                    onChange={setOtpVal}
+                    disabled={disabled}
+                  />
+                ) : isTextarea ? (
                   <ViTextarea
                     variant={variant}
                     size={size}
@@ -290,7 +323,9 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                       onPointerMove={onSizeMove}
                       onPointerUp={onDragEnd}
                       onPointerCancel={onDragEnd}
-                    />
+                    >
+                      <SizeHandleContent size={size} />
+                    </button>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -314,14 +349,24 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                       >
                         <span>{showLabel ? 'Label on' : 'Label off'}</span>
                       </button>
-                      {!isTextarea && (
+                      {isOtp ? (
                         <button
                           type="button"
-                          className={`manip-micro-pill${showIcon ? ' active' : ''}`}
-                          onClick={() => setShowIcon((v) => !v)}
+                          className={`manip-micro-pill${otpMasked ? ' active' : ''}`}
+                          onClick={() => setOtpMasked((v) => !v)}
                         >
-                          <span>{showIcon ? 'Icon on' : 'Icon off'}</span>
+                          <span>{otpMasked ? 'Mask on' : 'Mask off'}</span>
                         </button>
+                      ) : (
+                        !isTextarea && (
+                          <button
+                            type="button"
+                            className={`manip-micro-pill${showIcon ? ' active' : ''}`}
+                            onClick={() => setShowIcon((v) => !v)}
+                          >
+                            <span>{showIcon ? 'Icon on' : 'Icon off'}</span>
+                          </button>
+                        )
                       )}
                     </motion.div>
                   </div>
@@ -339,11 +384,12 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 id="input-kind"
                 ariaLabel="Input type"
                 fill
+                className="style-tabs"
                 options={INPUT_KINDS}
                 value={kind}
                 onChange={(next) => {
                   setKind(next);
-                  setSandboxVal('');
+                  if (next !== 'otp') setSandboxVal('');
                 }}
               />
             </div>
@@ -396,14 +442,24 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 <button type="button" className={`toggle-chip${showLabel ? ' active' : ''}`} onClick={() => setShowLabel((v) => !v)}>
                   Label
                 </button>
-                <button
-                  type="button"
-                  disabled={isTextarea}
-                  className={`toggle-chip${!isTextarea && showIcon ? ' active' : ''}`}
-                  onClick={() => setShowIcon((v) => !v)}
-                >
-                  Icon
-                </button>
+                {isOtp ? (
+                  <button
+                    type="button"
+                    className={`toggle-chip${otpMasked ? ' active' : ''}`}
+                    onClick={() => setOtpMasked((v) => !v)}
+                  >
+                    Mask
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isTextarea}
+                    className={`toggle-chip${!isTextarea && showIcon ? ' active' : ''}`}
+                    onClick={() => setShowIcon((v) => !v)}
+                  >
+                    Icon
+                  </button>
+                )}
                 <button type="button" className={`toggle-chip${status === 'error' ? ' active' : ''}`} onClick={() => toggleStatus('error')}>
                   Error
                 </button>
@@ -456,7 +512,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 variant="outline"
                 size="md"
                 label="Email"
-                placeholder="arsham@itsarsham.com"
+                placeholder="arshamjaf79@gmail.com"
                 leadingIcon={<StrokeIcon size={15} path={MAIL_PATH} />}
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
@@ -486,22 +542,21 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
           <motion.div className="real-ui-card" variants={PAGE_CONTAINER}>
             <motion.div className="real-ui-surface real-ui-canvas real-ui-search-wrap" variants={PAGE_CONTENT}>
-              <ViInput
-                type="search"
+              <ViOtpInput
                 variant="filled"
                 size="lg"
-                placeholder="Search components..."
-                leadingIcon={<StrokeIcon size={16} path={SEARCH_PATH} />}
-                clearable
-                onClear={() => setMobileQuery('')}
-                value={mobileQuery}
-                onChange={(e) => setMobileQuery(e.target.value)}
-                helperText={mobileQuery ? `Showing matches for "${mobileQuery}"` : 'Type to filter components'}
+                length={6}
+                label="Verify your email"
+                status={mobileOtp.length === 6 ? 'success' : 'default'}
+                successText="Code verified"
+                helperText="Enter the 6-digit code sent to your device"
+                value={mobileOtp}
+                onChange={setMobileOtp}
               />
             </motion.div>
             <div className="real-ui-caption">
-              <span>Mobile search</span>
-              <span>44px Apple HIG, Filled, Clearable</span>
+              <span>Mobile verification</span>
+              <span>44px Apple HIG, OTP, 6 digits</span>
             </div>
           </motion.div>
         </div>

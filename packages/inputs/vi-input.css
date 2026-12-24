@@ -44,22 +44,22 @@
 
 [data-theme='light'] .vi-field {
   --vi-in-bg-surface: #ffffff;
-  --vi-in-bg-surface-hover: #f4f4f6;
-  --vi-in-bg-tertiary: #f1f1f4;
-  --vi-in-bg-disabled: #f4f4f5;
+  --vi-in-bg-surface-hover: #e1e1e7;
+  --vi-in-bg-tertiary: #e9e9ee;
+  --vi-in-bg-disabled: #efeff3;
   --vi-in-bg-danger-subtle: #fef3f2;
   --vi-in-bg-success-subtle: #ecfdf3;
 
   --vi-in-text-primary: #18181b;
   --vi-in-text-muted: #71717a;
-  --vi-in-text-placeholder: #a1a1aa;
+  --vi-in-text-placeholder: #7e7e88;
   --vi-in-text-disabled: #a1a1aa;
   --vi-in-text-danger: #d92d20;
   --vi-in-text-success: #067647;
 
   --vi-in-icon-primary: #18181b;
   --vi-in-icon-secondary: #52525b;
-  --vi-in-icon-muted: #a1a1aa;
+  --vi-in-icon-muted: #71717a;
   --vi-in-icon-disabled: #d4d4d8;
   --vi-in-icon-danger: #d92d20;
   --vi-in-icon-success: #079455;
@@ -152,26 +152,29 @@
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
-/* Exact Figma Sizes (Apple HIG 44px at lg) */
+/* Exact Figma Sizes (Hug + Even Number Distance Tokens, Apple HIG 44px at lg) */
 .vi-input-control--sm {
-  height: 32px;
-  padding: 0 12px;
+  height: auto;
+  padding: var(--space-8, 8px) var(--space-12, 12px);
   font-size: 12px;
-  gap: 6px;
+  line-height: 16px;
+  gap: var(--space-6, 6px);
 }
 
 .vi-input-control--md {
-  height: 40px;
-  padding: 0 14px;
+  height: auto;
+  padding: var(--space-10, 10px) var(--space-16, 16px);
   font-size: 14px;
-  gap: 8px;
+  line-height: 20px;
+  gap: var(--space-8, 8px);
 }
 
 .vi-input-control--lg {
-  height: 44px;
-  padding: 0 16px;
+  height: auto;
+  padding: var(--space-12, 12px) var(--space-16, 16px);
   font-size: 15px;
-  gap: 8px;
+  line-height: 20px;
+  gap: var(--space-8, 8px);
 }
 
 /* Styles */
@@ -245,7 +248,7 @@
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  height: 100%;
+  height: auto;
   padding: 0;
   margin: 0;
   border: 0;
@@ -254,6 +257,7 @@
   color: inherit;
   font-family: inherit;
   font-size: inherit;
+  line-height: inherit;
   font-weight: 500;
   letter-spacing: -0.005em;
 }
@@ -270,6 +274,22 @@
 
 .vi-input-el:disabled::placeholder {
   color: var(--vi-in-text-disabled);
+}
+
+.vi-input-el::-webkit-search-decoration,
+.vi-input-el::-webkit-search-cancel-button,
+.vi-input-el::-webkit-search-results-button,
+.vi-input-el::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.vi-input-el::-ms-clear,
+.vi-input-el::-ms-reveal {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 /* Icons & Interactive Trailing Buttons */
@@ -320,7 +340,7 @@
   flex-shrink: 0;
   width: 28px;
   height: 28px;
-  margin-right: -6px;
+  margin: -4px -6px -4px 0;
   padding: 0;
   border: 0;
   border-radius: 9999px;
@@ -352,14 +372,14 @@
 }
 
 .vi-input-action > svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
 }
 
 .vi-input-control--sm .vi-input-action {
   width: 22px;
   height: 22px;
-  margin-right: -5px;
+  margin: -3px -5px -3px 0;
 }
 
 .vi-input-control--sm .vi-input-action > svg {
@@ -399,20 +419,23 @@
 
 .vi-textarea-el--sm {
   min-height: 72px;
-  padding: 9px 12px;
+  padding: var(--space-8, 8px) var(--space-12, 12px);
   font-size: 12px;
+  line-height: 18px;
 }
 
 .vi-textarea-el--md {
   min-height: 92px;
-  padding: 12px 14px;
+  padding: var(--space-12, 12px) var(--space-16, 16px);
   font-size: 14px;
+  line-height: 20px;
 }
 
 .vi-textarea-el--lg {
   min-height: 116px;
-  padding: 14px 16px;
+  padding: var(--space-16, 16px) var(--space-16, 16px);
   font-size: 15px;
+  line-height: 22px;
 }
 
 .vi-textarea-el::placeholder {
@@ -483,11 +506,187 @@
   color: var(--vi-in-text-disabled);
 }
 
+/* ==========================================================================
+   Inline Affixes (Prefix / Suffix)
+   ========================================================================== */
+.vi-input-affix {
+  flex-shrink: 0;
+  color: var(--vi-in-text-muted);
+  font-size: inherit;
+  font-weight: 500;
+  line-height: 1;
+  user-select: none;
+}
+
+.vi-input-control[data-disabled='true'] .vi-input-affix {
+  color: var(--vi-in-text-disabled);
+}
+
+/* ==========================================================================
+   OTP Verification Code Input (Synced with Figma input/otp-slot & input/otp)
+   ========================================================================== */
+.vi-otp-field {
+  width: auto;
+  max-width: 100%;
+  align-items: center;
+}
+
+.vi-otp-field .vi-field__label-row {
+  width: 100%;
+  justify-content: center;
+}
+
+.vi-otp-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8, 8px);
+  max-width: 100%;
+}
+
+.vi-otp-row--sm {
+  gap: var(--space-6, 6px);
+}
+
+.vi-otp-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8, 8px);
+}
+
+.vi-otp-row--sm .vi-otp-unit {
+  gap: var(--space-6, 6px);
+}
+
+.vi-otp-sep {
+  width: 8px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: var(--vi-in-border-strong);
+  flex-shrink: 0;
+}
+
+.vi-otp-slot {
+  --vi-otp-radius: var(--radius-default, var(--vi-radius-default, 9999px));
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  border-radius: var(--vi-otp-radius);
+  border: 1px solid transparent;
+  background: var(--vi-in-bg-surface);
+  color: var(--vi-in-text-primary);
+  font-family: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  caret-color: transparent;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    box-shadow var(--vi-dur-exit) var(--vi-ease),
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    font-size var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-otp-slot--sm {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  line-height: 16px;
+}
+
+.vi-otp-slot--md {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.vi-otp-slot--lg {
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  line-height: 20px;
+}
+
+.vi-otp-slot::placeholder {
+  color: var(--vi-in-text-placeholder);
+  opacity: 0.45;
+  font-weight: 500;
+}
+
+.vi-otp-slot--outline {
+  background: var(--vi-in-bg-surface);
+  border-color: var(--vi-in-border-default);
+}
+
+.vi-otp-slot--outline:hover:not(:disabled):not(:focus):not([data-invalid='true']):not([data-valid='true']) {
+  border-color: var(--vi-in-border-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-otp-slot--filled {
+  background: var(--vi-in-bg-tertiary);
+  border-color: transparent;
+}
+
+.vi-otp-slot--filled:hover:not(:disabled):not(:focus):not([data-invalid='true']):not([data-valid='true']) {
+  background: var(--vi-in-bg-surface-hover);
+  border-color: var(--vi-in-border-default);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-otp-slot:focus:not(:disabled) {
+  background: var(--vi-in-bg-surface);
+  border-color: var(--vi-in-border-focus);
+  box-shadow: inset 0 0 0 1px var(--vi-in-border-focus);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-otp-slot[data-invalid='true'] {
+  border-color: var(--vi-in-border-danger);
+  box-shadow: inset 0 0 0 0.5px var(--vi-in-border-danger);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-otp-slot--filled[data-invalid='true'] {
+  background: var(--vi-in-bg-danger-subtle);
+}
+
+.vi-otp-slot[data-valid='true'] {
+  border-color: var(--vi-in-border-success);
+  box-shadow: inset 0 0 0 0.5px var(--vi-in-border-success);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-otp-slot--filled[data-valid='true'] {
+  background: var(--vi-in-bg-success-subtle);
+}
+
+.vi-otp-slot:disabled {
+  background: var(--vi-in-bg-disabled);
+  color: var(--vi-in-text-disabled);
+  cursor: not-allowed;
+}
+
+.vi-otp-slot--outline:disabled {
+  border-color: var(--vi-in-border-disabled);
+}
+
+.vi-otp-slot:disabled::placeholder {
+  color: var(--vi-in-text-disabled);
+  opacity: 0.7;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vi-field,
   .vi-field *,
   .vi-input-control,
   .vi-input-control *,
+  .vi-otp-slot,
   .vi-textarea-el {
     transition: none !important;
   }

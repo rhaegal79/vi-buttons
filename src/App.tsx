@@ -19,6 +19,7 @@ import { ComponentHeader, type DocPage } from './components/ComponentHeader';
 import { ComponentFooter } from './components/ComponentFooter';
 import { ButtonGroupsBody } from './components/ButtonGroupsBody';
 import { InputsBody } from './components/InputsBody';
+import { RadiusHandleIcon, SizeHandleContent } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
 const FIGMA_BUTTONS_URL =
@@ -320,7 +321,9 @@ export default function App() {
                           onPointerMove={onRadiusHandleMove}
                           onPointerUp={onRadiusHandleUp}
                           onPointerCancel={onRadiusHandleUp}
-                        />
+                        >
+                          <RadiusHandleIcon />
+                        </motion.button>
                       )}
                     </AnimatePresence>
 
@@ -417,7 +420,9 @@ export default function App() {
                             onPointerMove={onSizeHandleMove}
                             onPointerUp={onSizeHandleUp}
                             onPointerCancel={onSizeHandleUp}
-                          />
+                          >
+                            <SizeHandleContent size={iconOnly && size === 'xl' ? 'lg' : size} />
+                          </button>
                         </motion.div>
                       )}
                     </AnimatePresence>

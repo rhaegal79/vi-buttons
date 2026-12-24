@@ -6,7 +6,7 @@
   --vi-dur-enter: 220ms;
   --vi-dur-exit: 140ms;
   --vi-group-radius: var(--radius-default, var(--vi-radius-default, 8px));
-  --vi-group-inner-radius: clamp(0px, calc(var(--vi-group-radius) - 3px), 9999px);
+  --vi-group-inner-radius: clamp(0px, calc(var(--vi-group-radius) - var(--space-4, 4px)), 9999px);
   position: relative;
   display: inline-flex;
   align-items: stretch;
@@ -31,8 +31,8 @@
 /* Continuous Draggable Active Pill Indicator (Shared by Toggle & Pagination) */
 .vi-drag-pill {
   position: absolute;
-  top: 3px;
-  bottom: 3px;
+  top: var(--space-4, 4px);
+  bottom: var(--space-4, 4px);
   left: 0;
   border-radius: var(--vi-group-inner-radius);
   background: var(--toggle-active-bg, var(--vi-bg-surface));
@@ -61,16 +61,16 @@
 .vi-bg-group--primary {
   background: var(--toggle-track-bg, var(--vi-bg-tertiary));
   border: 1px solid transparent;
-  padding: 3px;
-  gap: 2px;
+  padding: var(--space-4, 4px);
+  gap: var(--space-2, 2px);
 }
 
 .vi-bg-group--floating {
   background: transparent;
   border: 1px solid transparent;
   box-shadow: none;
-  padding: 3px;
-  gap: 2px;
+  padding: var(--space-4, 4px);
+  gap: var(--space-2, 2px);
 }
 
 .vi-bg-group--floating .vi-bg-item[data-active='true'],
@@ -176,41 +176,57 @@
   pointer-events: none;
 }
 
-/* Sizes (Apple HIG 44px Mobile Hit Target at lg) */
+/* Sizes (Hug + Even Number Distance Tokens, synced with Figma _button-group/base) */
 .vi-bg-group--sm .vi-bg-item {
-  height: 26px;
   min-width: 26px;
-  padding: 0 11px;
+  padding: var(--space-4, 4px) var(--space-12, 12px);
   font-size: 12px;
-  gap: 6px;
+  line-height: 18px;
+  gap: var(--space-6, 6px);
 }
 
 .vi-bg-group--md .vi-bg-item {
-  height: 34px;
-  min-width: 34px;
-  padding: 0 14px;
-  font-size: 13px;
-  gap: 8px;
+  min-width: 36px;
+  padding: var(--space-8, 8px) var(--space-16, 16px);
+  font-size: 14px;
+  line-height: 20px;
+  gap: var(--space-8, 8px);
 }
 
 .vi-bg-group--lg .vi-bg-item {
-  height: 38px;
-  min-width: 38px;
-  padding: 0 16px;
-  font-size: 14px;
-  gap: 8px;
+  min-width: 40px;
+  padding: var(--space-8, 8px) var(--space-16, 16px);
+  font-size: 16px;
+  line-height: 24px;
+  gap: var(--space-8, 8px);
 }
 
 .vi-bg-group--xl .vi-bg-item {
-  height: 42px;
-  min-width: 42px;
-  padding: 0 18px;
-  font-size: 14.5px;
-  gap: 9px;
+  min-width: 44px;
+  padding: var(--space-10, 10px) var(--space-20, 20px);
+  font-size: 16px;
+  line-height: 24px;
+  gap: var(--space-8, 8px);
 }
 
-.vi-bg-item--icon-only {
-  padding: 0 !important;
+.vi-bg-group--sm .vi-bg-item--icon-only {
+  padding: var(--space-6, 6px) !important;
+  gap: var(--space-0, 0px);
+}
+
+.vi-bg-group--md .vi-bg-item--icon-only {
+  padding: var(--space-10, 10px) !important;
+  gap: var(--space-0, 0px);
+}
+
+.vi-bg-group--lg .vi-bg-item--icon-only {
+  padding: var(--space-10, 10px) !important;
+  gap: var(--space-0, 0px);
+}
+
+.vi-bg-group--xl .vi-bg-item--icon-only {
+  padding: var(--space-12, 12px) !important;
+  gap: var(--space-0, 0px);
 }
 
 /* ==========================================================================
@@ -221,12 +237,12 @@
   --vi-dur-enter: 220ms;
   --vi-dur-exit: 140ms;
   --vi-group-radius: var(--radius-default, var(--vi-radius-default, 8px));
-  --vi-group-inner-radius: clamp(0px, calc(var(--vi-group-radius) - 3px), 9999px);
+  --vi-group-inner-radius: clamp(0px, calc(var(--vi-group-radius) - var(--space-4, 4px)), 9999px);
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
+  gap: var(--space-2, 2px);
+  padding: var(--space-4, 4px);
   border-radius: var(--vi-group-radius);
   background: var(--vi-bg-tertiary);
   border: 1px solid var(--vi-border-default);
@@ -308,15 +324,15 @@
 }
 
 .vi-seg-group--sm .vi-seg-item {
-  height: 26px;
-  padding: 0 11px;
+  padding: var(--space-4, 4px) var(--space-12, 12px);
   font-size: 12px;
+  line-height: 18px;
 }
 
 .vi-seg-group--md .vi-seg-item {
-  height: 34px;
-  padding: 0 14px;
-  font-size: 13px;
+  padding: var(--space-8, 8px) var(--space-16, 16px);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .vi-seg-group--primary {
@@ -347,15 +363,15 @@
 }
 
 .vi-seg-group--lg .vi-seg-item {
-  height: 38px;
-  padding: 0 16px;
-  font-size: 14px;
+  padding: var(--space-8, 8px) var(--space-16, 16px);
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .vi-seg-group--xl .vi-seg-item {
-  height: 42px;
-  padding: 0 18px;
-  font-size: 14.5px;
+  padding: var(--space-10, 10px) var(--space-20, 20px);
+  font-size: 16px;
+  line-height: 24px;
 }
 
 /* ==========================================================================
@@ -373,27 +389,31 @@
 }
 
 .vi-bg-group--sm .vi-bg-ellipsis {
-  height: 26px;
   min-width: 26px;
+  padding: var(--space-4, 4px) var(--space-6, 6px);
   font-size: 12px;
+  line-height: 18px;
 }
 
 .vi-bg-group--md .vi-bg-ellipsis {
-  height: 34px;
-  min-width: 34px;
-  font-size: 13px;
+  min-width: 36px;
+  padding: var(--space-8, 8px) var(--space-8, 8px);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .vi-bg-group--lg .vi-bg-ellipsis {
-  height: 38px;
-  min-width: 38px;
-  font-size: 14px;
+  min-width: 40px;
+  padding: var(--space-8, 8px) var(--space-8, 8px);
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .vi-bg-group--xl .vi-bg-ellipsis {
-  height: 42px;
-  min-width: 42px;
-  font-size: 14.5px;
+  min-width: 44px;
+  padding: var(--space-10, 10px) var(--space-10, 10px);
+  font-size: 16px;
+  line-height: 24px;
 }
 
 /* Respect prefers-reduced-motion */
