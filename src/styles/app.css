@@ -664,15 +664,34 @@ body {
   transition-duration: var(--vi-dur-enter);
 }
 
-.manip-bottom-bar-wrap {
+.manip-top-bar-wrap {
   position: absolute;
-  bottom: -32px;
-  left: -80px;
-  right: -80px;
+  top: -36px;
+  left: -140px;
+  right: -140px;
   display: flex;
   justify-content: center;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
+}
+
+.manip-top-bar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.manip-bottom-bar-wrap {
+  position: absolute;
+  bottom: -36px;
+  left: -140px;
+  right: -140px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
 }
 
 .manip-bottom-bar {
@@ -688,7 +707,7 @@ body {
   align-items: center;
   gap: 5px;
   height: 24px;
-  padding: 0 10px;
+  padding: 0 9px;
   border-radius: 9999px;
   border: 1px solid var(--border);
   background: var(--card-bg);
@@ -697,18 +716,140 @@ body {
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition:
     border-color var(--vi-dur-exit) var(--vi-ease),
     color var(--vi-dur-exit) var(--vi-ease),
-    background var(--vi-dur-exit) var(--vi-ease);
+    background var(--vi-dur-exit) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease);
 }
 
-.manip-micro-pill:hover,
-.manip-micro-pill.active {
+.manip-micro-pill:hover:not(:disabled),
+.manip-micro-pill.active:not(:disabled) {
   border-color: var(--border-strong);
   color: var(--text-strong);
   background: var(--card-hover);
   transition-duration: var(--vi-dur-enter);
+}
+
+.manip-micro-pill:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.manip-cycle-pill {
+  gap: 4px;
+  padding: 0 8px 0 9px;
+}
+
+.manip-cycle-prefix {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.manip-cycle-val {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.manip-cycle-chev {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.manip-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--text-muted);
+  flex-shrink: 0;
+  transition: background-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.manip-pill-dot--on {
+  background: var(--text-strong);
+}
+
+.manip-pill-dot--danger {
+  background: #f04438;
+}
+
+.manip-pill-dot--success {
+  background: #16a34a;
+}
+
+.manip-micro-pill--danger.active:not(:disabled) {
+  border-color: color-mix(in srgb, #f04438 55%, var(--border-strong));
+  color: #f97066;
+  background: color-mix(in srgb, #f04438 10%, var(--card-bg));
+}
+
+[data-theme='light'] .manip-micro-pill--danger.active:not(:disabled) {
+  color: #d92d20;
+  background: #fef3f2;
+  border-color: rgba(240, 68, 56, 0.35);
+}
+
+.manip-micro-pill--success.active:not(:disabled) {
+  border-color: color-mix(in srgb, #16a34a 55%, var(--border-strong));
+  color: #4ade80;
+  background: color-mix(in srgb, #16a34a 10%, var(--card-bg));
+}
+
+[data-theme='light'] .manip-micro-pill--success.active:not(:disabled) {
+  color: #15803d;
+  background: #f0fdf4;
+  border-color: rgba(22, 163, 74, 0.35);
+}
+
+.manip-stepper-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 3px;
+  gap: 2px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text-strong);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.manip-stepper-btn {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color var(--vi-dur-exit) var(--vi-ease), color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.manip-stepper-btn:hover:not(:disabled) {
+  background: var(--card-hover);
+  color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.manip-stepper-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.manip-stepper-val {
+  padding: 0 5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .controls-box {

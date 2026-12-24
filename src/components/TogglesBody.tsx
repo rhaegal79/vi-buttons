@@ -8,11 +8,14 @@ import {
   CopyCodeButton,
   FigmaLibraryButton,
   GitHubButton,
+  HandleCyclePill,
+  HandleTogglePill,
   HandlesToggle,
   RADIUS_PRESETS,
   RadiusGlyph,
   RadiusHandleIcon,
-  SizeHandleContent
+  SizeHandleContent,
+  cycleValue
 } from './docShared';
 import { buildToggleSnippet } from '../lib/toggleSnippets';
 import type { FrameworkTab } from '../lib/snippets';
@@ -34,6 +37,7 @@ const PAGE_CONTENT = createViLayerVariants('content', { y: 6 });
 
 const HANDLE_BACKDROP = createViLayerVariants('backdrop', { scale: 0.985 });
 const HANDLE_CONTAINER = createViLayerVariants('container', { scale: 0.84 });
+const HANDLE_CONTENT = createViLayerVariants('content', { y: 5, scale: 0.95 });
 
 const rowStyle: CSSProperties = {
   display: 'flex',
@@ -215,6 +219,27 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
               <AnimatePresence>
                 {showHandles && (
+                  <div className="manip-top-bar-wrap">
+                    <motion.div
+                      key="top"
+                      className="manip-top-bar"
+                      variants={HANDLE_CONTENT}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                    >
+                      <HandleCyclePill
+                        prefix="Style"
+                        label={TOGGLE_STYLES.find((s) => s.value === toggleStyle)?.label ?? toggleStyle}
+                        onClick={() => setToggleStyle(cycleValue(TOGGLE_STYLES.map((s) => s.value), toggleStyle))}
+                      />
+                    </motion.div>
+                  </div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {showHandles && (
                   <motion.div
                     key="size"
                     className="manip-size-bar-wrap"
@@ -236,6 +261,34 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                       <SizeHandleContent size={size} />
                     </button>
                   </motion.div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {showHandles && (
+                  <div className="manip-bottom-bar-wrap">
+                    <motion.div
+                      key="bottom"
+                      className="manip-bottom-bar"
+                      variants={HANDLE_CONTENT}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                    >
+                      <HandleTogglePill
+                        label={checked ? 'On' : 'Off'}
+                        dot
+                        active={checked}
+                        onClick={() => setChecked((v) => !v)}
+                      />
+                      <HandleTogglePill
+                        label="Disabled"
+                        icon="ban"
+                        active={disabled}
+                        onClick={() => setDisabled((v) => !v)}
+                      />
+                    </motion.div>
+                  </div>
                 )}
               </AnimatePresence>
             </motion.div>

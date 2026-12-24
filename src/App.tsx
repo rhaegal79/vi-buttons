@@ -23,7 +23,7 @@ import { SelectionBody } from './components/SelectionBody';
 import { TogglesBody } from './components/TogglesBody';
 import { DropdownsBody } from './components/DropdownsBody';
 import { BreadcrumbsBody } from './components/BreadcrumbsBody';
-import { RadiusHandleIcon, SizeHandleContent } from './components/docShared';
+import { HandleCyclePill, HandleTogglePill, RadiusHandleIcon, SizeHandleContent, cycleValue } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
 const FIGMA_BUTTONS_URL =
@@ -443,7 +443,29 @@ export default function App() {
                       )}
                     </AnimatePresence>
 
-                    {/* Layer 3 (+80ms): Bottom Micro Action Strip Content */}
+                    {/* Layer 3 (+80ms): Top Style Cycle Handle */}
+                    <AnimatePresence>
+                      {showHandles && (
+                        <div className="manip-top-bar-wrap">
+                          <motion.div
+                            key="manip-top"
+                            className="manip-top-bar"
+                            variants={HANDLE_CONTENT_VARIANTS}
+                            initial="hidden"
+                            animate="visible"
+                            exit="exit"
+                          >
+                            <HandleCyclePill
+                              prefix="Style"
+                              label={STYLES.find((s) => s.value === variant)?.label ?? variant}
+                              onClick={() => setVariant(cycleValue(STYLES.map((s) => s.value), variant))}
+                            />
+                          </motion.div>
+                        </div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Layer 3 (+80ms): Bottom Micro Action Strip Content (Matches Options 1:1) */}
                     <AnimatePresence>
                       {showHandles && (
                         <div className="manip-bottom-bar-wrap">
@@ -455,27 +477,32 @@ export default function App() {
                             animate="visible"
                             exit="exit"
                           >
-                            {!iconOnly && (
-                              <button
-                                type="button"
-                                className="manip-micro-pill"
-                                onClick={swapIconSide}
-                                title="Move icon left or right"
-                              >
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                                  <path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" />
-                                </svg>
-                                <span>Swap icon</span>
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              className={`manip-micro-pill${iconOnly ? ' active' : ''}`}
+                            <HandleTogglePill
+                              label="Icon only"
+                              icon="icon"
+                              active={iconOnly}
                               onClick={() => setIconOnly((v) => !v)}
-                              title="Toggle icon-only square button"
-                            >
-                              <span>{iconOnly ? 'Text + Icon' : 'Icon only'}</span>
-                            </button>
+                            />
+                            {!iconOnly && (
+                              <HandleTogglePill
+                                label="Swap"
+                                icon="axis"
+                                onClick={swapIconSide}
+                                title="Swap leading and trailing icon"
+                              />
+                            )}
+                            <HandleTogglePill
+                              label="Loading"
+                              icon="loader"
+                              active={loading}
+                              onClick={() => setLoading((v) => !v)}
+                            />
+                            <HandleTogglePill
+                              label="Disabled"
+                              icon="ban"
+                              active={disabled}
+                              onClick={() => setDisabled((v) => !v)}
+                            />
                           </motion.div>
                         </div>
                       )}

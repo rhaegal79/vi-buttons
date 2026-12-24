@@ -16,7 +16,14 @@ import {
   type ButtonGroupVariant
 } from '../../packages/button-groups';
 import { SegmentedControl } from './SegmentedControl';
-import { RadiusHandleIcon, SizeHandleContent } from './docShared';
+import {
+  HandleCyclePill,
+  HandleStepperPill,
+  HandleTogglePill,
+  RadiusHandleIcon,
+  SizeHandleContent,
+  cycleValue
+} from './docShared';
 import { buildGroupSnippet, type GroupType } from '../lib/groupSnippets';
 import type { FrameworkTab } from '../lib/snippets';
 
@@ -128,7 +135,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
   const [toggleValue, setToggleValue] = useState<'list' | 'grid' | 'board'>('list');
   const [multiValues, setMultiValues] = useState<string[]>(['bold', 'italic']);
   const [page, setPage] = useState(2);
-  const totalPages = 12;
+  const [totalPages, setTotalPages] = useState(12);
 
   // Real-interface showcase interactive states
   const [alignVal, setAlignVal] = useState<'left' | 'center' | 'right'>('left');
@@ -412,9 +419,36 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                 )}
               </AnimatePresence>
 
-              {/* Layer 3 (+80ms): Bottom Micro Action Strip Content */}
+              {/* Layer 3 (+80ms): Top Type & Style Cycle Handles */}
               <AnimatePresence>
-                {showHandles && groupType !== 'pagination' && (
+                {showHandles && (
+                  <div className="manip-top-bar-wrap">
+                    <motion.div
+                      key="manip-top"
+                      className="manip-top-bar"
+                      variants={HANDLE_CONTENT_VARIANTS}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                    >
+                      <HandleCyclePill
+                        prefix="Type"
+                        label={GROUP_TYPES.find((t) => t.value === groupType)?.label ?? groupType}
+                        onClick={() => setGroupType(cycleValue(GROUP_TYPES.map((t) => t.value), groupType))}
+                      />
+                      <HandleCyclePill
+                        prefix="Style"
+                        label={VARIANTS.find((v) => v.value === variant)?.label ?? variant}
+                        onClick={() => setVariant(cycleValue(VARIANTS.map((v) => v.value), variant))}
+                      />
+                    </motion.div>
+                  </div>
+                )}
+              </AnimatePresence>
+
+              {/* Layer 3 (+80ms): Bottom Micro Action Strip Content (Matches Options 1:1) */}
+              <AnimatePresence>
+                {showHandles && (
                   <div className="manip-bottom-bar-wrap">
                     <motion.div
                       key="manip-bottom"
@@ -425,26 +459,39 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                       exit="exit"
                     >
                       {groupType === 'standard' && (
-                        <button
-                          type="button"
-                          className={`manip-micro-pill${orientation === 'vertical' ? ' active' : ''}`}
+                        <HandleTogglePill
+                          label={orientation === 'vertical' ? 'Vertical' : 'Horizontal'}
+                          icon="axis"
+                          active={orientation === 'vertical'}
                           onClick={() => setOrientation((o) => (o === 'horizontal' ? 'vertical' : 'horizontal'))}
                           title="Switch between horizontal and vertical"
-                        >
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16" />
-                          </svg>
-                          <span>{orientation === 'vertical' ? 'Vertical' : 'Horizontal'}</span>
-                        </button>
+                        />
                       )}
-                      <button
-                        type="button"
-                        className={`manip-micro-pill${showIcons ? ' active' : ''}`}
-                        onClick={() => setShowIcons((v) => !v)}
-                        title="Toggle icons"
-                      >
-                        <span>{showIcons ? 'Icons on' : 'Icons off'}</span>
-                      </button>
+                      {groupType === 'pagination' ? (
+                        <HandleStepperPill
+                          label="Pages"
+                          value={totalPages}
+                          min={5}
+                          max={24}
+                          onChange={(next) => {
+                            setTotalPages(next);
+                            if (page > next) setPage(next);
+                          }}
+                        />
+                      ) : (
+                        <HandleTogglePill
+                          label="Icons"
+                          icon="icon"
+                          active={showIcons}
+                          onClick={() => setShowIcons((v) => !v)}
+                        />
+                      )}
+                      <HandleTogglePill
+                        label="Disabled"
+                        icon="ban"
+                        active={disabled}
+                        onClick={() => setDisabled((v) => !v)}
+                      />
                     </motion.div>
                   </div>
                 )}

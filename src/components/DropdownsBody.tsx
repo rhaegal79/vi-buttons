@@ -14,12 +14,15 @@ import {
   CopyCodeButton,
   FigmaLibraryButton,
   GitHubButton,
+  HandleCyclePill,
+  HandleTogglePill,
   HandlesToggle,
   RADIUS_PRESETS,
   RadiusGlyph,
   RadiusHandleIcon,
   SizeHandleContent,
-  StrokeIcon
+  StrokeIcon,
+  cycleValue
 } from './docShared';
 import { buildDropdownSnippet } from '../lib/dropdownSnippets';
 import type { FrameworkTab } from '../lib/snippets';
@@ -48,6 +51,7 @@ const PAGE_CONTENT = createViLayerVariants('content', { y: 6 });
 
 const HANDLE_BACKDROP = createViLayerVariants('backdrop', { scale: 0.985 });
 const HANDLE_CONTAINER = createViLayerVariants('container', { scale: 0.84 });
+const HANDLE_CONTENT = createViLayerVariants('content', { y: 5, scale: 0.95 });
 
 const USER_PATH = 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z';
 const SETTINGS_PATH = 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z';
@@ -320,6 +324,32 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
 
               <AnimatePresence>
                 {showHandles && (
+                  <div className="manip-top-bar-wrap">
+                    <motion.div
+                      key="top"
+                      className="manip-top-bar"
+                      variants={HANDLE_CONTENT}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                    >
+                      <HandleCyclePill
+                        prefix="Type"
+                        label={DROPDOWN_MODES.find((m) => m.value === mode)?.label ?? mode}
+                        onClick={() => setMode(cycleValue(DROPDOWN_MODES.map((m) => m.value), mode))}
+                      />
+                      <HandleCyclePill
+                        prefix="Style"
+                        label={TRIGGER_STYLES.find((s) => s.value === triggerStyle)?.label ?? triggerStyle}
+                        onClick={() => setTriggerStyle(cycleValue(TRIGGER_STYLES.map((s) => s.value), triggerStyle))}
+                      />
+                    </motion.div>
+                  </div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {showHandles && (
                   <motion.div
                     key="size"
                     className="manip-size-bar-wrap"
@@ -341,6 +371,48 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
                       <SizeHandleContent size={size} />
                     </button>
                   </motion.div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {showHandles && (
+                  <div className="manip-bottom-bar-wrap">
+                    <motion.div
+                      key="bottom"
+                      className="manip-bottom-bar"
+                      variants={HANDLE_CONTENT}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                    >
+                      <HandleTogglePill
+                        label="Leading"
+                        icon="icon"
+                        disabled={!supportsLeading}
+                        active={supportsLeading && showLeading}
+                        onClick={() => setShowLeading((v) => !v)}
+                      />
+                      <HandleTogglePill
+                        label="Submenu"
+                        icon="split"
+                        disabled={!isMenu}
+                        active={isMenu && showSubmenu}
+                        onClick={() => setShowSubmenu((v) => !v)}
+                      />
+                      <HandleTogglePill
+                        label="Search"
+                        icon="search"
+                        active={searchable}
+                        onClick={() => setSearchable((v) => !v)}
+                      />
+                      <HandleTogglePill
+                        label="Disabled"
+                        icon="ban"
+                        active={disabled}
+                        onClick={() => setDisabled((v) => !v)}
+                      />
+                    </motion.div>
+                  </div>
                 )}
               </AnimatePresence>
             </motion.div>

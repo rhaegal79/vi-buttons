@@ -16,12 +16,15 @@ import {
   CopyCodeButton,
   FigmaLibraryButton,
   GitHubButton,
+  HandleCyclePill,
+  HandleTogglePill,
   HandlesToggle,
   RADIUS_PRESETS,
   RadiusGlyph,
   RadiusHandleIcon,
   SizeHandleContent,
-  StrokeIcon
+  StrokeIcon,
+  cycleValue
 } from './docShared';
 import { buildInputSnippet, type InputKind } from '../lib/inputSnippets';
 import type { FrameworkTab } from '../lib/snippets';
@@ -330,7 +333,38 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 )}
               </AnimatePresence>
 
-              {/* Layer 3 (+80ms): Bottom Micro Pills */}
+              {/* Layer 3 (+80ms): Top Type & Style Cycle Handles */}
+              <AnimatePresence>
+                {showHandles && (
+                  <div className="manip-top-bar-wrap">
+                    <motion.div
+                      key="top"
+                      className="manip-top-bar"
+                      variants={HANDLE_CONTENT}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                    >
+                      <HandleCyclePill
+                        prefix="Type"
+                        label={INPUT_KINDS.find((k) => k.value === kind)?.label ?? kind}
+                        onClick={() => {
+                          const next = cycleValue(INPUT_KINDS.map((k) => k.value), kind);
+                          setKind(next);
+                          if (next !== 'otp') setSandboxVal('');
+                        }}
+                      />
+                      <HandleCyclePill
+                        prefix="Style"
+                        label={STYLES.find((s) => s.value === variant)?.label ?? variant}
+                        onClick={() => setVariant(cycleValue(STYLES.map((s) => s.value), variant))}
+                      />
+                    </motion.div>
+                  </div>
+                )}
+              </AnimatePresence>
+
+              {/* Layer 3 (+80ms): Bottom Micro Pills (Matches Options 1:1) */}
               <AnimatePresence>
                 {showHandles && (
                   <div className="manip-bottom-bar-wrap">
@@ -342,32 +376,48 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                       animate="visible"
                       exit="exit"
                     >
-                      <button
-                        type="button"
-                        className={`manip-micro-pill${showLabel ? ' active' : ''}`}
+                      <HandleTogglePill
+                        label="Label"
+                        icon="tag"
+                        active={showLabel}
                         onClick={() => setShowLabel((v) => !v)}
-                      >
-                        <span>{showLabel ? 'Label on' : 'Label off'}</span>
-                      </button>
+                      />
                       {isOtp ? (
-                        <button
-                          type="button"
-                          className={`manip-micro-pill${otpMasked ? ' active' : ''}`}
+                        <HandleTogglePill
+                          label="Mask"
+                          icon="eyeOff"
+                          active={otpMasked}
                           onClick={() => setOtpMasked((v) => !v)}
-                        >
-                          <span>{otpMasked ? 'Mask on' : 'Mask off'}</span>
-                        </button>
+                        />
                       ) : (
-                        !isTextarea && (
-                          <button
-                            type="button"
-                            className={`manip-micro-pill${showIcon ? ' active' : ''}`}
-                            onClick={() => setShowIcon((v) => !v)}
-                          >
-                            <span>{showIcon ? 'Icon on' : 'Icon off'}</span>
-                          </button>
-                        )
+                        <HandleTogglePill
+                          label="Icon"
+                          icon="icon"
+                          disabled={isTextarea}
+                          active={!isTextarea && showIcon}
+                          onClick={() => setShowIcon((v) => !v)}
+                        />
                       )}
+                      <HandleTogglePill
+                        label="Error"
+                        tone="danger"
+                        dot
+                        active={status === 'error'}
+                        onClick={() => toggleStatus('error')}
+                      />
+                      <HandleTogglePill
+                        label="Success"
+                        tone="success"
+                        dot
+                        active={status === 'success'}
+                        onClick={() => toggleStatus('success')}
+                      />
+                      <HandleTogglePill
+                        label="Disabled"
+                        icon="ban"
+                        active={disabled}
+                        onClick={() => setDisabled((v) => !v)}
+                      />
                     </motion.div>
                   </div>
                 )}

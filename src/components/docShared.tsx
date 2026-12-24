@@ -169,3 +169,168 @@ export function HandlesToggle({ active, onToggle }: { active: boolean; onToggle:
     </div>
   );
 }
+
+export type HandleIconName =
+  | 'ban'
+  | 'loader'
+  | 'tag'
+  | 'icon'
+  | 'eyeOff'
+  | 'split'
+  | 'search'
+  | 'home'
+  | 'collapse'
+  | 'axis'
+  | 'mixed'
+  | 'rows'
+  | 'sep'
+  | 'power';
+
+const HANDLE_ICON_PATHS: Record<HandleIconName, string> = {
+  ban: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM5.7 5.7l12.6 12.6',
+  loader: 'M12 3a9 9 0 1 0 9 9',
+  tag: 'M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M12 4v16M9 20h6',
+  icon: 'M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
+  eyeOff: 'M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 4-.8',
+  split: 'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.35-4.35',
+  home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z',
+  collapse: 'M5 12h.01M12 12h.01M19 12h.01',
+  axis: 'M16 3l4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16',
+  mixed: 'M5 12h14',
+  rows: 'M4 6h16M4 12h16M4 18h16',
+  sep: 'M15 4 9 20',
+  power: 'M12 2v10M18.4 6.6a9 9 0 1 1-12.8 0'
+};
+
+export function HandleIcon({ name, size = 11 }: { name: HandleIconName; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={name === 'collapse' ? '2.8' : '2'}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={HANDLE_ICON_PATHS[name]} />
+    </svg>
+  );
+}
+
+/** Tactile pill that cycles through discrete variants/types/separators directly on the canvas */
+export function HandleCyclePill({
+  prefix,
+  label,
+  title,
+  disabled,
+  onClick
+}: {
+  prefix?: string;
+  label: string;
+  title?: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      title={title ?? (prefix ? `Click to cycle ${prefix.toLowerCase()}` : 'Click to cycle')}
+      className="manip-micro-pill manip-cycle-pill"
+      onClick={onClick}
+    >
+      {prefix && <span className="manip-cycle-prefix">{prefix}</span>}
+      <span className="manip-cycle-val">{label}</span>
+      <svg className="manip-cycle-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m7 15 5 5 5-5M7 9l5-5 5 5" />
+      </svg>
+    </button>
+  );
+}
+
+/** Icon-led micro toggle pill with optional semantic dot for Error / Success / Power states */
+export function HandleTogglePill({
+  label,
+  active,
+  disabled,
+  tone = 'default',
+  icon,
+  dot = false,
+  title,
+  onClick
+}: {
+  label: string;
+  active?: boolean;
+  disabled?: boolean;
+  tone?: 'default' | 'danger' | 'success';
+  icon?: HandleIconName;
+  dot?: boolean;
+  title?: string;
+  onClick: () => void;
+}) {
+  const toneCls = tone === 'danger' ? ' manip-micro-pill--danger' : tone === 'success' ? ' manip-micro-pill--success' : '';
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-pressed={active}
+      title={title ?? label}
+      className={`manip-micro-pill${toneCls}${active ? ' active' : ''}`}
+      onClick={onClick}
+    >
+      {dot && <span className={`manip-pill-dot${tone !== 'default' ? ` manip-pill-dot--${tone}` : active ? ' manip-pill-dot--on' : ''}`} aria-hidden="true" />}
+      {icon && <HandleIcon name={icon} />}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+/** Inline - value + stepper pill for numeric canvas controls (e.g. Pagination total pages) */
+export function HandleStepperPill({
+  label,
+  value,
+  min,
+  max,
+  onChange
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (next: number) => void;
+}) {
+  return (
+    <span className="manip-stepper-pill" aria-label={`${label}: ${value}`}>
+      <button
+        type="button"
+        className="manip-stepper-btn"
+        aria-label={`Decrease ${label}`}
+        disabled={value <= min}
+        onClick={() => onChange(Math.max(min, value - 1))}
+      >
+        -
+      </button>
+      <span className="manip-stepper-val">
+        {label} {value}
+      </span>
+      <button
+        type="button"
+        className="manip-stepper-btn"
+        aria-label={`Increase ${label}`}
+        disabled={value >= max}
+        onClick={() => onChange(Math.min(max, value + 1))}
+      >
+        +
+      </button>
+    </span>
+  );
+}
+
+export function cycleValue<T>(list: readonly T[], current: T): T {
+  const idx = list.indexOf(current);
+  return list[(idx + 1) % list.length];
+}

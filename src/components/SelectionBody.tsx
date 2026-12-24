@@ -14,11 +14,14 @@ import {
   CopyCodeButton,
   FigmaLibraryButton,
   GitHubButton,
+  HandleCyclePill,
+  HandleTogglePill,
   HandlesToggle,
   RADIUS_PRESETS,
   RadiusGlyph,
   RadiusHandleIcon,
-  SizeHandleContent
+  SizeHandleContent,
+  cycleValue
 } from './docShared';
 import { buildSelectionSnippet, type SelectionKind } from '../lib/selectionSnippets';
 import type { FrameworkTab } from '../lib/snippets';
@@ -332,6 +335,37 @@ export function SelectionBody({ onNotify }: { onNotify: (msg: string) => void })
 
               <AnimatePresence>
                 {showHandles && (
+                  <div className="manip-top-bar-wrap">
+                    <motion.div
+                      key="top"
+                      className="manip-top-bar"
+                      variants={HANDLE_CONTENT}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
+                    >
+                      <HandleCyclePill
+                        prefix="Type"
+                        label={SELECTION_KINDS.find((k) => k.value === kind)?.label ?? kind}
+                        onClick={() => {
+                          const next = cycleValue(SELECTION_KINDS.map((k) => k.value), kind);
+                          setKind(next);
+                          if (next !== 'checkbox') setIndeterminate(false);
+                        }}
+                      />
+                      <HandleCyclePill
+                        prefix="Style"
+                        disabled={!isCard}
+                        label={CARD_STYLES.find((s) => s.value === cardStyle)?.label ?? cardStyle}
+                        onClick={() => setCardStyle(cycleValue(CARD_STYLES.map((s) => s.value), cardStyle))}
+                      />
+                    </motion.div>
+                  </div>
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {showHandles && (
                   <div className="manip-bottom-bar-wrap">
                     <motion.div
                       key="bottom"
@@ -341,22 +375,42 @@ export function SelectionBody({ onNotify }: { onNotify: (msg: string) => void })
                       animate="visible"
                       exit="exit"
                     >
-                      <button
-                        type="button"
-                        className={`manip-micro-pill${showDescription ? ' active' : ''}`}
+                      <HandleTogglePill
+                        label="Description"
+                        icon="tag"
+                        active={showDescription}
                         onClick={() => setShowDescription((v) => !v)}
-                      >
-                        <span>{showDescription ? 'Description on' : 'Description off'}</span>
-                      </button>
-                      {kind === 'checkbox' && (
-                        <button
-                          type="button"
-                          className={`manip-micro-pill${indeterminate ? ' active' : ''}`}
+                      />
+                      {kind === 'checkbox' ? (
+                        <HandleTogglePill
+                          label="Mixed"
+                          icon="mixed"
+                          active={indeterminate}
                           onClick={() => setIndeterminate((v) => !v)}
-                        >
-                          <span>{indeterminate ? 'Mixed on' : 'Mixed off'}</span>
-                        </button>
+                        />
+                      ) : kind === 'radio' ? (
+                        <HandleTogglePill
+                          label={horizontal ? 'Row' : 'Stack'}
+                          icon="rows"
+                          active={horizontal}
+                          onClick={() => setHorizontal((v) => !v)}
+                        />
+                      ) : (
+                        <HandleTogglePill label="Mixed" icon="mixed" disabled onClick={() => {}} />
                       )}
+                      <HandleTogglePill
+                        label="Error"
+                        tone="danger"
+                        dot
+                        active={error}
+                        onClick={() => setError((v) => !v)}
+                      />
+                      <HandleTogglePill
+                        label="Disabled"
+                        icon="ban"
+                        active={disabled}
+                        onClick={() => setDisabled((v) => !v)}
+                      />
                     </motion.div>
                   </div>
                 )}
