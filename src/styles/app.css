@@ -1315,6 +1315,31 @@ body {
   max-width: 340px;
 }
 
+/* Dropdowns Sandbox & Real UI Overflow Safety (Menu floats cleanly above controls) */
+.sandbox-col--dropdown {
+  position: relative;
+  z-index: 20;
+}
+
+.sandbox-stage--dropdown {
+  overflow: visible;
+  z-index: 20;
+}
+
+.real-ui-surface--dropdown {
+  overflow: visible;
+}
+
+.header-nav-tabs {
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+
+.header-nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
 .toast-portal {
   position: fixed;
   left: 50%;

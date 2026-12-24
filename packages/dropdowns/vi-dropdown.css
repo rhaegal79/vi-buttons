@@ -1,0 +1,477 @@
+/* Vi Dropdowns: Menu, Select, Radio, Checkbox & Nested Submenus */
+/* Synced with Figma TC | Design System: Dropdowns (264:2) — Zero Drop Shadows, Zero Shortcuts */
+
+.vi-dd-root {
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
+  --vi-dd-trigger-radius: var(--radius-default, var(--vi-radius-default, 9999px));
+  --vi-dd-panel-radius: min(var(--radius-default, var(--vi-radius-default, 16px)), 20px);
+  --vi-dd-pad: var(--space-4, 4px);
+  --vi-dd-item-radius: max(0px, calc(var(--vi-dd-panel-radius) - var(--vi-dd-pad)));
+
+  /* Dark Mode Semantic Tokens (Default) */
+  --vi-dd-bg-surface: #141416;
+  --vi-dd-bg-surface-hover: #1f1f24;
+  --vi-dd-bg-tertiary: #232328;
+  --vi-dd-bg-disabled: #18181b;
+  --vi-dd-bg-brand: #fafafa;
+  --vi-dd-bg-danger-subtle: #2c1311;
+
+  --vi-dd-text-primary: #fafafa;
+  --vi-dd-text-secondary: #a1a1aa;
+  --vi-dd-text-muted: #7c7c85;
+  --vi-dd-text-disabled: #52525b;
+  --vi-dd-text-danger: #f97066;
+
+  --vi-dd-icon-on-brand: #09090b;
+  --vi-dd-icon-secondary: #a1a1aa;
+  --vi-dd-icon-muted: #7c7c85;
+  --vi-dd-icon-disabled: #52525b;
+  --vi-dd-icon-danger: #f97066;
+
+  --vi-dd-border-default: #27272a;
+  --vi-dd-border-subtle: #202024;
+  --vi-dd-border-strong: #4a4a52;
+  --vi-dd-border-brand: #fafafa;
+  --vi-dd-border-disabled: #222226;
+  --vi-dd-border-focus: #a1a1aa;
+
+  position: relative;
+  display: inline-flex;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+[data-theme='light'] .vi-dd-root {
+  --vi-dd-bg-surface: #ffffff;
+  --vi-dd-bg-surface-hover: #f1f1f4;
+  --vi-dd-bg-tertiary: #e9e9ee;
+  --vi-dd-bg-disabled: #efeff3;
+  --vi-dd-bg-brand: #0e0e11;
+  --vi-dd-bg-danger-subtle: #fef3f2;
+
+  --vi-dd-text-primary: #18181b;
+  --vi-dd-text-secondary: #52525b;
+  --vi-dd-text-muted: #71717a;
+  --vi-dd-text-disabled: #a1a1aa;
+  --vi-dd-text-danger: #d92d20;
+
+  --vi-dd-icon-on-brand: #ffffff;
+  --vi-dd-icon-secondary: #52525b;
+  --vi-dd-icon-muted: #71717a;
+  --vi-dd-icon-disabled: #a1a1aa;
+  --vi-dd-icon-danger: #d92d20;
+
+  --vi-dd-border-default: #e4e4e7;
+  --vi-dd-border-subtle: #ececef;
+  --vi-dd-border-strong: #b4b4bc;
+  --vi-dd-border-brand: #0e0e11;
+  --vi-dd-border-disabled: #e4e4e7;
+  --vi-dd-border-focus: #52525b;
+}
+
+/* ==========================================================================
+   Trigger Button (Outline vs Filled, sm 32 / md 40 / lg 44)
+   ========================================================================== */
+.vi-dd-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8, 8px);
+  min-width: 176px;
+  max-width: 280px;
+  box-sizing: border-box;
+  border-radius: var(--vi-dd-trigger-radius);
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--vi-dd-text-primary);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  box-shadow: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-dd-trigger--sm { height: 32px; padding: 0 var(--space-12, 12px); font-size: 12.5px; }
+.vi-dd-trigger--md { height: 40px; padding: 0 var(--space-16, 16px); font-size: 14px; }
+.vi-dd-trigger--lg { height: 44px; padding: 0 var(--space-16, 16px); font-size: 15px; }
+
+.vi-dd-trigger--outline {
+  background: var(--vi-dd-bg-surface);
+  border-color: var(--vi-dd-border-default);
+}
+
+.vi-dd-trigger--outline:hover:not(:disabled):not([data-open='true']) {
+  border-color: var(--vi-dd-border-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-dd-trigger--filled {
+  background: var(--vi-dd-bg-tertiary);
+  border-color: transparent;
+}
+
+.vi-dd-trigger--filled:hover:not(:disabled):not([data-open='true']) {
+  background: var(--vi-dd-bg-surface-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-dd-trigger[data-open='true'] {
+  background: var(--vi-dd-bg-surface);
+  border-color: var(--vi-dd-border-brand);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-dd-trigger:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.vi-dd-trigger:focus-visible {
+  outline: 2px solid var(--vi-dd-border-focus);
+  outline-offset: 2px;
+}
+
+.vi-dd-trigger:disabled {
+  background: var(--vi-dd-bg-disabled);
+  color: var(--vi-dd-text-disabled);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.vi-dd-trigger--outline:disabled {
+  border-color: var(--vi-dd-border-disabled);
+}
+
+.vi-dd-trigger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.vi-dd-trigger-placeholder {
+  color: var(--vi-dd-text-muted);
+}
+
+.vi-dd-chevron {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--vi-dd-icon-secondary);
+  transition: transform var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-dd-trigger[data-open='true'] .vi-dd-chevron {
+  transform: rotate(180deg);
+}
+
+.vi-dd-trigger:disabled .vi-dd-chevron {
+  color: var(--vi-dd-icon-disabled);
+}
+
+/* ==========================================================================
+   Menu Panel & Nested Submenu (Zero Drop Shadows, Concentric Radius)
+   ========================================================================== */
+.vi-dd-panel,
+.vi-dd-submenu {
+  position: absolute;
+  min-width: 224px;
+  width: max-content;
+  max-width: 280px;
+  box-sizing: border-box;
+  padding: var(--vi-dd-pad);
+  border-radius: var(--vi-dd-panel-radius);
+  border: 1px solid var(--vi-dd-border-default);
+  background: var(--vi-dd-bg-surface);
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 2px);
+  z-index: 60;
+  outline: none;
+}
+
+.vi-dd-panel {
+  top: calc(100% + 6px);
+  left: 0;
+}
+
+.vi-dd-panel--end {
+  left: auto;
+  right: 0;
+}
+
+.vi-dd-submenu {
+  top: -5px;
+  left: calc(100% + 6px);
+  z-index: 65;
+}
+
+.vi-dd-submenu--left {
+  left: auto;
+  right: calc(100% + 6px);
+}
+
+/* Search Bar */
+.vi-dd-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6, 6px);
+  margin: var(--space-2, 2px) var(--space-2, 2px) 0;
+  padding: var(--space-6, 6px) var(--space-8, 8px);
+  border-radius: max(0px, calc(var(--vi-dd-item-radius) - 2px));
+  background: var(--vi-dd-bg-tertiary);
+  color: var(--vi-dd-icon-muted);
+}
+
+.vi-dd-search svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.vi-dd-search-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--vi-dd-text-primary);
+  padding: 0;
+}
+
+.vi-dd-search-input::placeholder {
+  color: var(--vi-dd-text-muted);
+}
+
+/* Section Label, Divider & Empty State */
+.vi-dd-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 2px);
+  padding: var(--space-6, 6px) var(--space-10, 10px) var(--space-4, 4px);
+}
+
+.vi-dd-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--vi-dd-text-muted);
+}
+
+.vi-dd-section-sub {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--vi-dd-text-muted);
+}
+
+.vi-dd-divider {
+  height: 1px;
+  margin: var(--space-4, 4px) var(--space-8, 8px);
+  background: var(--vi-dd-border-subtle);
+  flex-shrink: 0;
+}
+
+.vi-dd-empty {
+  padding: var(--space-12, 12px) var(--space-10, 10px);
+  font-size: 12.5px;
+  color: var(--vi-dd-text-muted);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Menu Items (Action, Radio, Checkbox, Destructive, Submenu Parent)
+   ========================================================================== */
+.vi-dd-item-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.vi-dd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8, 8px);
+  border: 0;
+  border-radius: var(--vi-dd-item-radius);
+  background: transparent;
+  color: var(--vi-dd-text-primary);
+  font-family: inherit;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-dd-item--sm { padding: var(--space-6, 6px) var(--space-8, 8px); font-size: 12.5px; line-height: 16px; }
+.vi-dd-item--md { padding: var(--space-8, 8px) var(--space-10, 10px); font-size: 14px; line-height: 18px; }
+.vi-dd-item--lg { padding: var(--space-10, 10px) var(--space-12, 12px); font-size: 15px; line-height: 20px; }
+
+.vi-dd-item:hover:not(:disabled),
+.vi-dd-item[data-active='true']:not(:disabled),
+.vi-dd-item[data-submenu-open='true']:not(:disabled) {
+  background: var(--vi-dd-bg-surface-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-dd-item[data-selected='true']:not(:disabled) {
+  font-weight: 600;
+}
+
+.vi-dd-item--action[data-selected='true']:not(:disabled) {
+  background: var(--vi-dd-bg-tertiary);
+}
+
+.vi-dd-item--destructive {
+  color: var(--vi-dd-text-danger);
+}
+
+.vi-dd-item--destructive .vi-dd-item-lead {
+  color: var(--vi-dd-icon-danger);
+}
+
+.vi-dd-item--destructive:hover:not(:disabled),
+.vi-dd-item--destructive[data-active='true']:not(:disabled) {
+  background: var(--vi-dd-bg-danger-subtle);
+  color: var(--vi-dd-text-danger);
+}
+
+.vi-dd-item:disabled {
+  color: var(--vi-dd-text-disabled);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.vi-dd-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.vi-dd-item-lead {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--vi-dd-icon-secondary);
+}
+
+.vi-dd-item:disabled .vi-dd-item-lead {
+  color: var(--vi-dd-icon-disabled);
+}
+
+.vi-dd-item-trail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--vi-dd-icon-muted);
+}
+
+.vi-dd-item-trail--check {
+  color: var(--vi-dd-text-primary);
+}
+
+/* Embedded Radio & Checkbox Indicators (16x16, synced with vi-selection.css) */
+.vi-dd-radio,
+.vi-dd-cb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 1.25px solid var(--vi-dd-border-strong);
+  background: var(--vi-dd-bg-surface);
+  color: var(--vi-dd-icon-on-brand);
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-dd-radio {
+  border-radius: 9999px;
+}
+
+.vi-dd-cb {
+  border-radius: 5px;
+  padding: 2px;
+}
+
+.vi-dd-radio[data-checked='true'],
+.vi-dd-cb[data-checked='true'] {
+  background: var(--vi-dd-bg-brand);
+  border-color: var(--vi-dd-bg-brand);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-dd-radio-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--vi-dd-icon-on-brand);
+}
+
+.vi-dd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+}
+
+.vi-dd-dot--neutral { background: var(--vi-dd-icon-muted); }
+.vi-dd-dot--success { background: #16a34a; }
+.vi-dd-dot--warning { background: #d97706; }
+.vi-dd-dot--danger { background: #dc2626; }
+
+.vi-dd-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: var(--vi-dd-bg-tertiary);
+  border: 1px solid var(--vi-dd-border-default);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--vi-dd-text-primary);
+  margin: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vi-dd-trigger,
+  .vi-dd-chevron,
+  .vi-dd-item,
+  .vi-dd-radio,
+  .vi-dd-cb {
+    transition: none !important;
+  }
+}

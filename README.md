@@ -17,6 +17,7 @@ Built with pure neutral Dark and Light semantic tokens, zero drop shadows, even 
 - `packages/inputs` - Single-line Inputs, Search, Password, OTP Verification Code (`ViOtpInput`), and Textarea (`ViTextarea`)
 - `packages/selection` - Checkboxes (with indeterminate state), Radios, Radio Groups, and selectable Option Cards
 - `packages/toggles` - Binary switch controls in Filled and Outline styles (`sm 32x18`, `md 40x22`, `lg 48x26`)
+- `packages/dropdowns` - Action menus, Select, Radio single-select, Checkbox multi-select, search filtering, and nested submenus
 - `packages/motion.ts` - Shared Framer Motion easing, duration, and `+40ms` stagger presets
 
 ## Links

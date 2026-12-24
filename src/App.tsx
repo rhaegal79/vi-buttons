@@ -21,6 +21,7 @@ import { ButtonGroupsBody } from './components/ButtonGroupsBody';
 import { InputsBody } from './components/InputsBody';
 import { SelectionBody } from './components/SelectionBody';
 import { TogglesBody } from './components/TogglesBody';
+import { DropdownsBody } from './components/DropdownsBody';
 import { RadiusHandleIcon, SizeHandleContent } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
@@ -108,6 +109,7 @@ export default function App() {
     if (window.location.hash === '#inputs') return 'inputs';
     if (window.location.hash === '#checkboxes') return 'checkboxes';
     if (window.location.hash === '#toggles') return 'toggles';
+    if (window.location.hash === '#dropdowns') return 'dropdowns';
     return 'buttons';
   };
   const [docPage, setDocPage] = useState<DocPage>(parseHash);
@@ -258,6 +260,8 @@ export default function App() {
           <SelectionBody key="checkboxes" onNotify={notify} />
         ) : docPage === 'toggles' ? (
           <TogglesBody key="toggles" onNotify={notify} />
+        ) : docPage === 'dropdowns' ? (
+          <DropdownsBody key="dropdowns" onNotify={notify} />
         ) : (
           <motion.main
             key="buttons"
@@ -797,7 +801,9 @@ export default function App() {
                 ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=253-2'
                 : docPage === 'toggles'
                   ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=260-1184'
-                  : FIGMA_BUTTONS_URL
+                  : docPage === 'dropdowns'
+                    ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=264-2'
+                    : FIGMA_BUTTONS_URL
         }
         githubUrl={
           docPage === 'button-groups'
@@ -808,7 +814,9 @@ export default function App() {
                 ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/selection'
                 : docPage === 'toggles'
                   ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/toggles'
-                  : GITHUB_URL
+                  : docPage === 'dropdowns'
+                    ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/dropdowns'
+                    : GITHUB_URL
         }
       />
 
