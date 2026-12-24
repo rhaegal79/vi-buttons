@@ -7,7 +7,6 @@ export interface BreadcrumbsSnippetOpts {
   size: BreadcrumbSize;
   radius: number;
   showHomeIcon: boolean;
-  homeIconOnly: boolean;
   collapsed: boolean;
 }
 
@@ -20,8 +19,7 @@ export function buildBreadcrumbsSnippet(tab: FrameworkTab, o: BreadcrumbsSnippet
       o.variant !== 'text' ? `variant="${o.variant}"` : '',
       o.separator !== 'chevron' ? `separator="${o.separator}"` : '',
       o.size !== 'md' ? `size="${o.size}"` : '',
-      !o.showHomeIcon && !o.homeIconOnly ? 'showHomeIcon={false}' : '',
-      o.homeIconOnly ? 'homeIconOnly' : '',
+      !o.showHomeIcon ? 'showHomeIcon={false}' : '',
       o.collapsed ? 'maxItems={3}' : '',
       'items={items}',
       'onNavigate={(item) => console.log(item.id)}'
@@ -92,9 +90,7 @@ export class BreadcrumbsExampleComponent {}`;
 <nav aria-label="Breadcrumb" class="vi-bc vi-bc--${o.variant} vi-bc--${o.size}" style="--vi-bc-radius: ${radiusCss}">
   <ol class="vi-bc-list${o.variant === 'contained' ? ' vi-bc-list--contained' : ''}">
     <li class="vi-bc-entry">
-      <a href="#home" class="vi-bc-item${o.homeIconOnly ? ' vi-bc-item--icon-only' : ''}">
-        ${o.homeIconOnly ? '<span aria-hidden="true">Home</span>' : '<span class="vi-bc-label">Home</span>'}
-      </a>
+      <a href="#home" class="vi-bc-item"><span class="vi-bc-label">Home</span></a>
       <span class="vi-bc-sep${o.separator === 'slash' ? ' vi-bc-sep--slash' : ''}" aria-hidden="true">${sepChar}</span>
     </li>${o.collapsed ? `\n    <li class="vi-bc-entry">\n      <button type="button" class="vi-bc-item vi-bc-item--icon-only" aria-label="Show hidden breadcrumbs">...</button>\n      <span class="vi-bc-sep${o.separator === 'slash' ? ' vi-bc-sep--slash' : ''}" aria-hidden="true">${sepChar}</span>\n    </li>` : `\n    <li class="vi-bc-entry">\n      <a href="#components" class="vi-bc-item"><span class="vi-bc-label">Components</span></a>\n      <span class="vi-bc-sep${o.separator === 'slash' ? ' vi-bc-sep--slash' : ''}" aria-hidden="true">${sepChar}</span>\n    </li>`}
     <li class="vi-bc-entry">

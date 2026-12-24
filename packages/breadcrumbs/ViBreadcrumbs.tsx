@@ -114,6 +114,23 @@ function ChevronSep({ size }: { size: number }) {
   );
 }
 
+function getOffsetRect(el: HTMLElement, ancestor: HTMLElement) {
+  let left = 0;
+  let top = 0;
+  let cur: HTMLElement | null = el;
+  while (cur && cur !== ancestor) {
+    left += cur.offsetLeft;
+    top += cur.offsetTop;
+    const parent = cur.offsetParent as HTMLElement | null;
+    if (parent && parent !== ancestor) {
+      left += parent.clientLeft || 0;
+      top += parent.clientTop || 0;
+    }
+    cur = parent;
+  }
+  return { left, top, width: el.offsetWidth, height: el.offsetHeight };
+}
+
 export function ViBreadcrumbs({
   items,
   variant = 'text',
@@ -196,18 +213,13 @@ export function ViBreadcrumbs({
   const measureRects = useCallback(() => {
     const list = listRef.current;
     if (!list) return [];
-    const lRect = list.getBoundingClientRect();
-    const bL = list.clientLeft || 0;
-    const bT = list.clientTop || 0;
     const out: { id: string; origIdx: number; left: number; top: number; width: number; height: number; center: number }[] = [];
     for (const { item, origIdx } of visibleEntries) {
       if (item.disabled) continue;
       const el = itemRefs.current[item.id];
       if (!el) continue;
-      const r = el.getBoundingClientRect();
-      const left = r.left - lRect.left - bL;
-      const top = r.top - lRect.top - bT;
-      out.push({ id: item.id, origIdx, left, top, width: r.width, height: r.height, center: left + r.width / 2 });
+      const { left, top, width, height } = getOffsetRect(el, list);
+      out.push({ id: item.id, origIdx, left, top, width, height, center: left + width / 2 });
     }
     return out;
   }, [visibleEntries]);
@@ -220,14 +232,8 @@ export function ViBreadcrumbs({
     const list = listRef.current;
     const activeEl = itemRefs.current[currentId];
     if (!list || !activeEl) return;
-    const lRect = list.getBoundingClientRect();
-    const r = activeEl.getBoundingClientRect();
-    setPill({
-      x: r.left - lRect.left - (list.clientLeft || 0),
-      y: r.top - lRect.top - (list.clientTop || 0),
-      width: r.width,
-      height: r.height
-    });
+    const { left, top, width, height } = getOffsetRect(activeEl, list);
+    setPill({ x: left, y: top, width, height });
   }, [showSlidingPill, currentId]);
 
   useLayoutEffect(() => {
@@ -235,11 +241,20 @@ export function ViBreadcrumbs({
   }, [syncPillToActive, dragging, size, variant, separator, showHomeIcon, homeIconOnly, maxItems, items]);
 
   useEffect(() => {
+    const list = listRef.current;
     const onResize = () => {
       if (!dragging) syncPillToActive();
     };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    if (typeof ResizeObserver === 'undefined' || !list) {
+      return () => window.removeEventListener('resize', onResize);
+    }
+    const ro = new ResizeObserver(onResize);
+    ro.observe(list);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
   }, [dragging, syncPillToActive]);
 
   const findNearest = (

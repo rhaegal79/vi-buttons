@@ -7,7 +7,7 @@ import {
   type BreadcrumbSize,
   type BreadcrumbVariant
 } from '../../packages/breadcrumbs';
-import { VI_ENTER, createViLayerVariants } from '../../packages/motion';
+import { createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 import {
   CODE_TABS,
@@ -86,7 +86,6 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
   const [size, setSize] = useState<BreadcrumbSize>('md');
   const [radius, setRadius] = useState<number>(9999);
   const [showHomeIcon, setShowHomeIcon] = useState(true);
-  const [homeIconOnly, setHomeIconOnly] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [showHandles, setShowHandles] = useState(false);
   const [codeTab, setCodeTab] = useState<FrameworkTab>('react');
@@ -114,10 +113,9 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
         size,
         radius,
         showHomeIcon,
-        homeIconOnly,
         collapsed
       }),
-    [codeTab, variant, separator, size, radius, showHomeIcon, homeIconOnly, collapsed]
+    [codeTab, variant, separator, size, radius, showHomeIcon, collapsed]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -221,14 +219,13 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
                 )}
               </AnimatePresence>
 
-              <motion.div layout transition={VI_ENTER} style={{ position: 'relative', zIndex: 2 }}>
+              <div style={{ position: 'relative', zIndex: 2 }}>
                 <ViBreadcrumbs
                   items={collapsed ? SANDBOX_COLLAPSED_ITEMS : SANDBOX_ITEMS}
                   variant={variant}
                   separator={separator}
                   size={size}
                   showHomeIcon={showHomeIcon}
-                  homeIconOnly={homeIconOnly}
                   maxItems={collapsed ? 2 : undefined}
                   activeId={activeSandboxId}
                   onNavigate={(item) => {
@@ -236,7 +233,7 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
                     onNotify(`Navigated to ${item.label}`);
                   }}
                 />
-              </motion.div>
+              </div>
 
               <AnimatePresence>
                 {showHandles && (
@@ -304,15 +301,8 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
                       <HandleTogglePill
                         label="Home"
                         icon="home"
-                        disabled={homeIconOnly}
-                        active={showHomeIcon || homeIconOnly}
+                        active={showHomeIcon}
                         onClick={() => setShowHomeIcon((v) => !v)}
-                      />
-                      <HandleTogglePill
-                        label="Icon root"
-                        icon="icon"
-                        active={homeIconOnly}
-                        onClick={() => setHomeIconOnly((v) => !v)}
                       />
                       <HandleTogglePill
                         label="Collapse"
@@ -390,18 +380,10 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
               <div className="group-options-grid">
                 <button
                   type="button"
-                  disabled={homeIconOnly}
-                  className={`toggle-chip${(showHomeIcon || homeIconOnly) ? ' active' : ''}`}
+                  className={`toggle-chip${showHomeIcon ? ' active' : ''}`}
                   onClick={() => setShowHomeIcon((v) => !v)}
                 >
                   Home Icon
-                </button>
-                <button
-                  type="button"
-                  className={`toggle-chip${homeIconOnly ? ' active' : ''}`}
-                  onClick={() => setHomeIconOnly((v) => !v)}
-                >
-                  Icon Root
                 </button>
                 <button
                   type="button"
