@@ -83,8 +83,8 @@ export function buildInputSnippet(tab: FrameworkTab, s: InputSnippetState): stri
 <ViOtpInput
   length={6}
   variant="${s.variant}"
-  size="${s.size}"${s.status !== 'default' ? `\n  status="${s.status}"` : ''}${s.showLabel ? `\n  label="${m.label}"` : ''}${s.masked ? '\n  masked' : ''}${statusMsg ? `\n  ${statusMsg}` : ''}
-  onComplete={(code) => verify(code)}${s.disabled ? '\n  disabled' : ''}
+  size="${s.size}"${s.status !== 'default' ? `\n  status="${s.status}"` : ''}${s.showLabel ? `\n  label="${m.label}"` : ''}${s.masked ? '\n  masked\n  maskToggle' : ''}
+  ${statusMsg ? `${statusMsg}\n  ` : ''}onComplete={(code) => verify(code)}${s.disabled ? '\n  disabled' : ''}
 />`;
     }
     if (isTextarea) {
@@ -122,7 +122,7 @@ const code = ref('');
     v-model="code"
     :length="6"
     variant="${s.variant}"
-    size="${s.size}"${s.status !== 'default' ? `\n    status="${s.status}"` : ''}${s.showLabel ? `\n    label="${m.label}"` : ''}${s.masked ? '\n    masked' : ''}${s.disabled ? '\n    disabled' : ''}
+    size="${s.size}"${s.status !== 'default' ? `\n    status="${s.status}"` : ''}${s.showLabel ? `\n    label="${m.label}"` : ''}${s.masked ? '\n    masked\n    mask-toggle' : ''}${s.disabled ? '\n    disabled' : ''}
   />
 </template>`;
     }
@@ -174,7 +174,7 @@ import { ${comp} } from './packages/angular/${file}.component';
   template: \`
     <${tag}${isOtp ? '\n      [length]="6"' : isTextarea ? '' : `\n      type="${s.kind}"`}
       variant="${s.variant}"
-      size="${s.size}"${s.status !== 'default' ? `\n      status="${s.status}"` : ''}${s.showLabel ? `\n      label="${m.label}"` : ''}${isOtp && s.masked ? '\n      [masked]="true"' : ''}${!isOtp ? `\n      placeholder="${m.placeholder}"` : ''}${s.disabled ? '\n      [disabled]="true"' : ''}
+      size="${s.size}"${s.status !== 'default' ? `\n      status="${s.status}"` : ''}${s.showLabel ? `\n      label="${m.label}"` : ''}${isOtp && s.masked ? '\n      [masked]="true"\n      [maskToggle]="true"' : ''}${!isOtp ? `\n      placeholder="${m.placeholder}"` : ''}${s.disabled ? '\n      [disabled]="true"' : ''}
     ></${tag}>
   \`
 })
@@ -235,7 +235,7 @@ export class ExampleComponent {}`;
       return `<!-- Vi OTP Input (Tailwind) -->
 <div class="inline-flex flex-col items-center gap-1.5">${s.showLabel ? `\n  <span class="text-[13px] font-semibold">${m.label}</span>` : ''}
   <div class="inline-flex items-center gap-2" role="group">
-    <input inputmode="numeric" maxlength="1" class="${slot} ${r} border ${surf} ${borderStatus} text-center font-semibold tabular-nums outline-none" />
+    ${s.masked ? `<div class="relative inline-flex items-center justify-center">\n      <input type="password" inputmode="numeric" maxlength="1" class="${slot} ${r} border ${surf} ${borderStatus} text-center font-semibold text-transparent tabular-nums outline-none selection:bg-transparent selection:text-transparent" />\n      <!-- Render centered geometric dot when filled -->\n      <span class="pointer-events-none absolute h-2 w-2 rounded-full bg-zinc-950 dark:bg-zinc-50" aria-hidden="true"></span>\n    </div>` : `<input type="text" inputmode="numeric" maxlength="1" class="${slot} ${r} border ${surf} ${borderStatus} text-center font-semibold tabular-nums outline-none" />`}
     <!-- Repeat 6 slots with optional w-2 h-[1.5px] rounded-full bg-zinc-500 separator -->
   </div>
 </div>`;
@@ -266,7 +266,7 @@ export class ExampleComponent {}`;
   variant="${s.variant}"
   size="${s.size}"
   status="${s.status}"
-  label={${s.showLabel ? `"${m.label}"` : '""'}}${isOtp ? `\n  masked={${Boolean(s.masked)}}` : `\n  placeholder="${m.placeholder}"`}
+  label={${s.showLabel ? `"${m.label}"` : '""'}}${isOtp ? `\n  masked={${Boolean(s.masked)}}${s.masked ? '\n  maskToggle' : ''}` : `\n  placeholder="${m.placeholder}"`}
   radius={${isTextarea ? Math.min(s.radius, 20) : s.radius}}
   disabled={${s.disabled}}
 />`;

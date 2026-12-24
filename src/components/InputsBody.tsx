@@ -262,6 +262,8 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                     size={size}
                     status={status}
                     masked={otpMasked}
+                    maskToggle
+                    onMaskedChange={setOtpMasked}
                     label={showLabel ? meta.label : undefined}
                     errorText={status === 'error' ? meta.error : undefined}
                     successText={status === 'success' ? meta.success : undefined}
@@ -596,6 +598,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 variant="filled"
                 size="lg"
                 length={6}
+                maskToggle
                 label="Verify your email"
                 status={mobileOtp.length === 6 ? 'success' : 'default'}
                 successText="Code verified"

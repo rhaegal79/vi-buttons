@@ -681,16 +681,122 @@
   opacity: 0.7;
 }
 
+.vi-otp-slot-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vi-otp-slot--masked {
+  color: transparent;
+  text-shadow: none;
+}
+
+.vi-otp-slot--masked::selection {
+  background: transparent;
+  color: transparent;
+}
+
+.vi-otp-dot {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: var(--vi-in-text-primary);
+}
+
+.vi-otp-dot--sm {
+  width: 6px;
+  height: 6px;
+}
+
+.vi-otp-dot--md {
+  width: 8px;
+  height: 8px;
+}
+
+.vi-otp-dot--lg {
+  width: 9px;
+  height: 9px;
+}
+
+.vi-otp-field[data-disabled='true'] .vi-otp-dot {
+  background: var(--vi-in-text-disabled);
+}
+
+.vi-otp-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: var(--space-2, 2px);
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--vi-in-icon-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-otp-toggle--sm {
+  width: 28px;
+  height: 28px;
+}
+
+.vi-otp-toggle--md {
+  width: 32px;
+  height: 32px;
+}
+
+.vi-otp-toggle--lg {
+  width: 36px;
+  height: 36px;
+}
+
+.vi-otp-toggle > svg {
+  width: 17px;
+  height: 17px;
+}
+
+.vi-otp-toggle--sm > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.vi-otp-toggle:hover:not(:disabled),
+.vi-otp-toggle:focus-visible {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--vi-in-icon-primary);
+  outline: none;
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-otp-toggle:active:not(:disabled) {
+  transform: scale(0.92);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-otp-toggle:disabled {
+  color: var(--vi-in-icon-disabled);
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vi-field,
   .vi-field *,
   .vi-input-control,
   .vi-input-control *,
   .vi-otp-slot,
+  .vi-otp-toggle,
   .vi-textarea-el {
     transition: none !important;
   }
-  .vi-input-action:active:not(:disabled) {
+  .vi-input-action:active:not(:disabled),
+  .vi-otp-toggle:active:not(:disabled) {
     transform: none !important;
   }
 }

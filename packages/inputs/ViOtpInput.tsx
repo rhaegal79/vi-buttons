@@ -1,11 +1,60 @@
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE } from '../motion';
 import type { InputSize, InputStatus, InputStyle } from './ViInput';
 import './vi-input.css';
+
+const UPPER_LID_OPEN = 'M2.5 12 C6.2 4 17.8 4 21.5 12';
+const UPPER_LID_CLOSED = 'M2.5 11.5 C6.5 16.5 17.5 16.5 21.5 11.5';
+const LOWER_LID_OPEN = 'M2.5 12 C6.2 20 17.8 20 21.5 12';
+
+const EyeGlyph = ({ open }: { open: boolean }) => {
+  const tr = {
+    duration: open ? VI_DURATION_ENTER : VI_DURATION_EXIT,
+    ease: VI_EASE
+  };
+
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <motion.path
+        initial={false}
+        animate={{ d: open ? UPPER_LID_OPEN : UPPER_LID_CLOSED }}
+        transition={tr}
+      />
+      <motion.path
+        initial={false}
+        animate={{
+          d: open ? LOWER_LID_OPEN : UPPER_LID_CLOSED,
+          opacity: open ? 1 : 0
+        }}
+        transition={tr}
+      />
+      <motion.circle
+        cx="12"
+        cy="12"
+        r="3.1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        initial={false}
+        animate={{
+          scale: open ? 1 : 0.3,
+          opacity: open ? 1 : 0,
+          y: open ? 0 : 2
+        }}
+        transition={tr}
+      />
+    </svg>
+  );
+};
 
 export interface ViOtpInputProps {
   length?: number;
   separator?: boolean;
   masked?: boolean;
+  defaultMasked?: boolean;
+  maskToggle?: boolean;
+  onMaskedChange?: (masked: boolean) => void;
   variant?: InputStyle;
   size?: InputSize;
   status?: InputStatus;
@@ -26,7 +75,10 @@ export interface ViOtpInputProps {
 export function ViOtpInput({
   length = 6,
   separator = true,
-  masked = false,
+  masked,
+  defaultMasked = false,
+  maskToggle = false,
+  onMaskedChange,
   variant = 'outline',
   size = 'md',
   status = 'default',
@@ -51,6 +103,16 @@ export function ViOtpInput({
   const isControlled = value !== undefined;
   const [innerVal, setInnerVal] = useState(defaultValue.replace(/\D/g, '').slice(0, length));
   const cleanVal = (isControlled ? value : innerVal).replace(/\D/g, '').slice(0, length);
+
+  const isMaskedControlled = masked !== undefined;
+  const [innerMasked, setInnerMasked] = useState(defaultMasked);
+  const isMasked = isMaskedControlled ? masked : innerMasked;
+
+  const toggleMasked = () => {
+    const next = !isMasked;
+    if (!isMaskedControlled) setInnerMasked(next);
+    onMaskedChange?.(next);
+  };
 
   const isError = status === 'error';
   const isSuccess = status === 'success';
@@ -159,31 +221,58 @@ export function ViOtpInput({
           return (
             <span key={i} className="vi-otp-unit">
               {showMidSep && i === midIdx && <span className="vi-otp-sep" aria-hidden="true" />}
-              <input
-                ref={(el) => {
-                  inputRefs.current[i] = el;
-                }}
-                type={masked ? 'password' : 'text'}
-                inputMode="numeric"
-                autoComplete={i === 0 ? 'one-time-code' : 'off'}
-                maxLength={length}
-                value={digit}
-                placeholder="0"
-                disabled={disabled}
-                aria-label={`Digit ${i + 1} of ${length}`}
-                aria-invalid={isError || undefined}
-                data-filled={digit.length > 0 || undefined}
-                data-invalid={isError || undefined}
-                data-valid={isSuccess || undefined}
-                className={`vi-otp-slot vi-otp-slot--${variant} vi-otp-slot--${size}`}
-                onChange={(e) => handleDigitChange(i, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(i, e)}
-                onPaste={(e) => handlePaste(i, e)}
-                onFocus={(e) => e.currentTarget.select()}
-              />
+              <span className="vi-otp-slot-wrap">
+                <input
+                  ref={(el) => {
+                    inputRefs.current[i] = el;
+                  }}
+                  type={isMasked ? 'password' : 'text'}
+                  inputMode="numeric"
+                  autoComplete={i === 0 ? 'one-time-code' : 'off'}
+                  maxLength={length}
+                  value={digit}
+                  placeholder={isMasked ? '' : '0'}
+                  disabled={disabled}
+                  aria-label={`Digit ${i + 1} of ${length}`}
+                  aria-invalid={isError || undefined}
+                  data-filled={digit.length > 0 || undefined}
+                  data-invalid={isError || undefined}
+                  data-valid={isSuccess || undefined}
+                  className={`vi-otp-slot vi-otp-slot--${variant} vi-otp-slot--${size}${isMasked ? ' vi-otp-slot--masked' : ''}`}
+                  onChange={(e) => handleDigitChange(i, e.target.value)}
+                  onKeyDown={(e) => handleKeyDown(i, e)}
+                  onPaste={(e) => handlePaste(i, e)}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+                <AnimatePresence initial={false}>
+                  {isMasked && digit.length > 0 && (
+                    <motion.span
+                      key="dot"
+                      className={`vi-otp-dot vi-otp-dot--${size}`}
+                      aria-hidden="true"
+                      initial={{ scale: 0.4, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1, transition: { duration: VI_DURATION_ENTER, ease: VI_EASE } }}
+                      exit={{ scale: 0.4, opacity: 0, transition: { duration: VI_DURATION_EXIT, ease: VI_EASE } }}
+                    />
+                  )}
+                </AnimatePresence>
+              </span>
             </span>
           );
         })}
+
+        {maskToggle && (
+          <button
+            type="button"
+            className={`vi-otp-toggle vi-otp-toggle--${size}`}
+            aria-label={isMasked ? 'Show code' : 'Hide code'}
+            aria-pressed={!isMasked}
+            disabled={disabled}
+            onClick={toggleMasked}
+          >
+            <EyeGlyph open={!isMasked} />
+          </button>
+        )}
       </div>
 
       {message && (
