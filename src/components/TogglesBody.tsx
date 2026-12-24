@@ -1,12 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  ViToggle,
-  type ToggleAlign,
-  type ToggleCardStyle,
-  type ToggleSize,
-  type ToggleVariant
-} from '../../packages/toggles';
+import { ViToggle, type ToggleSize, type ToggleVariant } from '../../packages/toggles';
 import { VI_ENTER, createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 import {
@@ -27,15 +21,9 @@ const FIGMA_TOGGLES_URL =
   'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=260-1184';
 const GITHUB_TOGGLES_URL = 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/toggles';
 
-const TOGGLE_VARIANTS: { value: ToggleVariant; label: string }[] = [
-  { value: 'switch', label: 'Switch' },
-  { value: 'row', label: 'Row' },
-  { value: 'card', label: 'Card' }
-];
-
-const CARD_STYLES: { value: ToggleCardStyle; label: string }[] = [
-  { value: 'outline', label: 'Outline' },
-  { value: 'filled', label: 'Filled' }
+const TOGGLE_STYLES: { value: ToggleVariant; label: string }[] = [
+  { value: 'filled', label: 'Filled' },
+  { value: 'outline', label: 'Outline' }
 ];
 
 const SIZES: ToggleSize[] = ['sm', 'md', 'lg'];
@@ -46,15 +34,38 @@ const PAGE_CONTENT = createViLayerVariants('content', { y: 6 });
 
 const HANDLE_BACKDROP = createViLayerVariants('backdrop', { scale: 0.985 });
 const HANDLE_CONTAINER = createViLayerVariants('container', { scale: 0.84 });
-const HANDLE_CONTENT = createViLayerVariants('content', { y: 5, scale: 0.95 });
+
+const rowStyle: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 16,
+  width: '100%'
+};
+
+const rowCopyStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 2,
+  minWidth: 0
+};
+
+const rowTitleStyle: CSSProperties = {
+  fontSize: 13.5,
+  fontWeight: 600,
+  color: 'var(--text-strong)',
+  letterSpacing: '-0.005em'
+};
+
+const rowDescStyle: CSSProperties = {
+  fontSize: 12,
+  color: 'var(--text-secondary)'
+};
 
 export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
-  const [variant, setVariant] = useState<ToggleVariant>('switch');
-  const [cardStyle, setCardStyle] = useState<ToggleCardStyle>('outline');
-  const [align, setAlign] = useState<ToggleAlign>('trailing');
+  const [variant, setVariant] = useState<ToggleVariant>('filled');
   const [size, setSize] = useState<ToggleSize>('md');
   const [radius, setRadius] = useState<number>(9999);
-  const [showDescription, setShowDescription] = useState(true);
   const [checked, setChecked] = useState(true);
   const [disabled, setDisabled] = useState(false);
   const [showHandles, setShowHandles] = useState(false);
@@ -63,11 +74,11 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
   // Real Interfaces states
   const [emailAlerts, setEmailAlerts] = useState(true);
-  const [shareAnalytics, setShareAnalytics] = useState(false);
   const [twoFactor, setTwoFactor] = useState(true);
+  const [shareAnalytics, setShareAnalytics] = useState(false);
   const [offlineSync, setOfflineSync] = useState(true);
-  const [haptics, setHaptics] = useState(false);
   const [autoLock, setAutoLock] = useState(true);
+  const [haptics, setHaptics] = useState(false);
 
   const copyTimer = useRef<number | null>(null);
   const dragOrigin = useRef<{ x: number; y: number; startIdx: number } | null>(null);
@@ -79,22 +90,16 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
     []
   );
 
-  const isCard = variant === 'card';
-  const isComposed = variant !== 'switch';
-
   const code = useMemo(
     () =>
       buildToggleSnippet(codeTab, {
         variant,
-        cardStyle,
-        align,
         size,
         radius,
-        showDescription,
         checked,
         disabled
       }),
-    [codeTab, variant, cardStyle, align, size, radius, showDescription, checked, disabled]
+    [codeTab, variant, size, radius, checked, disabled]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -122,7 +127,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const idx = RADIUS_PRESETS.findIndex((r) => r.value === radius);
-    dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 2 : idx };
+    dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 3 : idx };
   };
   const onRadiusMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragOrigin.current) return;
@@ -134,7 +139,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
     dragOrigin.current = null;
   };
 
-  const visualRadius = radius === 9999 ? 20 : radius;
+  const visualRadius = radius === 9999 ? '9999px' : `${radius}px`;
 
   return (
     <motion.main className="shell" initial="hidden" animate="visible" exit="exit">
@@ -155,15 +160,12 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
             className="sandbox-stage"
             style={
               {
-                '--vi-radius-default': `${visualRadius}px`,
-                '--radius-default': `${visualRadius}px`
+                '--vi-radius-default': visualRadius,
+                '--radius-default': visualRadius
               } as CSSProperties
             }
           >
-            <motion.div
-              className={`manip-frame manip-frame--fluid${isComposed ? ' input-stage-frame' : ''}`}
-              variants={PAGE_CONTENT}
-            >
+            <motion.div className="manip-frame" variants={PAGE_CONTENT}>
               <AnimatePresence>
                 {showHandles && (
                   <motion.span
@@ -184,7 +186,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                     key="radius"
                     type="button"
                     className="manip-radius-dot"
-                    aria-label="Drag to adjust card corner radius"
+                    aria-label="Drag to adjust corner radius"
                     title="Drag diagonally to adjust corner radius"
                     variants={HANDLE_CONTAINER}
                     initial="hidden"
@@ -200,23 +202,14 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 )}
               </AnimatePresence>
 
-              <motion.div layout transition={VI_ENTER} className={isComposed ? 'input-stage-slot' : undefined}>
+              <motion.div layout transition={VI_ENTER} style={{ display: 'inline-flex', position: 'relative', zIndex: 1 }}>
                 <ViToggle
                   variant={variant}
-                  cardStyle={cardStyle}
-                  align={align}
                   size={size}
                   checked={checked}
                   onChange={setChecked}
                   disabled={disabled}
-                  label={isCard ? 'Two-factor auth' : 'Email notifications'}
-                  description={
-                    isComposed && showDescription
-                      ? isCard
-                        ? 'Require a verification code on new sign-ins.'
-                        : 'Send product updates to arshamjaf79@gmail.com.'
-                      : undefined
-                  }
+                  aria-label="Enable notifications"
                 />
               </motion.div>
 
@@ -245,36 +238,6 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                   </motion.div>
                 )}
               </AnimatePresence>
-
-              <AnimatePresence>
-                {showHandles && isComposed && (
-                  <div className="manip-bottom-bar-wrap">
-                    <motion.div
-                      key="bottom"
-                      className="manip-bottom-bar"
-                      variants={HANDLE_CONTENT}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                    >
-                      <button
-                        type="button"
-                        className={`manip-micro-pill${showDescription ? ' active' : ''}`}
-                        onClick={() => setShowDescription((v) => !v)}
-                      >
-                        <span>{showDescription ? 'Description on' : 'Description off'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className={`manip-micro-pill${align === 'leading' ? ' active' : ''}`}
-                        onClick={() => setAlign((a) => (a === 'trailing' ? 'leading' : 'trailing'))}
-                      >
-                        <span>{align === 'leading' ? 'Leading' : 'Trailing'}</span>
-                      </button>
-                    </motion.div>
-                  </div>
-                )}
-              </AnimatePresence>
             </motion.div>
 
             <HandlesToggle active={showHandles} onToggle={() => setShowHandles((v) => !v)} />
@@ -282,28 +245,15 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
           <motion.div className="controls-box" variants={PAGE_CONTENT}>
             <div className="ctrl-row">
-              <span className="ctrl-label">Type</span>
-              <SegmentedControl
-                id="tg-variant"
-                ariaLabel="Toggle layout"
-                fill
-                className="style-tabs"
-                options={TOGGLE_VARIANTS}
-                value={variant}
-                onChange={setVariant}
-              />
-            </div>
-
-            <div className="ctrl-row">
               <span className="ctrl-label">Style</span>
               <SegmentedControl
                 id="tg-style"
-                ariaLabel="Card style"
+                ariaLabel="Toggle style"
                 fill
                 className="style-tabs"
-                options={CARD_STYLES}
-                value={cardStyle}
-                onChange={setCardStyle}
+                options={TOGGLE_STYLES}
+                value={variant}
+                onChange={setVariant}
               />
             </div>
 
@@ -338,29 +288,13 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
             <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
-              <div className="group-options-grid">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, width: '100%' }}>
                 <button
                   type="button"
                   className={`toggle-chip${checked ? ' active' : ''}`}
                   onClick={() => setChecked((v) => !v)}
                 >
                   On
-                </button>
-                <button
-                  type="button"
-                  disabled={!isComposed}
-                  className={`toggle-chip${isComposed && showDescription ? ' active' : ''}`}
-                  onClick={() => setShowDescription((v) => !v)}
-                >
-                  Description
-                </button>
-                <button
-                  type="button"
-                  disabled={!isComposed}
-                  className={`toggle-chip${isComposed && align === 'leading' ? ' active' : ''}`}
-                  onClick={() => setAlign((a) => (a === 'trailing' ? 'leading' : 'trailing'))}
-                >
-                  Leading
                 </button>
                 <button
                   type="button"
@@ -398,7 +332,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
         </motion.div>
       </section>
 
-      {/* In Real Interfaces (2 Matched Cards: Desktop Privacy Settings + Mobile Quick Toggles) */}
+      {/* In Real Interfaces (2 Matched Cards: Filled on Desktop, Outline on Mobile) */}
       <section>
         <motion.div className="section-head" variants={PAGE_BACKDROP}>
           <h2>In Real Interfaces</h2>
@@ -407,70 +341,97 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
         <div className="real-ui-grid">
           <motion.div className="real-ui-card" variants={PAGE_CONTAINER}>
             <motion.div className="real-ui-surface real-ui-form" variants={PAGE_CONTENT}>
-              <ViToggle
-                variant="row"
-                size="md"
-                checked={emailAlerts}
-                onChange={setEmailAlerts}
-                label="Security alerts"
-                description="Send sign-in notices to arshamjaf79@gmail.com."
-              />
-              <ViToggle
-                variant="row"
-                size="md"
-                checked={twoFactor}
-                onChange={setTwoFactor}
-                label="Two-factor authentication"
-                description="Require a verification code on new devices."
-              />
-              <ViToggle
-                variant="row"
-                size="md"
-                checked={shareAnalytics}
-                onChange={setShareAnalytics}
-                label="Usage diagnostics"
-                description="Share anonymous crash and render metrics."
-              />
+              <div style={rowStyle}>
+                <div style={rowCopyStyle}>
+                  <span style={rowTitleStyle}>Security alerts</span>
+                  <span style={rowDescStyle}>Send sign-in notices to arshamjaf79@gmail.com.</span>
+                </div>
+                <ViToggle
+                  variant="filled"
+                  size="md"
+                  checked={emailAlerts}
+                  onChange={setEmailAlerts}
+                  aria-label="Security alerts"
+                />
+              </div>
+              <div style={rowStyle}>
+                <div style={rowCopyStyle}>
+                  <span style={rowTitleStyle}>Two-factor authentication</span>
+                  <span style={rowDescStyle}>Require a verification code on new devices.</span>
+                </div>
+                <ViToggle
+                  variant="filled"
+                  size="md"
+                  checked={twoFactor}
+                  onChange={setTwoFactor}
+                  aria-label="Two-factor authentication"
+                />
+              </div>
+              <div style={rowStyle}>
+                <div style={rowCopyStyle}>
+                  <span style={rowTitleStyle}>Usage diagnostics</span>
+                  <span style={rowDescStyle}>Share anonymous crash and render metrics.</span>
+                </div>
+                <ViToggle
+                  variant="filled"
+                  size="md"
+                  checked={shareAnalytics}
+                  onChange={setShareAnalytics}
+                  aria-label="Usage diagnostics"
+                />
+              </div>
             </motion.div>
             <div className="real-ui-caption">
               <span>Desktop privacy settings</span>
-              <span>Trailing rows, md switches</span>
+              <span>Filled, md switches</span>
             </div>
           </motion.div>
 
           <motion.div className="real-ui-card" variants={PAGE_CONTAINER}>
             <motion.div className="real-ui-surface real-ui-form" variants={PAGE_CONTENT}>
-              <ViToggle
-                variant="card"
-                cardStyle="filled"
-                size="lg"
-                checked={offlineSync}
-                onChange={setOfflineSync}
-                label="Offline sync"
-                description="Cache design tokens for offline editing."
-              />
-              <ViToggle
-                variant="card"
-                cardStyle="filled"
-                size="lg"
-                checked={autoLock}
-                onChange={setAutoLock}
-                label="Auto-lock workspace"
-                description="Lock sensitive libraries after 15 minutes."
-              />
-              <ViToggle
-                variant="card"
-                cardStyle="filled"
-                size="lg"
-                checked={haptics}
-                onChange={setHaptics}
-                label="Haptic feedback"
-                description="Subtle tap response when toggling controls."
-              />
+              <div style={rowStyle}>
+                <div style={rowCopyStyle}>
+                  <span style={rowTitleStyle}>Offline sync</span>
+                  <span style={rowDescStyle}>Cache design tokens for offline editing.</span>
+                </div>
+                <ViToggle
+                  variant="outline"
+                  size="lg"
+                  checked={offlineSync}
+                  onChange={setOfflineSync}
+                  aria-label="Offline sync"
+                />
+              </div>
+              <div style={rowStyle}>
+                <div style={rowCopyStyle}>
+                  <span style={rowTitleStyle}>Auto-lock workspace</span>
+                  <span style={rowDescStyle}>Lock sensitive libraries after 15 minutes.</span>
+                </div>
+                <ViToggle
+                  variant="outline"
+                  size="lg"
+                  checked={autoLock}
+                  onChange={setAutoLock}
+                  aria-label="Auto-lock workspace"
+                />
+              </div>
+              <div style={rowStyle}>
+                <div style={rowCopyStyle}>
+                  <span style={rowTitleStyle}>Haptic feedback</span>
+                  <span style={rowDescStyle}>Subtle tap response when toggling controls.</span>
+                </div>
+                <ViToggle
+                  variant="outline"
+                  size="lg"
+                  checked={haptics}
+                  onChange={setHaptics}
+                  aria-label="Haptic feedback"
+                />
+              </div>
             </motion.div>
             <div className="real-ui-caption">
               <span>Mobile quick toggles</span>
-              <span>Filled cards, lg switches, 20px radius</span>
+              <span>Outline, lg switches</span>
             </div>
           </motion.div>
         </div>

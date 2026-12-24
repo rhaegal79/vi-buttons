@@ -1,8 +1,6 @@
 export { ViToggle } from './ViToggle';
 export type {
   ViToggleProps,
-  ToggleSize,
   ToggleVariant,
-  ToggleCardStyle,
-  ToggleAlign,
+  ToggleSize,
 } from './ViToggle';

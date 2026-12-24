@@ -1,109 +1,81 @@
-/* Vi Toggles: Binary Switches, Setting Rows & Selectable Toggle Cards */
+/* Vi Toggles: Binary Switch Controls (Filled & Outline) */
 /* Synced with Figma TC | Design System: Toggles (260:1184) */
 
-.vi-toggle,
-.vi-toggle-row,
-.vi-toggle-card {
+.vi-toggle {
   --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --vi-dur-enter: 220ms;
   --vi-dur-exit: 140ms;
+  --vi-tg-radius: var(--radius-default, var(--vi-radius-default, 9999px));
 
   /* Dark Mode Semantic Tokens (Default) */
   --vi-tg-bg-surface: #141416;
-  --vi-tg-bg-surface-hover: #1c1c20;
+  --vi-tg-bg-surface-hover: #2c2c31;
   --vi-tg-bg-tertiary: #27272a;
   --vi-tg-bg-disabled: #18181b;
   --vi-tg-bg-brand: #fafafa;
   --vi-tg-bg-brand-hover: #e5e5e5;
 
-  --vi-tg-text-primary: #fafafa;
-  --vi-tg-text-muted: #8a8a93;
-  --vi-tg-text-disabled: #52525b;
-
   --vi-tg-thumb-off: #ffffff;
   --vi-tg-thumb-on: #09090b;
+  --vi-tg-thumb-muted: #a1a1aa;
+  --vi-tg-thumb-muted-hover: #fafafa;
   --vi-tg-thumb-disabled: #52525b;
 
-  --vi-tg-border-default: #27272a;
-  --vi-tg-border-strong: #4a4a52;
+  --vi-tg-border-strong: #52525b;
   --vi-tg-border-brand: #fafafa;
   --vi-tg-border-focus: #a1a1aa;
-  --vi-tg-border-disabled: #222226;
+  --vi-tg-border-disabled: #2a2a30;
 
-  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-[data-theme='light'] .vi-toggle,
-[data-theme='light'] .vi-toggle-row,
-[data-theme='light'] .vi-toggle-card {
-  --vi-tg-bg-surface: #ffffff;
-  --vi-tg-bg-surface-hover: #e1e1e7;
-  --vi-tg-bg-tertiary: #e9e9ee;
-  --vi-tg-bg-disabled: #efeff3;
-  --vi-tg-bg-brand: #0e0e11;
-  --vi-tg-bg-brand-hover: #26262a;
-
-  --vi-tg-text-primary: #18181b;
-  --vi-tg-text-muted: #71717a;
-  --vi-tg-text-disabled: #a1a1aa;
-
-  --vi-tg-thumb-off: #ffffff;
-  --vi-tg-thumb-on: #ffffff;
-  --vi-tg-thumb-disabled: #a1a1aa;
-
-  --vi-tg-border-default: #d4d4d8;
-  --vi-tg-border-strong: #b4b4bc;
-  --vi-tg-border-brand: #18181b;
-  --vi-tg-border-focus: #52525b;
-  --vi-tg-border-disabled: #e4e4e7;
-}
-
-/* ==========================================================================
-   Switch Track & Thumb (sm 32x18 / md 40x22 / lg 48x26, pill radius)
-   ========================================================================== */
-.vi-toggle {
   position: relative;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  padding: var(--space-2, 2px);
-  border-radius: 9999px;
-  border: 1px solid var(--vi-tg-border-default);
-  background: var(--vi-tg-bg-tertiary);
+  border: 0;
+  padding: var(--vi-tg-pad, var(--space-2, 2px));
+  border-radius: var(--vi-tg-radius);
   cursor: pointer;
   outline: none;
   user-select: none;
+  box-shadow: none;
   -webkit-tap-highlight-color: transparent;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),
-    border-color var(--vi-dur-exit) var(--vi-ease),
+    box-shadow var(--vi-dur-exit) var(--vi-ease),
     width var(--vi-dur-enter) var(--vi-ease),
     height var(--vi-dur-enter) var(--vi-ease),
+    padding var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease),
     opacity var(--vi-dur-exit) var(--vi-ease);
 }
 
+[data-theme='light'] .vi-toggle {
+  --vi-tg-bg-surface: #ffffff;
+  --vi-tg-bg-surface-hover: #d4d4dc;
+  --vi-tg-bg-tertiary: #e4e4ea;
+  --vi-tg-bg-disabled: #efeff3;
+  --vi-tg-bg-brand: #0e0e11;
+  --vi-tg-bg-brand-hover: #26262a;
+
+  --vi-tg-thumb-off: #ffffff;
+  --vi-tg-thumb-on: #ffffff;
+  --vi-tg-thumb-muted: #71717a;
+  --vi-tg-thumb-muted-hover: #18181b;
+  --vi-tg-thumb-disabled: #a1a1aa;
+
+  --vi-tg-border-strong: #a1a1aa;
+  --vi-tg-border-brand: #0e0e11;
+  --vi-tg-border-focus: #52525b;
+  --vi-tg-border-disabled: #e4e4e7;
+}
+
+/* Sizes (identical outer box across Filled & Outline) */
 .vi-toggle--sm { width: 32px; height: 18px; }
 .vi-toggle--md { width: 40px; height: 22px; }
 .vi-toggle--lg { width: 48px; height: 26px; }
 
-.vi-toggle:hover:not(:disabled):not([data-checked='true']) {
-  background: var(--vi-tg-bg-surface-hover);
-  border-color: var(--vi-tg-border-strong);
-  transition-duration: var(--vi-dur-enter);
-}
-
-.vi-toggle[data-checked='true'] {
-  background: var(--vi-tg-bg-brand);
-  border-color: var(--vi-tg-bg-brand);
-  transition-duration: var(--vi-dur-enter);
-}
-
-.vi-toggle[data-checked='true']:hover:not(:disabled) {
-  background: var(--vi-tg-bg-brand-hover);
-  border-color: var(--vi-tg-bg-brand-hover);
-}
-
+/* Focus ring */
 .vi-toggle:focus-visible {
   outline: 2px solid var(--vi-tg-border-focus);
   outline-offset: 2px;
@@ -111,174 +83,117 @@
 
 .vi-toggle:disabled {
   cursor: not-allowed;
-  background: var(--vi-tg-bg-disabled);
-  border-color: var(--vi-tg-border-disabled);
-  opacity: 0.72;
+  opacity: 0.65;
 }
 
+/* Concentric thumb */
 .vi-toggle-thumb {
   display: block;
-  border-radius: 9999px;
-  background: var(--vi-tg-thumb-off);
-  border: 1px solid var(--vi-tg-border-default);
+  border-radius: clamp(0px, calc(var(--vi-tg-radius) - var(--vi-tg-pad, 2px)), 9999px);
   box-sizing: border-box;
   pointer-events: none;
   flex-shrink: 0;
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),
-    border-color var(--vi-dur-exit) var(--vi-ease),
     width var(--vi-dur-enter) var(--vi-ease),
-    height var(--vi-dur-enter) var(--vi-ease);
-}
-
-.vi-toggle--sm .vi-toggle-thumb { width: 12px; height: 12px; }
-.vi-toggle--md .vi-toggle-thumb { width: 16px; height: 16px; }
-.vi-toggle--lg .vi-toggle-thumb { width: 20px; height: 20px; }
-
-.vi-toggle[data-checked='true'] .vi-toggle-thumb {
-  background: var(--vi-tg-thumb-on);
-  border-color: transparent;
-}
-
-.vi-toggle:disabled .vi-toggle-thumb {
-  background: var(--vi-tg-thumb-disabled);
-  border-color: transparent;
-}
-
-/* ==========================================================================
-   Toggle Row (Trailing or Leading Switch + Label + Description)
-   ========================================================================== */
-.vi-toggle-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-12, 12px);
-  width: 100%;
-  padding: var(--space-2, 2px) 0;
-  cursor: pointer;
-  user-select: none;
-}
-
-.vi-toggle-row--leading {
-  justify-content: flex-start;
-}
-
-.vi-toggle-row[data-disabled='true'] {
-  cursor: not-allowed;
-}
-
-.vi-toggle-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4, 4px);
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.vi-toggle-label {
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: var(--vi-tg-text-primary);
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
-  transition: color var(--vi-dur-exit) var(--vi-ease);
-}
-
-.vi-toggle-row--sm .vi-toggle-label,
-.vi-toggle-card--sm .vi-toggle-label { font-size: 12px; line-height: 18px; }
-.vi-toggle-row--md .vi-toggle-label,
-.vi-toggle-card--md .vi-toggle-label { font-size: 14px; line-height: 20px; }
-.vi-toggle-row--lg .vi-toggle-label,
-.vi-toggle-card--lg .vi-toggle-label { font-size: 15px; line-height: 22px; }
-
-.vi-toggle-desc {
-  font-size: 12px;
-  line-height: 18px;
-  font-weight: 400;
-  color: var(--vi-tg-text-muted);
-  transition: color var(--vi-dur-exit) var(--vi-ease);
-}
-
-.vi-toggle-row--sm .vi-toggle-desc { font-size: 11px; line-height: 16px; }
-.vi-toggle-row--lg .vi-toggle-desc,
-.vi-toggle-card--lg .vi-toggle-desc { font-size: 13px; line-height: 18px; }
-
-[data-disabled='true'] .vi-toggle-label,
-[data-disabled='true'] .vi-toggle-desc {
-  color: var(--vi-tg-text-disabled);
-}
-
-/* ==========================================================================
-   Selectable Toggle Card (20px Outer Radius, Zero Drop Shadows)
-   ========================================================================== */
-.vi-toggle-card {
-  --vi-tg-card-radius: min(var(--radius-default, var(--vi-radius-default, 20px)), 20px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-12, 12px);
-  width: 100%;
-  box-sizing: border-box;
-  padding: var(--space-16, 16px);
-  border-radius: var(--vi-tg-card-radius);
-  border: 1px solid transparent;
-  background: var(--vi-tg-bg-surface);
-  cursor: pointer;
-  user-select: none;
-  box-shadow: none;
-  transition:
-    background-color var(--vi-dur-exit) var(--vi-ease),
-    border-color var(--vi-dur-exit) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
-.vi-toggle-card--leading {
-  justify-content: flex-start;
-}
-
-.vi-toggle-card--outline {
-  background: var(--vi-tg-bg-surface);
-  border-color: var(--vi-tg-border-default);
-}
-
-.vi-toggle-card--outline:hover:not([data-disabled='true']):not([data-checked='true']) {
-  border-color: var(--vi-tg-border-strong);
-  transition-duration: var(--vi-dur-enter);
-}
-
-.vi-toggle-card--filled {
+/* ==========================================================================
+   Style: Filled (solid track, tight 2px inset, large thumb)
+   ========================================================================== */
+.vi-toggle--filled {
+  --vi-tg-pad: var(--space-2, 2px);
   background: var(--vi-tg-bg-tertiary);
-  border-color: transparent;
 }
 
-.vi-toggle-card--filled:hover:not([data-disabled='true']):not([data-checked='true']) {
+.vi-toggle--filled.vi-toggle--sm .vi-toggle-thumb { width: 14px; height: 14px; }
+.vi-toggle--filled.vi-toggle--md .vi-toggle-thumb { width: 18px; height: 18px; }
+.vi-toggle--filled.vi-toggle--lg .vi-toggle-thumb { width: 22px; height: 22px; }
+
+.vi-toggle--filled .vi-toggle-thumb {
+  background: var(--vi-tg-thumb-off);
+}
+
+.vi-toggle--filled:hover:not(:disabled):not([data-checked='true']) {
   background: var(--vi-tg-bg-surface-hover);
   transition-duration: var(--vi-dur-enter);
 }
 
-.vi-toggle-card[data-checked='true']:not([data-disabled='true']) {
-  background: var(--vi-tg-bg-surface);
-  border-color: var(--vi-tg-border-brand);
+.vi-toggle--filled[data-checked='true'] {
+  background: var(--vi-tg-bg-brand);
   transition-duration: var(--vi-dur-enter);
 }
 
-.vi-toggle-card[data-disabled='true'] {
-  background: var(--vi-tg-bg-disabled);
-  cursor: not-allowed;
-  opacity: 0.72;
+.vi-toggle--filled[data-checked='true'] .vi-toggle-thumb {
+  background: var(--vi-tg-thumb-on);
 }
 
-.vi-toggle-card--outline[data-disabled='true'] {
-  border-color: var(--vi-tg-border-disabled);
+.vi-toggle--filled[data-checked='true']:hover:not(:disabled) {
+  background: var(--vi-tg-bg-brand-hover);
+}
+
+.vi-toggle--filled:disabled {
+  background: var(--vi-tg-bg-disabled);
+}
+
+.vi-toggle--filled[data-checked='true']:disabled .vi-toggle-thumb {
+  background: var(--vi-tg-thumb-disabled);
+}
+
+/* ==========================================================================
+   Style: Outline (hollow track, 1.5px hairline inset stroke, smaller thumb)
+   ========================================================================== */
+.vi-toggle--outline {
+  --vi-tg-pad: var(--space-4, 4px);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--vi-tg-border-strong);
+}
+
+.vi-toggle--outline.vi-toggle--sm .vi-toggle-thumb { width: 10px; height: 10px; }
+.vi-toggle--outline.vi-toggle--md .vi-toggle-thumb { width: 14px; height: 14px; }
+.vi-toggle--outline.vi-toggle--lg .vi-toggle-thumb { width: 18px; height: 18px; }
+
+.vi-toggle--outline .vi-toggle-thumb {
+  background: var(--vi-tg-thumb-muted);
+}
+
+.vi-toggle--outline:hover:not(:disabled):not([data-checked='true']) {
+  background: color-mix(in srgb, var(--vi-tg-bg-surface-hover) 45%, transparent);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-toggle--outline:hover:not(:disabled):not([data-checked='true']) .vi-toggle-thumb {
+  background: var(--vi-tg-thumb-muted-hover);
+}
+
+.vi-toggle--outline[data-checked='true'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--vi-tg-border-brand);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-toggle--outline[data-checked='true'] .vi-toggle-thumb {
+  background: var(--vi-tg-bg-brand);
+}
+
+.vi-toggle--outline[data-checked='true']:hover:not(:disabled) .vi-toggle-thumb {
+  background: var(--vi-tg-bg-brand-hover);
+}
+
+.vi-toggle--outline:disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--vi-tg-border-disabled);
+}
+
+.vi-toggle--outline:disabled .vi-toggle-thumb {
+  background: var(--vi-tg-thumb-disabled);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .vi-toggle,
-  .vi-toggle-thumb,
-  .vi-toggle-row,
-  .vi-toggle-card,
-  .vi-toggle-label,
-  .vi-toggle-desc {
+  .vi-toggle-thumb {
     transition: none !important;
   }
 }
