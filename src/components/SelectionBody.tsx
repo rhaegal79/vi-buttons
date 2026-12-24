@@ -150,7 +150,7 @@ export function SelectionBody({ onNotify }: { onNotify: (msg: string) => void })
     dragOrigin.current = null;
   };
 
-  const visualRadius = radius === 9999 ? 20 : radius;
+  const visualRadius = radius === 9999 ? '9999px' : `${radius}px`;
 
   // Parent "Select all" calculation for Real Interfaces Card 1
   const selectedCount = NOTIF_ITEMS.filter((i) => notifs[i.id]).length;
@@ -180,8 +180,8 @@ export function SelectionBody({ onNotify }: { onNotify: (msg: string) => void })
             className="sandbox-stage"
             style={
               {
-                '--vi-radius-default': `${visualRadius}px`,
-                '--radius-default': `${visualRadius}px`
+                '--vi-radius-default': visualRadius,
+                '--radius-default': visualRadius
               } as CSSProperties
             }
           >

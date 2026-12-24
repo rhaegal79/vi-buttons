@@ -158,7 +158,8 @@
    Checkbox Visual Box (sm 16 / md 20 / lg 24)
    ========================================================================== */
 .vi-cb-box {
-  --vi-cb-radius: min(var(--radius-default, var(--vi-radius-default, 6px)), 8px);
+  --vi-ctrl-half: 10px;
+  --vi-cb-radius: min(calc(var(--radius-default, var(--vi-radius-default, 8px)) * 0.5), var(--vi-ctrl-half));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -180,9 +181,9 @@
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
-.vi-cb-box--sm { width: 16px; height: 16px; padding: var(--space-2, 2px); }
-.vi-cb-box--md { width: 20px; height: 20px; padding: var(--space-4, 4px); }
-.vi-cb-box--lg { width: 24px; height: 24px; padding: var(--space-4, 4px); }
+.vi-cb-box--sm { --vi-ctrl-half: 8px; width: 16px; height: 16px; padding: var(--space-2, 2px); }
+.vi-cb-box--md { --vi-ctrl-half: 10px; width: 20px; height: 20px; padding: var(--space-4, 4px); }
+.vi-cb-box--lg { --vi-ctrl-half: 12px; width: 24px; height: 24px; padding: var(--space-4, 4px); }
 
 .vi-cb-box > svg {
   width: 100%;
@@ -230,12 +231,15 @@
    Radio Visual Ring (Always Circular, sm 16 / md 20 / lg 24)
    ========================================================================== */
 .vi-radio-ring {
+  --vi-ctrl-half: 10px;
+  --vi-dot-half: 4px;
+  --vi-radio-radius: min(calc(var(--radius-default, var(--vi-radius-default, 9999px)) * 0.5), var(--vi-ctrl-half));
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   box-sizing: border-box;
-  border-radius: 9999px;
+  border-radius: var(--vi-radio-radius);
   border: 1.25px solid var(--vi-sel-border-strong);
   background: var(--vi-sel-bg-surface);
   box-shadow: 0 0 0 0px transparent;
@@ -245,17 +249,20 @@
     border-width var(--vi-dur-enter) var(--vi-ease),
     box-shadow var(--vi-dur-enter) var(--vi-ease),
     width var(--vi-dur-enter) var(--vi-ease),
-    height var(--vi-dur-enter) var(--vi-ease);
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
-.vi-radio-ring--sm { width: 16px; height: 16px; }
-.vi-radio-ring--md { width: 20px; height: 20px; }
-.vi-radio-ring--lg { width: 24px; height: 24px; }
+.vi-radio-ring--sm { --vi-ctrl-half: 8px; --vi-dot-half: 4px; width: 16px; height: 16px; }
+.vi-radio-ring--md { --vi-ctrl-half: 10px; --vi-dot-half: 4px; width: 20px; height: 20px; }
+.vi-radio-ring--lg { --vi-ctrl-half: 12px; --vi-dot-half: 6px; width: 24px; height: 24px; }
 
 .vi-radio-dot {
-  border-radius: 9999px;
+  border-radius: min(calc(var(--vi-radio-radius) * 0.5), var(--vi-dot-half));
   background: var(--vi-sel-icon-on-brand);
-  transition: background-color var(--vi-dur-enter) var(--vi-ease);
+  transition:
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
 .vi-radio-ring--sm .vi-radio-dot { width: 8px; height: 8px; }

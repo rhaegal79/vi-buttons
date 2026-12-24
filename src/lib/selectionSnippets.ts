@@ -23,7 +23,8 @@ export function buildSelectionSnippet(tab: FrameworkTab, s: SelectionSnippetStat
     ? 'Unlimited tokens, live sync, and shared libraries.'
     : 'Sync color and spacing tokens across platforms.';
   const errMsg = isCard ? 'Selection required to continue.' : 'Please select an option to continue.';
-  const clampedR = isCard ? Math.min(s.radius, 20) : Math.min(s.radius, 8);
+  const clampedR = isCard ? Math.min(s.radius, 20) : s.radius;
+  const radiusCss = clampedR === 9999 ? '9999px' : `${clampedR}px`;
 
   const emitStyle = isCard || s.cardStyle === 'outline';
 
@@ -113,7 +114,7 @@ export class ExampleComponent {}`;
       ? `<span class="vi-radio-ring vi-radio-ring--${s.size}"><span class="vi-radio-dot"></span></span>`
       : `<span class="vi-cb-box vi-cb-box--${s.size}"><svg viewBox="0 0 16 16"></svg></span>`;
     return `<!-- Include packages/selection/vi-selection.css -->
-<!-- Set --vi-radius-default: ${clampedR}px -->
+<!-- Set --vi-radius-default: ${radiusCss} -->
 <label class="${rootCls}"${s.disabled ? ' data-disabled="true"' : ''}${s.error ? ' data-invalid="true"' : ''}>
   <input class="vi-sel-native" type="${isRadio ? 'radio' : 'checkbox'}"${s.disabled ? ' disabled' : ''} />
   <span class="vi-sel-ctrl-wrap">${ctrl}</span>
@@ -125,13 +126,13 @@ export class ExampleComponent {}`;
 
   if (tab === 'tailwind') {
     const boxSz = s.size === 'sm' ? 'h-4 w-4' : s.size === 'md' ? 'h-5 w-5' : 'h-6 w-6';
-    const rCls = isRadio
-      ? 'rounded-full'
-      : clampedR === 0
-        ? 'rounded-none'
-        : clampedR >= 8
-          ? 'rounded-lg'
-          : 'rounded';
+    const rCls = s.radius === 0
+      ? 'rounded-none'
+      : s.radius === 8
+        ? 'rounded'
+        : s.radius === 12
+          ? 'rounded-md'
+          : 'rounded-full';
     const cardCls = isCard
       ? `p-4 rounded-[20px] border ${s.cardStyle === 'filled' ? 'bg-zinc-100 dark:bg-zinc-900 border-transparent' : 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800'}`
       : '';
