@@ -31,9 +31,11 @@
   align-items: center;
   flex-shrink: 0;
   box-sizing: border-box;
+  --vi-tg-pad: var(--space-2, 2px);
   border: 0;
-  padding: var(--vi-tg-pad, var(--space-2, 2px));
+  padding: var(--vi-tg-pad);
   border-radius: var(--vi-tg-radius);
+  background: var(--vi-tg-bg-tertiary);
   cursor: pointer;
   outline: none;
   user-select: none;
@@ -75,6 +77,11 @@
 .vi-toggle--md { width: 40px; height: 22px; }
 .vi-toggle--lg { width: 48px; height: 26px; }
 
+/* Safe base thumb defaults so the thumb never collapses under stale props */
+.vi-toggle--sm .vi-toggle-thumb { width: 14px; height: 14px; }
+.vi-toggle--md .vi-toggle-thumb { width: 18px; height: 18px; }
+.vi-toggle--lg .vi-toggle-thumb { width: 22px; height: 22px; }
+
 /* Focus ring */
 .vi-toggle:focus-visible {
   outline: 2px solid var(--vi-tg-border-focus);
@@ -90,6 +97,7 @@
 .vi-toggle-thumb {
   display: block;
   border-radius: clamp(0px, calc(var(--vi-tg-radius) - var(--vi-tg-pad, 2px)), 9999px);
+  background: var(--vi-tg-thumb-off);
   box-sizing: border-box;
   pointer-events: none;
   flex-shrink: 0;

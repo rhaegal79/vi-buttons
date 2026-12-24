@@ -48,6 +48,8 @@ export function ViToggle({
     onChange?.(next);
   };
 
+  const safeVariant: ToggleVariant = variant === 'outline' ? 'outline' : 'filled';
+
   return (
     <button
       id={switchId}
@@ -57,7 +59,7 @@ export function ViToggle({
       aria-label={ariaLabel}
       disabled={disabled}
       data-checked={isChecked || undefined}
-      className={`vi-toggle vi-toggle--${variant} vi-toggle--${size} ${className}`.trim()}
+      className={`vi-toggle vi-toggle--${safeVariant} vi-toggle--${size} ${className}`.trim()}
       onClick={toggle}
     >
       <motion.span

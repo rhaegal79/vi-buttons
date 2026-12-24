@@ -63,7 +63,7 @@ const rowDescStyle: CSSProperties = {
 };
 
 export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
-  const [variant, setVariant] = useState<ToggleVariant>('filled');
+  const [toggleStyle, setToggleStyle] = useState<ToggleVariant>('filled');
   const [size, setSize] = useState<ToggleSize>('md');
   const [radius, setRadius] = useState<number>(9999);
   const [checked, setChecked] = useState(true);
@@ -93,13 +93,13 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const code = useMemo(
     () =>
       buildToggleSnippet(codeTab, {
-        variant,
+        variant: toggleStyle,
         size,
         radius,
         checked,
         disabled
       }),
-    [codeTab, variant, size, radius, checked, disabled]
+    [codeTab, toggleStyle, size, radius, checked, disabled]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -204,7 +204,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
               <motion.div layout transition={VI_ENTER} style={{ display: 'inline-flex', position: 'relative', zIndex: 1 }}>
                 <ViToggle
-                  variant={variant}
+                  variant={toggleStyle}
                   size={size}
                   checked={checked}
                   onChange={setChecked}
@@ -252,8 +252,8 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 fill
                 className="style-tabs"
                 options={TOGGLE_STYLES}
-                value={variant}
-                onChange={setVariant}
+                value={toggleStyle}
+                onChange={setToggleStyle}
               />
             </div>
 
@@ -288,7 +288,7 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
             <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, width: '100%' }}>
+              <div className="group-options-grid">
                 <button
                   type="button"
                   className={`toggle-chip${checked ? ' active' : ''}`}
