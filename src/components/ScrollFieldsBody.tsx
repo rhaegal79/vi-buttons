@@ -3,8 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ViScrollArea,
   ViScrollbar,
-  type ScrollFieldSize,
-  type ScrollFieldVariant
+  type ScrollFieldSize
 } from '../../packages/scroll-fields';
 import { createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
@@ -35,11 +34,6 @@ const MODES: { value: ScrollHandleMode; label: string }[] = [
   { value: 'vertical', label: 'Vertical' },
   { value: 'horizontal', label: 'Horizontal' },
   { value: 'area', label: 'In Area' }
-];
-
-const VARIANTS: { value: ScrollFieldVariant; label: string }[] = [
-  { value: 'filled', label: 'Filled' },
-  { value: 'outline', label: 'Outline' }
 ];
 
 const SIZES: ScrollFieldSize[] = ['sm', 'md', 'lg'];
@@ -77,10 +71,9 @@ const TOKEN_CARDS = [
 
 export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const [mode, setMode] = useState<ScrollHandleMode>('vertical');
-  const [variant, setVariant] = useState<ScrollFieldVariant>('filled');
   const [size, setSize] = useState<ScrollFieldSize>('md');
   const [radius, setRadius] = useState<number>(9999);
-  const [showTrack, setShowTrack] = useState(true);
+  const [showTrack, setShowTrack] = useState(false);
   const [autoHide, setAutoHide] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [handlePos, setHandlePos] = useState(0.24);
@@ -102,14 +95,13 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
     () =>
       buildScrollFieldSnippet(codeTab, {
         mode,
-        variant,
         size,
         radius,
         showTrack,
         autoHide,
         disabled
       }),
-    [codeTab, mode, variant, size, radius, showTrack, autoHide, disabled]
+    [codeTab, mode, size, radius, showTrack, autoHide, disabled]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -220,13 +212,11 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                       height: 168,
                       borderRadius: 20,
                       background: 'var(--card-bg)',
-                      border: '1px solid var(--border)',
                       overflow: 'hidden'
                     }}
                   >
                     <ViScrollArea
                       orientation="vertical"
-                      variant={variant}
                       size={size}
                       inset={14}
                       showTrack={showTrack}
@@ -256,7 +246,6 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                   <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
                     <ViScrollbar
                       orientation={mode}
-                      variant={variant}
                       size={size}
                       showTrack={showTrack}
                       disabled={disabled}
@@ -321,11 +310,6 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                         label={MODES.find((m) => m.value === mode)?.label ?? mode}
                         onClick={() => setMode(cycleValue(MODES.map((m) => m.value), mode))}
                       />
-                      <HandleCyclePill
-                        prefix="Style"
-                        label={VARIANTS.find((v) => v.value === variant)?.label ?? variant}
-                        onClick={() => setVariant(cycleValue(VARIANTS.map((v) => v.value), variant))}
-                      />
                     </motion.div>
                   </div>
                 )}
@@ -365,19 +349,6 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                 options={MODES}
                 value={mode}
                 onChange={setMode}
-              />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Style</span>
-              <SegmentedControl
-                id="sb-style"
-                ariaLabel="Scroll handle style"
-                fill
-                className="style-tabs"
-                options={VARIANTS}
-                value={variant}
-                onChange={setVariant}
               />
             </div>
 
@@ -472,7 +443,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
         <div className="real-ui-grid">
           <motion.div className="real-ui-card" variants={PAGE_CONTAINER}>
             <motion.div className="real-ui-surface" style={{ padding: 0, overflow: 'hidden', borderRadius: 20, minHeight: 168 }} variants={PAGE_CONTENT}>
-              <ViScrollArea orientation="vertical" variant="filled" size="sm" inset={14} maxHeight={168} ariaLabel="Rounded code list with inset handle">
+              <ViScrollArea orientation="vertical" size="sm" inset={14} maxHeight={168} ariaLabel="Rounded code list with inset handle">
                 <div style={{ padding: '14px 26px 14px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {AREA_ROWS.map((row) => (
                     <div key={row} style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, color: 'var(--text-strong)', background: 'var(--card-bg)' }}>
@@ -490,7 +461,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
 
           <motion.div className="real-ui-card" variants={PAGE_CONTAINER}>
             <motion.div className="real-ui-surface" style={{ padding: 0, overflow: 'hidden', borderRadius: 20, minHeight: 168, justifyContent: 'center' }} variants={PAGE_CONTENT}>
-              <ViScrollArea orientation="horizontal" variant="outline" size="md" inset={14} showTrack ariaLabel="Horizontal token rail with inset handle">
+              <ViScrollArea orientation="horizontal" size="sm" inset={14} ariaLabel="Horizontal token rail with inset handle">
                 <div style={{ padding: '20px 16px 32px', display: 'flex', gap: 10, width: 'max-content' }}>
                   {TOKEN_CARDS.map((card) => (
                     <div
@@ -515,7 +486,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
             </motion.div>
             <div className="real-ui-caption">
               <span>Horizontal token rail</span>
-              <span>Outline md handle inset inside 20px radius</span>
+              <span>Floating sm handle inset inside 20px radius</span>
             </div>
           </motion.div>
         </div>

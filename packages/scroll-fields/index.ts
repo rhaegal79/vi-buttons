@@ -4,7 +4,6 @@ export {
   type ViScrollbarProps,
   type ViScrollAreaProps,
   type ScrollOrientation,
-  type ScrollFieldVariant,
   type ScrollFieldSize
 } from './ViScrollArea';
 export {

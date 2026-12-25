@@ -10,12 +10,10 @@ import {
 import './vi-scroll-area.css';
 
 export type ScrollOrientation = 'vertical' | 'horizontal' | 'both';
-export type ScrollFieldVariant = 'filled' | 'outline';
 export type ScrollFieldSize = 'sm' | 'md' | 'lg';
 
 export interface ViScrollbarProps {
   orientation?: 'vertical' | 'horizontal';
-  variant?: ScrollFieldVariant;
   size?: ScrollFieldSize;
   showTrack?: boolean;
   value?: number;
@@ -30,7 +28,6 @@ export interface ViScrollbarProps {
 
 export interface ViScrollAreaProps {
   orientation?: ScrollOrientation;
-  variant?: ScrollFieldVariant;
   size?: ScrollFieldSize;
   inset?: number;
   fade?: boolean;
@@ -51,9 +48,8 @@ function clamp01(v: number) {
 /** Pure standalone draggable scroll handle (no surrounding container box). */
 export function ViScrollbar({
   orientation = 'vertical',
-  variant = 'filled',
   size = 'md',
-  showTrack = true,
+  showTrack = false,
   value,
   defaultValue = 0.2,
   thumbRatio = 0.38,
@@ -144,7 +140,7 @@ export function ViScrollbar({
       aria-valuemax={100}
       aria-valuenow={Math.round(currentVal * 100)}
       aria-disabled={disabled || undefined}
-      className={`vi-sb vi-sb--${orientation} vi-sb--${variant} vi-sb--${size}${showTrack ? ' vi-sb--track' : ''}${disabled ? ' is-disabled' : ''} ${className}`.trim()}
+      className={`vi-sb vi-sb--${orientation} vi-sb--${size}${showTrack ? ' vi-sb--track' : ''}${disabled ? ' is-disabled' : ''} ${className}`.trim()}
       style={trackStyle}
       onPointerDown={onTrackDown}
     >
@@ -193,7 +189,6 @@ const INITIAL_METRICS: ThumbMetrics = {
 /** Frameless scroll viewport with inset custom scroll handles (never clips rounded corners). */
 export function ViScrollArea({
   orientation = 'vertical',
-  variant = 'filled',
   size = 'md',
   inset = 12,
   fade = false,
@@ -372,7 +367,7 @@ export function ViScrollArea({
 
   return (
     <div
-      className={`vi-sa vi-sa--${variant} vi-sa--${size} vi-sa--${orientation}${showTrack ? ' vi-sa--track' : ''}${autoHide ? ' vi-sa--autohide' : ''} ${className}`.trim()}
+      className={`vi-sa vi-sa--${size} vi-sa--${orientation}${showTrack ? ' vi-sa--track' : ''}${autoHide ? ' vi-sa--autohide' : ''} ${className}`.trim()}
       style={rootStyle}
       data-visible={barsVisible ? 'true' : 'false'}
       data-fade-top={fade && metrics.fadeTop ? 'true' : 'false'}

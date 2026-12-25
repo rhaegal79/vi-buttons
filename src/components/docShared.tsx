@@ -79,7 +79,6 @@ export function CodeScrollView({ code }: { code: string }) {
   return (
     <ViScrollArea
       orientation="both"
-      variant="filled"
       size="sm"
       inset={14}
       autoHide
