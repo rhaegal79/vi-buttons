@@ -1,0 +1,524 @@
+/* Vi Progress Bars & Sliders: Linear, Segmented, Ring Progress + Single & Range Sliders */
+/* Synced with Figma TC | Design System: Progress & Sliders — Zero Drop Shadows */
+
+.vi-progress,
+.vi-slider-field {
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
+  --vi-ps-radius: var(--radius-default, var(--vi-radius-default, 9999px));
+
+  /* Dark Mode Semantic Tokens (Default) */
+  --vi-ps-track: #232328;
+  --vi-ps-track-hover: #2c2c33;
+  --vi-ps-track-disabled: #1a1a1f;
+  --vi-ps-border-default: #3f3f46;
+  --vi-ps-border-strong: #52525b;
+  --vi-ps-border-focus: #a1a1aa;
+  --vi-ps-border-disabled: #27272a;
+
+  --vi-ps-fill-default: #fafafa;
+  --vi-ps-fill-success: #47cd89;
+  --vi-ps-fill-warning: #fdb022;
+  --vi-ps-fill-danger: #f97066;
+  --vi-ps-fill-disabled: #52525b;
+
+  --vi-ps-thumb-bg: #fafafa;
+  --vi-ps-thumb-core: #0a0a0a;
+  --vi-ps-thumb-outline-bg: #111113;
+
+  --vi-ps-text-primary: #fafafa;
+  --vi-ps-text-muted: #8a8a93;
+  --vi-ps-text-disabled: #52525b;
+
+  --vi-ps-tick: #52525b;
+  --vi-ps-tick-active: #0a0a0a;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8, 8px);
+  width: 100%;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+[data-theme='light'] .vi-progress,
+[data-theme='light'] .vi-slider-field {
+  --vi-ps-track: #e4e4ea;
+  --vi-ps-track-hover: #d8d8e0;
+  --vi-ps-track-disabled: #efeff3;
+  --vi-ps-border-default: #a1a1aa;
+  --vi-ps-border-strong: #71717a;
+  --vi-ps-border-focus: #52525b;
+  --vi-ps-border-disabled: #e4e4e7;
+
+  --vi-ps-fill-default: #0e0e11;
+  --vi-ps-fill-success: #079455;
+  --vi-ps-fill-warning: #dc6803;
+  --vi-ps-fill-danger: #d92d20;
+  --vi-ps-fill-disabled: #a1a1aa;
+
+  --vi-ps-thumb-bg: #0e0e11;
+  --vi-ps-thumb-core: #ffffff;
+  --vi-ps-thumb-outline-bg: #ffffff;
+
+  --vi-ps-text-primary: #18181b;
+  --vi-ps-text-muted: #71717a;
+  --vi-ps-text-disabled: #a1a1aa;
+
+  --vi-ps-tick: #a1a1aa;
+  --vi-ps-tick-active: #ffffff;
+}
+
+/* Shared Label / Value Meta Row */
+.vi-ps-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12, 12px);
+  width: 100%;
+}
+
+.vi-ps-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--vi-ps-text-primary);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  white-space: nowrap;
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-ps-value {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--vi-ps-text-muted);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  white-space: nowrap;
+  transition: color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-progress--sm .vi-ps-label,
+.vi-slider-field--sm .vi-ps-label { font-size: 12px; }
+.vi-progress--lg .vi-ps-label,
+.vi-slider-field--lg .vi-ps-label { font-size: 14px; }
+
+.vi-slider-field[data-disabled='true'] .vi-ps-label,
+.vi-slider-field[data-disabled='true'] .vi-ps-value {
+  color: var(--vi-ps-text-disabled);
+}
+
+/* Tone Resolution */
+.vi-progress { --vi-ps-accent: var(--vi-ps-fill-default); }
+.vi-progress--success { --vi-ps-accent: var(--vi-ps-fill-success); }
+.vi-progress--warning { --vi-ps-accent: var(--vi-ps-fill-warning); }
+.vi-progress--danger { --vi-ps-accent: var(--vi-ps-fill-danger); }
+
+.vi-progress--success .vi-ps-value { color: var(--vi-ps-fill-success); }
+.vi-progress--warning .vi-ps-value { color: var(--vi-ps-fill-warning); }
+.vi-progress--danger .vi-ps-value { color: var(--vi-ps-fill-danger); }
+
+/* ==========================================================================
+   Progress: Linear
+   ========================================================================== */
+.vi-progress-track {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--vi-ps-track);
+  border-radius: var(--vi-ps-bar-r, 9999px);
+  transition:
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-progress--sm { --vi-ps-track-h: 4px; --vi-ps-bar-r: min(var(--vi-ps-radius), 2px); }
+.vi-progress--md { --vi-ps-track-h: 6px; --vi-ps-bar-r: min(var(--vi-ps-radius), 3px); }
+.vi-progress--lg { --vi-ps-track-h: 8px; --vi-ps-bar-r: min(var(--vi-ps-radius), 4px); }
+
+.vi-progress-track {
+  height: var(--vi-ps-track-h);
+}
+
+.vi-progress-fill {
+  height: 100%;
+  background: var(--vi-ps-accent);
+  border-radius: inherit;
+  transform-origin: left center;
+  transition:
+    width var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-progress-fill--indeterminate {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  animation: vi-progress-sweep 1.2s var(--vi-ease) infinite;
+}
+
+@keyframes vi-progress-sweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(280%); }
+}
+
+/* ==========================================================================
+   Progress: Segmented
+   ========================================================================== */
+.vi-progress-segs {
+  display: grid;
+  gap: var(--space-4, 4px);
+  width: 100%;
+}
+
+.vi-progress-seg {
+  position: relative;
+  height: var(--vi-ps-track-h);
+  border-radius: var(--vi-ps-bar-r, 9999px);
+  background: var(--vi-ps-track);
+  overflow: hidden;
+  transition:
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-progress-seg-fill {
+  height: 100%;
+  background: var(--vi-ps-accent);
+  border-radius: inherit;
+  transition:
+    width var(--vi-dur-enter) var(--vi-ease),
+    opacity var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-progress-seg--pulse .vi-progress-seg-fill {
+  animation: vi-seg-pulse 1.2s var(--vi-ease) infinite;
+}
+
+@keyframes vi-seg-pulse {
+  0%, 100% { opacity: 0.22; }
+  45% { opacity: 1; }
+}
+
+/* ==========================================================================
+   Progress: Ring (Circular)
+   ========================================================================== */
+.vi-progress--ring {
+  width: auto;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-12, 12px);
+}
+
+.vi-progress-ring-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-progress-ring-svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.vi-progress-ring-svg--indeterminate {
+  animation: vi-ring-spin 1s linear infinite;
+}
+
+@keyframes vi-ring-spin {
+  to { transform: rotate(270deg); }
+}
+
+.vi-progress-ring-track {
+  stroke: var(--vi-ps-track);
+  transition: stroke var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-progress-ring-arc {
+  stroke: var(--vi-ps-accent);
+  transition:
+    stroke-dashoffset var(--vi-dur-enter) var(--vi-ease),
+    stroke var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-progress-ring-value {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--vi-ps-text-primary);
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+  user-select: none;
+}
+
+.vi-progress--lg .vi-progress-ring-value {
+  font-size: 13px;
+}
+
+.vi-progress-ring-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 4px);
+}
+
+/* ==========================================================================
+   Slider: Single & Dual-Thumb Range (Filled & Outline)
+   ========================================================================== */
+.vi-slider-field--sm {
+  --vi-sl-track-h: 4px;
+  --vi-sl-thumb: 14px;
+  --vi-sl-hit-h: 24px;
+  --vi-sl-bar-r: min(var(--vi-ps-radius), 2px);
+  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.6), 7px);
+}
+
+.vi-slider-field--md {
+  --vi-sl-track-h: 6px;
+  --vi-sl-thumb: 18px;
+  --vi-sl-hit-h: 28px;
+  --vi-sl-bar-r: min(var(--vi-ps-radius), 3px);
+  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.75), 9px);
+}
+
+.vi-slider-field--lg {
+  --vi-sl-track-h: 8px;
+  --vi-sl-thumb: 22px;
+  --vi-sl-hit-h: 32px;
+  --vi-sl-bar-r: min(var(--vi-ps-radius), 4px);
+  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.9), 11px);
+}
+
+.vi-slider-root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--vi-sl-hit-h);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vi-slider-root[data-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.vi-slider-root.is-dragging {
+  cursor: grabbing;
+}
+
+.vi-slider-track {
+  position: relative;
+  width: 100%;
+  height: var(--vi-sl-track-h);
+  border-radius: var(--vi-sl-bar-r);
+  background: var(--vi-ps-track);
+  box-shadow: inset 0 0 0 0px transparent;
+  transition:
+    height var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    box-shadow var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
+  background: var(--vi-ps-track-hover);
+}
+
+.vi-slider-field--outline .vi-slider-track {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--vi-ps-border-strong);
+}
+
+.vi-slider-field--outline .vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--vi-ps-border-focus);
+}
+
+.vi-slider-root[data-disabled='true'] .vi-slider-track {
+  background: var(--vi-ps-track-disabled);
+  box-shadow: inset 0 0 0 0px transparent;
+}
+
+.vi-slider-field--outline .vi-slider-root[data-disabled='true'] .vi-slider-track {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--vi-ps-border-disabled);
+}
+
+.vi-slider-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: var(--vi-ps-fill-default);
+  transition:
+    left var(--vi-dur-enter) var(--vi-ease),
+    width var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-slider-root.is-dragging .vi-slider-range {
+  transition: none;
+}
+
+.vi-slider-root[data-disabled='true'] .vi-slider-range {
+  background: var(--vi-ps-fill-disabled);
+}
+
+/* Optional Ticks */
+.vi-slider-ticks {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  margin-top: calc(var(--space-2, 2px) * -1);
+}
+
+.vi-slider-tick {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  background: var(--vi-ps-tick);
+  opacity: 0.55;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-slider-tick.is-active {
+  background: var(--vi-ps-text-primary);
+  opacity: 1;
+}
+
+.vi-slider-field[data-disabled='true'] .vi-slider-tick {
+  background: var(--vi-ps-text-disabled);
+  opacity: 0.45;
+}
+
+/* Thumb (Zero Drop Shadows, Concentric Radius) */
+.vi-slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: var(--vi-sl-thumb);
+  height: var(--vi-sl-thumb);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--vi-sl-thumb-r);
+  background: var(--vi-ps-thumb-bg);
+  box-shadow: inset 0 0 0 0px transparent;
+  transform: translate(-50%, -50%) scale(1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  outline: none;
+  z-index: 2;
+  transition:
+    left var(--vi-dur-enter) var(--vi-ease),
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    box-shadow var(--vi-dur-enter) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-slider-thumb::after {
+  content: '';
+  width: 34%;
+  height: 34%;
+  border-radius: min(calc(var(--vi-sl-thumb-r) * 0.5), 4px);
+  background: var(--vi-ps-thumb-core);
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-slider-thumb:hover:not([aria-disabled='true']),
+.vi-slider-thumb.is-active {
+  transform: translate(-50%, -50%) scale(1.1);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-slider-thumb.is-active {
+  cursor: grabbing;
+  z-index: 3;
+}
+
+.vi-slider-root.is-dragging .vi-slider-thumb {
+  transition:
+    transform var(--vi-dur-exit) var(--vi-ease),
+    box-shadow var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-slider-thumb:focus-visible {
+  box-shadow: 0 0 0 2px var(--vi-ps-border-focus);
+}
+
+/* Filled Thumb: Solid brand knob with crisp subtle inset core on hover/drag */
+.vi-slider-field--filled .vi-slider-thumb:hover:not([aria-disabled='true'])::after,
+.vi-slider-field--filled .vi-slider-thumb.is-active::after {
+  opacity: 0.9;
+  transform: scale(1);
+}
+
+/* Outline Thumb: Hollow crisp stroke ring + inner core */
+.vi-slider-field--outline .vi-slider-thumb {
+  background: var(--vi-ps-thumb-outline-bg);
+  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-default);
+}
+
+.vi-slider-field--outline .vi-slider-thumb::after {
+  background: var(--vi-ps-fill-default);
+  opacity: 1;
+  transform: scale(1);
+}
+
+.vi-slider-field--outline .vi-slider-thumb:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-default), 0 0 0 2px var(--vi-ps-border-focus);
+}
+
+.vi-slider-thumb[aria-disabled='true'] {
+  background: var(--vi-ps-fill-disabled);
+  cursor: not-allowed;
+}
+
+.vi-slider-field--outline .vi-slider-thumb[aria-disabled='true'] {
+  background: var(--vi-ps-thumb-outline-bg);
+  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-disabled);
+}
+
+.vi-slider-field--outline .vi-slider-thumb[aria-disabled='true']::after {
+  background: var(--vi-ps-fill-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vi-progress *,
+  .vi-slider-field * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

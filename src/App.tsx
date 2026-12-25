@@ -23,6 +23,7 @@ import { SelectionBody } from './components/SelectionBody';
 import { TogglesBody } from './components/TogglesBody';
 import { DropdownsBody } from './components/DropdownsBody';
 import { BreadcrumbsBody } from './components/BreadcrumbsBody';
+import { ProgressSlidersBody } from './components/ProgressSlidersBody';
 import { HandleCyclePill, HandleTogglePill, RadiusHandleIcon, SizeHandleContent, cycleValue } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
@@ -112,6 +113,7 @@ export default function App() {
     if (window.location.hash === '#toggles') return 'toggles';
     if (window.location.hash === '#dropdowns') return 'dropdowns';
     if (window.location.hash === '#breadcrumbs') return 'breadcrumbs';
+    if (window.location.hash === '#progress-sliders') return 'progress-sliders';
     return 'buttons';
   };
   const [docPage, setDocPage] = useState<DocPage>(parseHash);
@@ -266,6 +268,8 @@ export default function App() {
           <DropdownsBody key="dropdowns" onNotify={notify} />
         ) : docPage === 'breadcrumbs' ? (
           <BreadcrumbsBody key="breadcrumbs" onNotify={notify} />
+        ) : docPage === 'progress-sliders' ? (
+          <ProgressSlidersBody key="progress-sliders" onNotify={notify} />
         ) : (
           <motion.main
             key="buttons"
