@@ -250,12 +250,16 @@ export class SliderExampleComponent {
     const hCls = o.sliderSize === 'sm' ? 'h-5' : o.sliderSize === 'lg' ? 'h-9' : 'h-7';
     const trackBg =
       o.sliderStyle === 'outline'
-        ? 'p-[3px] bg-transparent ring-[1.5px] ring-inset ring-zinc-500'
+        ? 'bg-zinc-100 dark:bg-zinc-900'
         : 'bg-zinc-200 dark:bg-zinc-800';
+    const fillBg =
+      o.sliderStyle === 'outline'
+        ? 'bg-zinc-300 dark:bg-zinc-700'
+        : 'bg-zinc-950 dark:bg-zinc-50';
     return `<div class="flex flex-col gap-2 w-full">
   <div class="relative w-full ${hCls} ${rTw} ${trackBg} overflow-hidden">
     <div class="relative h-full w-full ${rTw} overflow-hidden">
-      <div class="absolute inset-y-0 flex items-center justify-end pr-3 ${rTw} bg-zinc-950 dark:bg-zinc-50" style="left: ${isRange ? o.sliderRange[0] : 0}%; width: ${isRange ? o.sliderRange[1] - o.sliderRange[0] : o.sliderValue}%">
+      <div class="absolute inset-y-0 flex items-center justify-end pr-3 ${rTw} ${fillBg}" style="left: ${isRange ? o.sliderRange[0] : 0}%; width: ${isRange ? o.sliderRange[1] - o.sliderRange[0] : o.sliderValue}%">
         <span class="w-[3px] h-2.5 rounded-full bg-white/75 dark:bg-zinc-950/75" aria-hidden="true" />
       </div>
     </div>

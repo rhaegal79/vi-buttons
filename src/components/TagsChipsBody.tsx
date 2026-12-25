@@ -42,7 +42,6 @@ const COMPONENT_KINDS: { value: TcComponentKind; label: string }[] = [
 ];
 
 const TAG_VARIANTS: { value: TagVariant; label: string }[] = [
-  { value: 'soft', label: 'Soft' },
   { value: 'filled', label: 'Filled' },
   { value: 'outline', label: 'Outline' }
 ];
@@ -97,7 +96,7 @@ export function TagsChipsBody({ onNotify }: { onNotify: (msg: string) => void })
   const [component, setComponent] = useState<TcComponentKind>('tag');
 
   // Tag state
-  const [tagVariant, setTagVariant] = useState<TagVariant>('soft');
+  const [tagVariant, setTagVariant] = useState<TagVariant>('outline');
   const [tagTone, setTagTone] = useState<TagTone>('neutral');
   const [showDot, setShowDot] = useState(true);
 
@@ -529,35 +528,6 @@ export function TagsChipsBody({ onNotify }: { onNotify: (msg: string) => void })
             )}
 
             <div className="ctrl-row">
-              <span className="ctrl-label">Size</span>
-              <SegmentedControl
-                id="tc-size"
-                ariaLabel="Size"
-                fill
-                options={SIZES.map((s) => ({ value: s, label: s }))}
-                value={size}
-                onChange={setSize}
-              />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="tc-radius"
-                ariaLabel="Corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
-
-            <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
               <div className="group-options-grid">
                 <button
@@ -602,6 +572,35 @@ export function TagsChipsBody({ onNotify }: { onNotify: (msg: string) => void })
                   Disabled
                 </button>
               </div>
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Size</span>
+              <SegmentedControl
+                id="tc-size"
+                ariaLabel="Size"
+                fill
+                options={SIZES.map((s) => ({ value: s, label: s }))}
+                value={size}
+                onChange={setSize}
+              />
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Radius</span>
+              <SegmentedControl
+                id="tc-radius"
+                ariaLabel="Corner radius"
+                fill
+                options={RADIUS_PRESETS.map((r) => ({
+                  value: r.value,
+                  label: <RadiusGlyph value={r.value} />,
+                  title: r.label,
+                  ariaLabel: r.label
+                }))}
+                value={radius}
+                onChange={setRadius}
+              />
             </div>
           </motion.div>
         </motion.div>
@@ -655,7 +654,7 @@ export function TagsChipsBody({ onNotify }: { onNotify: (msg: string) => void })
                       return (
                         <ViTag
                           key={id}
-                          variant="soft"
+                          variant="outline"
                           size="sm"
                           tone="neutral"
                           dot

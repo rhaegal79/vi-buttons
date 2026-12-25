@@ -221,8 +221,8 @@ export class ExampleComponent {}`;
     const h = s.size === 'sm' ? 'h-8 px-3 text-xs' : s.size === 'md' ? 'h-10 px-3.5 text-sm' : 'h-11 px-4 text-[15px]';
     const surf =
       s.variant === 'filled'
-        ? 'bg-zinc-100 dark:bg-zinc-900 border-transparent focus:bg-white dark:focus:bg-zinc-950'
-        : 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800';
+        ? 'bg-zinc-200/80 dark:bg-zinc-800 border-transparent focus:bg-white dark:focus:bg-zinc-950'
+        : 'bg-zinc-100 dark:bg-zinc-900 border-transparent focus:bg-white dark:focus:bg-zinc-950';
     const borderStatus =
       s.status === 'error'
         ? 'border-red-500'

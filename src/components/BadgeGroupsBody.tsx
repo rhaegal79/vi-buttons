@@ -218,21 +218,6 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
               <SegmentedControl id="bgp-tone" ariaLabel="Badge group tone" fill className="style-tabs" options={TONES} value={tone} onChange={setTone} />
             </div>
             <div className="ctrl-row">
-              <span className="ctrl-label">Size</span>
-              <SegmentedControl id="bgp-size" ariaLabel="Badge group size" fill options={SIZES.map((s) => ({ value: s, label: s }))} value={size} onChange={setSize} />
-            </div>
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="bgp-radius"
-                ariaLabel="Outer radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({ value: r.value, label: <RadiusGlyph value={r.value} />, title: r.label, ariaLabel: r.label }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
-            <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
               <div className="group-options-grid">
                 <button
@@ -249,6 +234,21 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
                   Disabled
                 </button>
               </div>
+            </div>
+            <div className="ctrl-row">
+              <span className="ctrl-label">Size</span>
+              <SegmentedControl id="bgp-size" ariaLabel="Badge group size" fill options={SIZES.map((s) => ({ value: s, label: s }))} value={size} onChange={setSize} />
+            </div>
+            <div className="ctrl-row">
+              <span className="ctrl-label">Radius</span>
+              <SegmentedControl
+                id="bgp-radius"
+                ariaLabel="Outer radius"
+                fill
+                options={RADIUS_PRESETS.map((r) => ({ value: r.value, label: <RadiusGlyph value={r.value} />, title: r.label, ariaLabel: r.label }))}
+                value={radius}
+                onChange={setRadius}
+              />
             </div>
           </motion.div>
         </motion.div>

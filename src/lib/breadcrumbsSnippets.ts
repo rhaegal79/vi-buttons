@@ -102,7 +102,7 @@ export class BreadcrumbsExampleComponent {}`;
 
   if (tab === 'tailwind') {
     const rCls = o.radius === 9999 ? 'rounded-full' : o.radius === 0 ? 'rounded-none' : o.radius === 12 ? 'rounded-xl' : 'rounded-lg';
-    const wrapCls = o.variant === 'contained' ? `border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-950 ${rCls}` : '';
+    const wrapCls = o.variant === 'contained' ? `bg-zinc-100 p-1 dark:bg-zinc-900 ${rCls}` : '';
     const szCls = o.size === 'sm' ? 'px-1.5 py-1 text-xs' : o.size === 'lg' ? 'px-2.5 py-2 text-[15px]' : 'px-2 py-1.5 text-sm';
 
     return `<nav aria-label="Breadcrumb">
@@ -112,7 +112,7 @@ export class BreadcrumbsExampleComponent {}`;
       <span class="text-zinc-400" aria-hidden="true">${sepChar}</span>
     </li>
     <li class="inline-flex items-center gap-0.5">
-      <span aria-current="page" class="${szCls} ${rCls} font-semibold text-zinc-950 dark:text-zinc-50 ${o.variant !== 'text' ? 'bg-zinc-100 dark:bg-zinc-900' : ''}">Breadcrumbs</span>
+      <span aria-current="page" class="${szCls} ${rCls} font-semibold ${o.variant === 'contained' ? 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950' : o.variant === 'subtle' ? 'bg-zinc-100 text-zinc-950 dark:bg-zinc-900 dark:text-zinc-50' : 'text-zinc-950 dark:text-zinc-50'}">Breadcrumbs</span>
     </li>
   </ol>
 </nav>`;

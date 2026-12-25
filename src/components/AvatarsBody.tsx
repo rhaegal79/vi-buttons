@@ -403,35 +403,6 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
             </div>
 
             <div className="ctrl-row">
-              <span className="ctrl-label">Size</span>
-              <SegmentedControl
-                id="av-size"
-                ariaLabel="Avatar size"
-                fill
-                options={AV_SIZES.map((s) => ({ value: s, label: s }))}
-                value={size}
-                onChange={setSize}
-              />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="av-radius"
-                ariaLabel="Corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
-
-            <div className="ctrl-row">
               <span className="ctrl-label">Status</span>
               <SegmentedControl
                 id="av-status"
@@ -480,6 +451,35 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                   Overflow
                 </button>
               </div>
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Size</span>
+              <SegmentedControl
+                id="av-size"
+                ariaLabel="Avatar size"
+                fill
+                options={AV_SIZES.map((s) => ({ value: s, label: s }))}
+                value={size}
+                onChange={setSize}
+              />
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Radius</span>
+              <SegmentedControl
+                id="av-radius"
+                ariaLabel="Corner radius"
+                fill
+                options={RADIUS_PRESETS.map((r) => ({
+                  value: r.value,
+                  label: <RadiusGlyph value={r.value} />,
+                  title: r.label,
+                  ariaLabel: r.label
+                }))}
+                value={radius}
+                onChange={setRadius}
+              />
             </div>
           </motion.div>
         </motion.div>

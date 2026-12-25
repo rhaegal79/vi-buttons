@@ -348,6 +348,26 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
             </div>
 
             <div className="ctrl-row">
+              <span className="ctrl-label">Options</span>
+              <div className="group-options-grid">
+                <button
+                  type="button"
+                  className={`toggle-chip${showHomeIcon ? ' active' : ''}`}
+                  onClick={() => setShowHomeIcon((v) => !v)}
+                >
+                  Home Icon
+                </button>
+                <button
+                  type="button"
+                  className={`toggle-chip${collapsed ? ' active' : ''}`}
+                  onClick={() => setCollapsed((v) => !v)}
+                >
+                  Collapse
+                </button>
+              </div>
+            </div>
+
+            <div className="ctrl-row">
               <span className="ctrl-label">Size</span>
               <SegmentedControl
                 id="bc-size"
@@ -374,26 +394,6 @@ export function BreadcrumbsBody({ onNotify }: { onNotify: (msg: string) => void 
                 value={radius}
                 onChange={setRadius}
               />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Options</span>
-              <div className="group-options-grid">
-                <button
-                  type="button"
-                  className={`toggle-chip${showHomeIcon ? ' active' : ''}`}
-                  onClick={() => setShowHomeIcon((v) => !v)}
-                >
-                  Home Icon
-                </button>
-                <button
-                  type="button"
-                  className={`toggle-chip${collapsed ? ' active' : ''}`}
-                  onClick={() => setCollapsed((v) => !v)}
-                >
-                  Collapse
-                </button>
-              </div>
             </div>
           </motion.div>
         </motion.div>

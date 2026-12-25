@@ -312,6 +312,26 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
             </div>
 
             <div className="ctrl-row">
+              <span className="ctrl-label">Options</span>
+              <div className="group-options-grid">
+                <button
+                  type="button"
+                  className={`toggle-chip${checked ? ' active' : ''}`}
+                  onClick={() => setChecked((v) => !v)}
+                >
+                  On
+                </button>
+                <button
+                  type="button"
+                  className={`toggle-chip${disabled ? ' active' : ''}`}
+                  onClick={() => setDisabled((v) => !v)}
+                >
+                  Disabled
+                </button>
+              </div>
+            </div>
+
+            <div className="ctrl-row">
               <span className="ctrl-label">Size</span>
               <SegmentedControl
                 id="tg-size"
@@ -338,26 +358,6 @@ export function TogglesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 value={radius}
                 onChange={setRadius}
               />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Options</span>
-              <div className="group-options-grid">
-                <button
-                  type="button"
-                  className={`toggle-chip${checked ? ' active' : ''}`}
-                  onClick={() => setChecked((v) => !v)}
-                >
-                  On
-                </button>
-                <button
-                  type="button"
-                  className={`toggle-chip${disabled ? ' active' : ''}`}
-                  onClick={() => setDisabled((v) => !v)}
-                >
-                  Disabled
-                </button>
-              </div>
             </div>
           </motion.div>
         </motion.div>

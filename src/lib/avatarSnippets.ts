@@ -154,9 +154,9 @@ export class AvatarExampleComponent {}`;
 
   if (tab === 'tailwind') {
     const surface =
-      o.variant === 'outline'
-        ? 'bg-white border border-zinc-300 text-zinc-900 dark:bg-zinc-950 dark:border-zinc-700 dark:text-zinc-100'
-        : 'bg-zinc-200 border border-zinc-900/10 text-zinc-900 dark:bg-zinc-800 dark:border-white/10 dark:text-zinc-100';
+      o.variant === 'filled'
+        ? 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950'
+        : 'bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100';
     const dotBg =
       o.status === 'online'
         ? 'bg-emerald-500'

@@ -40,8 +40,8 @@ const DROPDOWN_MODES: { value: DropdownMode; label: string }[] = [
 ];
 
 const TRIGGER_STYLES: { value: DropdownTriggerStyle; label: string }[] = [
-  { value: 'outline', label: 'Outline' },
-  { value: 'filled', label: 'Filled' }
+  { value: 'filled', label: 'Filled' },
+  { value: 'outline', label: 'Outline' }
 ];
 
 const SIZES: DropdownSize[] = ['sm', 'md', 'lg'];
@@ -449,35 +449,6 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
             </div>
 
             <div className="ctrl-row">
-              <span className="ctrl-label">Size</span>
-              <SegmentedControl
-                id="dd-size"
-                ariaLabel="Dropdown size"
-                fill
-                options={SIZES.map((s) => ({ value: s, label: s }))}
-                value={size}
-                onChange={setSize}
-              />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="dd-radius"
-                ariaLabel="Corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
-
-            <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
               <div className="group-options-grid">
                 <button
@@ -511,6 +482,35 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
                   Disabled
                 </button>
               </div>
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Size</span>
+              <SegmentedControl
+                id="dd-size"
+                ariaLabel="Dropdown size"
+                fill
+                options={SIZES.map((s) => ({ value: s, label: s }))}
+                value={size}
+                onChange={setSize}
+              />
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Radius</span>
+              <SegmentedControl
+                id="dd-radius"
+                ariaLabel="Corner radius"
+                fill
+                options={RADIUS_PRESETS.map((r) => ({
+                  value: r.value,
+                  label: <RadiusGlyph value={r.value} />,
+                  title: r.label,
+                  ariaLabel: r.label
+                }))}
+                value={radius}
+                onChange={setRadius}
+              />
             </div>
           </motion.div>
         </motion.div>

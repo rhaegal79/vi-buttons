@@ -263,6 +263,16 @@ export function BadgesBody({ onNotify }: { onNotify: (msg: string) => void }) {
               <SegmentedControl id="badge-tone" ariaLabel="Badge tone" fill className="style-tabs" options={TONES} value={tone} onChange={setTone} />
             </div>
             <div className="ctrl-row">
+              <span className="ctrl-label">Options</span>
+              <div className="modifier-grid">
+                <button type="button" className={`toggle-chip${dot ? ' active' : ''}`} onClick={() => setDot((v) => !v)}>Dot</button>
+                <button type="button" className={`toggle-chip${icon ? ' active' : ''}`} onClick={() => setIcon((v) => !v)}>Icon</button>
+                <button type="button" className={`toggle-chip${close ? ' active' : ''}`} onClick={() => setClose((v) => !v)}>Close</button>
+                <button type="button" className={`toggle-chip${arrow ? ' active' : ''}`} onClick={() => setArrow((v) => !v)}>Arrow</button>
+                <button type="button" className={`toggle-chip${disabled ? ' active' : ''}`} onClick={() => setDisabled((v) => !v)}>Disabled</button>
+              </div>
+            </div>
+            <div className="ctrl-row">
               <span className="ctrl-label">Size</span>
               <SegmentedControl id="badge-size" ariaLabel="Badge size" fill options={SIZES.map((s) => ({ value: s, label: s }))} value={size} onChange={setSize} />
             </div>
@@ -276,16 +286,6 @@ export function BadgesBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 value={radius}
                 onChange={setRadius}
               />
-            </div>
-            <div className="ctrl-row">
-              <span className="ctrl-label">Options</span>
-              <div className="modifier-grid">
-                <button type="button" className={`toggle-chip${dot ? ' active' : ''}`} onClick={() => setDot((v) => !v)}>Dot</button>
-                <button type="button" className={`toggle-chip${icon ? ' active' : ''}`} onClick={() => setIcon((v) => !v)}>Icon</button>
-                <button type="button" className={`toggle-chip${close ? ' active' : ''}`} onClick={() => setClose((v) => !v)}>Close</button>
-                <button type="button" className={`toggle-chip${arrow ? ' active' : ''}`} onClick={() => setArrow((v) => !v)}>Arrow</button>
-                <button type="button" className={`toggle-chip${disabled ? ' active' : ''}`} onClick={() => setDisabled((v) => !v)}>Disabled</button>
-              </div>
             </div>
           </motion.div>
         </motion.div>

@@ -44,7 +44,7 @@ export function buildTagChipSnippet(tab: FrameworkTab, o: TagChipSnippetOpts): s
   if (o.component === 'tag') {
     if (tab === 'react') {
       const props = [
-        o.tagVariant !== 'soft' ? `variant="${o.tagVariant}"` : '',
+        o.tagVariant !== 'outline' ? `variant="${o.tagVariant}"` : '',
         o.tagSize !== 'md' ? `size="${o.tagSize}"` : '',
         o.tagTone !== 'neutral' ? `tone="${o.tagTone}"` : '',
         o.showDot ? 'dot' : '',
@@ -107,17 +107,15 @@ export class TagExampleComponent {}`;
     if (tab === 'tailwind') {
       const sz = o.tagSize === 'sm' ? 'px-2 py-1 text-[11.5px]' : o.tagSize === 'lg' ? 'px-3 py-2 text-[13.5px]' : 'px-2.5 py-1.5 text-[12.5px]';
       const toneCls =
-        o.tagVariant === 'outline'
-          ? o.tagTone === 'success' ? 'border border-emerald-500 text-emerald-600 dark:text-emerald-400'
-            : o.tagTone === 'warning' ? 'border border-amber-500 text-amber-600 dark:text-amber-400'
-              : o.tagTone === 'danger' ? 'border border-red-500 text-red-600 dark:text-red-400'
-                : 'border border-zinc-400 dark:border-zinc-600 text-zinc-900 dark:text-zinc-100'
-          : o.tagVariant === 'filled'
-            ? o.tagTone === 'success' ? 'bg-emerald-600 text-white'
-              : o.tagTone === 'warning' ? 'bg-amber-600 text-white'
-                : o.tagTone === 'danger' ? 'bg-red-600 text-white'
-                  : 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950'
-            : 'bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100';
+        o.tagVariant === 'filled'
+          ? o.tagTone === 'success' ? 'bg-emerald-600 text-white'
+            : o.tagTone === 'warning' ? 'bg-amber-600 text-white'
+              : o.tagTone === 'danger' ? 'bg-red-600 text-white'
+                : 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950'
+          : o.tagTone === 'success' ? 'border border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+            : o.tagTone === 'warning' ? 'border border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-400'
+              : o.tagTone === 'danger' ? 'border border-red-500/35 bg-red-500/10 text-red-700 dark:text-red-400'
+                : 'border border-zinc-200 bg-white text-zinc-900 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100';
       return `<span class="inline-flex items-center gap-1.5 ${sz} ${rTw} font-medium ${toneCls}">${o.showDot ? '\n  <span class="h-1.5 w-1.5 rounded-full bg-current" />' : ''}
   Design System
 </span>`;
@@ -236,8 +234,8 @@ export class ChipExampleComponent {
     const cls =
       o.chipVariant === 'outline'
         ? o.selected
-          ? 'border border-zinc-950 bg-zinc-950/10 text-zinc-950 dark:border-zinc-50 dark:bg-zinc-50/10 dark:text-zinc-50'
-          : 'border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300'
+          ? 'border border-zinc-500 bg-zinc-200 text-zinc-950 dark:border-zinc-400 dark:bg-zinc-800 dark:text-zinc-50'
+          : 'border border-zinc-200 bg-white text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300'
         : o.selected
           ? 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950'
           : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300';

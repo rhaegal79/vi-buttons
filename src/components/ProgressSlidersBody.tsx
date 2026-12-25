@@ -504,35 +504,6 @@ export function ProgressSlidersBody({ onNotify }: { onNotify: (msg: string) => v
             )}
 
             <div className="ctrl-row">
-              <span className="ctrl-label">Size</span>
-              <SegmentedControl
-                id="ps-size"
-                ariaLabel="Size"
-                fill
-                options={SIZES.map((s) => ({ value: s, label: s }))}
-                value={size}
-                onChange={setSize}
-              />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="ps-radius"
-                ariaLabel="Corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
-
-            <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
               <div className="group-options-grid">
                 <button
@@ -593,6 +564,35 @@ export function ProgressSlidersBody({ onNotify }: { onNotify: (msg: string) => v
                 />
               </div>
             )}
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Size</span>
+              <SegmentedControl
+                id="ps-size"
+                ariaLabel="Size"
+                fill
+                options={SIZES.map((s) => ({ value: s, label: s }))}
+                value={size}
+                onChange={setSize}
+              />
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Radius</span>
+              <SegmentedControl
+                id="ps-radius"
+                ariaLabel="Corner radius"
+                fill
+                options={RADIUS_PRESETS.map((r) => ({
+                  value: r.value,
+                  label: <RadiusGlyph value={r.value} />,
+                  title: r.label,
+                  ariaLabel: r.label
+                }))}
+                value={radius}
+                onChange={setRadius}
+              />
+            </div>
           </motion.div>
         </motion.div>
 

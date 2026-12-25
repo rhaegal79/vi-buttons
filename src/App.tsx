@@ -559,35 +559,6 @@ export default function App() {
                   </div>
 
                   <div className="ctrl-row">
-                    <span className="ctrl-label">Size</span>
-                    <SegmentedControl
-                      id="btn-size"
-                      ariaLabel="Button size"
-                      fill
-                      options={SIZES.map((sz) => ({ value: sz, label: sz }))}
-                      value={size}
-                      onChange={setSize}
-                    />
-                  </div>
-
-                  <div className="ctrl-row">
-                    <span className="ctrl-label">Radius</span>
-                    <SegmentedControl
-                      id="btn-radius"
-                      ariaLabel="Corner radius"
-                      fill
-                      options={RADIUS_PRESETS.map((r) => ({
-                        value: r.value,
-                        label: <RadiusGlyph value={r.value} />,
-                        title: r.label,
-                        ariaLabel: r.label
-                      }))}
-                      value={radius}
-                      onChange={setRadius}
-                    />
-                  </div>
-
-                  <div className="ctrl-row">
                     <span className="ctrl-label">Options</span>
                     <div className="modifier-grid">
                       <button type="button" className={`toggle-chip${iconOnly ? ' active' : ''}`} onClick={() => setIconOnly((v) => !v)}>
@@ -616,6 +587,35 @@ export default function App() {
                         Disabled
                       </button>
                     </div>
+                  </div>
+
+                  <div className="ctrl-row">
+                    <span className="ctrl-label">Size</span>
+                    <SegmentedControl
+                      id="btn-size"
+                      ariaLabel="Button size"
+                      fill
+                      options={SIZES.map((sz) => ({ value: sz, label: sz }))}
+                      value={size}
+                      onChange={setSize}
+                    />
+                  </div>
+
+                  <div className="ctrl-row">
+                    <span className="ctrl-label">Radius</span>
+                    <SegmentedControl
+                      id="btn-radius"
+                      ariaLabel="Corner radius"
+                      fill
+                      options={RADIUS_PRESETS.map((r) => ({
+                        value: r.value,
+                        label: <RadiusGlyph value={r.value} />,
+                        title: r.label,
+                        ariaLabel: r.label
+                      }))}
+                      value={radius}
+                      onChange={setRadius}
+                    />
                   </div>
                 </motion.div>
               </motion.div>

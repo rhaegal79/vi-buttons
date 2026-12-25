@@ -181,8 +181,8 @@ export class DropdownExampleComponent {
   if (tab === 'tailwind') {
     const trigCls =
       o.triggerStyle === 'filled'
-        ? 'bg-zinc-200 dark:bg-zinc-800 border-transparent'
-        : 'bg-white dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800';
+        ? 'bg-zinc-950 text-white dark:bg-zinc-50 dark:text-zinc-950 border-transparent'
+        : 'bg-zinc-100 text-zinc-950 dark:bg-zinc-900 dark:text-zinc-50 border-transparent';
     const hCls = o.size === 'sm' ? 'h-8 px-3 text-xs' : o.size === 'lg' ? 'h-11 px-4 text-[15px]' : 'h-10 px-4 text-sm';
     const rCls = o.radius === 9999 ? 'rounded-full' : o.radius === 0 ? 'rounded-none' : o.radius === 12 ? 'rounded-xl' : 'rounded-lg';
 

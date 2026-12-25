@@ -204,7 +204,7 @@ import { BadgeGroupComponent } from './packages/angular/badge-group.component';
 export class ExampleComponent {}`;
   }
 
-  const innerStyle = s.variant === 'soft' ? 'solid' : 'outline';
+  const innerStyle: BadgeStyle = s.variant === 'soft' ? 'solid' : 'subtle';
   if (tab === 'vanilla') {
     const badge = `  <span class="vi-badge vi-badge--${innerStyle} vi-badge--${s.size} vi-tone--${s.tone} vi-badge-group__badge">${s.badge}</span>`;
     const msg = `  <span class="vi-badge-group__message">${s.message}</span>`;
@@ -221,9 +221,8 @@ ${s.position === 'leading' ? `${badge}\n${msg}${arrow}` : `${msg}\n${badge}`}
       'inline-flex items-center gap-2 p-1 font-medium',
       s.position === 'leading' ? 'pr-3' : 'pl-3',
       twRadius(s.radius),
-      t.subtle,
-      t.text,
-      s.variant === 'subtle' ? `border ${t.border}` : 'border border-transparent',
+      s.variant === 'subtle' ? `${t.subtle} ${t.text} ${t.border}` : `${t.subtle} ${t.text} border-transparent`,
+      'border',
       'transition-colors duration-[140ms] hover:duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]'
     ].join(' ');
     const inner = twBadgeClasses({ variant: innerStyle, tone: s.tone, size: s.size, radius: s.radius, disabled: s.disabled });

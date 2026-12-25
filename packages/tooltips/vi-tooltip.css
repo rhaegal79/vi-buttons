@@ -13,24 +13,27 @@
   --vi-tt-inner-r: max(0px, calc(var(--vi-tt-outer-r) - var(--vi-tt-bezel)));
 
   /* Dark Mode Semantic Tokens (Default — Whisper Hairlines & Calm Contrast) */
-  --vi-tt-filled-outer-bg: #141417;
-  --vi-tt-filled-outer-border: rgba(255, 255, 255, 0.075);
-  --vi-tt-filled-inner-bg: #1e1e23;
-  --vi-tt-filled-inner-border: rgba(255, 255, 255, 0.06);
+  --vi-tt-filled-std-bg: #232328;
+  --vi-tt-filled-outer-bg: #1e1e24;
+  --vi-tt-filled-outer-border: transparent;
+  --vi-tt-filled-inner-bg: #282830;
+  --vi-tt-filled-inner-border: rgba(255, 255, 255, 0.055);
   --vi-tt-filled-fg: #f4f4f6;
   --vi-tt-filled-muted: #9898a3;
   --vi-tt-filled-dot: #d4d4dc;
   --vi-tt-filled-dot-ring: rgba(250, 250, 250, 0.12);
 
-  --vi-tt-outline-outer-bg: #17171b;
-  --vi-tt-outline-outer-border: rgba(255, 255, 255, 0.085);
-  --vi-tt-outline-inner-bg: #101013;
-  --vi-tt-outline-inner-border: rgba(255, 255, 255, 0.055);
+  --vi-tt-outline-std-bg: #141416;
+  --vi-tt-outline-outer-bg: #141416;
+  --vi-tt-outline-outer-border: #27272a;
+  --vi-tt-outline-inner-bg: #1a1a1f;
+  --vi-tt-outline-inner-border: #24242a;
   --vi-tt-outline-fg: #f4f4f6;
   --vi-tt-outline-muted: #94949e;
   --vi-tt-outline-dot: #a1a1aa;
   --vi-tt-outline-dot-ring: rgba(250, 250, 250, 0.1);
 
+  --vi-tt-std-bg: var(--vi-tt-filled-std-bg);
   --vi-tt-outer-bg: var(--vi-tt-filled-outer-bg);
   --vi-tt-outer-border: var(--vi-tt-filled-outer-border);
   --vi-tt-inner-bg: var(--vi-tt-filled-inner-bg);
@@ -45,19 +48,21 @@
 
 [data-theme='light'] .vi-tooltip-wrap,
 [data-theme='light'] .vi-tooltip {
-  --vi-tt-filled-outer-bg: #16161a;
-  --vi-tt-filled-outer-border: rgba(255, 255, 255, 0.08);
-  --vi-tt-filled-inner-bg: #222228;
-  --vi-tt-filled-inner-border: rgba(255, 255, 255, 0.06);
-  --vi-tt-filled-fg: #f4f4f6;
-  --vi-tt-filled-muted: #a1a1aa;
-  --vi-tt-filled-dot: #e4e4e7;
-  --vi-tt-filled-dot-ring: rgba(250, 250, 250, 0.14);
+  --vi-tt-filled-std-bg: #e8e8ef;
+  --vi-tt-filled-outer-bg: #e5e5ed;
+  --vi-tt-filled-outer-border: transparent;
+  --vi-tt-filled-inner-bg: #f6f6fa;
+  --vi-tt-filled-inner-border: rgba(24, 24, 27, 0.05);
+  --vi-tt-filled-fg: #18181b;
+  --vi-tt-filled-muted: #52525b;
+  --vi-tt-filled-dot: #27272a;
+  --vi-tt-filled-dot-ring: rgba(24, 24, 27, 0.1);
 
-  --vi-tt-outline-outer-bg: #f4f4f7;
-  --vi-tt-outline-outer-border: rgba(24, 24, 27, 0.075);
+  --vi-tt-outline-std-bg: #ffffff;
+  --vi-tt-outline-outer-bg: #f7f7fa;
+  --vi-tt-outline-outer-border: #e4e4e7;
   --vi-tt-outline-inner-bg: #ffffff;
-  --vi-tt-outline-inner-border: rgba(24, 24, 27, 0.06);
+  --vi-tt-outline-inner-border: #ececf0;
   --vi-tt-outline-fg: #18181b;
   --vi-tt-outline-muted: #686872;
   --vi-tt-outline-dot: #52525b;
@@ -116,8 +121,8 @@
   align-items: center;
   gap: var(--space-8, 8px);
   border-radius: var(--vi-tt-outer-r);
-  border: 1px solid var(--vi-tt-inner-border);
-  background: var(--vi-tt-inner-bg);
+  border: 1px solid var(--vi-tt-outer-border);
+  background: var(--vi-tt-std-bg);
   color: var(--vi-tt-fg);
   box-shadow: none;
   white-space: nowrap;
@@ -130,6 +135,7 @@
 }
 
 .vi-tooltip--filled {
+  --vi-tt-std-bg: var(--vi-tt-filled-std-bg);
   --vi-tt-outer-bg: var(--vi-tt-filled-outer-bg);
   --vi-tt-outer-border: var(--vi-tt-filled-outer-border);
   --vi-tt-inner-bg: var(--vi-tt-filled-inner-bg);
@@ -141,6 +147,7 @@
 }
 
 .vi-tooltip--outline {
+  --vi-tt-std-bg: var(--vi-tt-outline-std-bg);
   --vi-tt-outer-bg: var(--vi-tt-outline-outer-bg);
   --vi-tt-outer-border: var(--vi-tt-outline-outer-border);
   --vi-tt-inner-bg: var(--vi-tt-outline-inner-bg);

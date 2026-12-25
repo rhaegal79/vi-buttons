@@ -353,35 +353,6 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
             </div>
 
             <div className="ctrl-row">
-              <span className="ctrl-label">Size</span>
-              <SegmentedControl
-                id="sb-size"
-                ariaLabel="Scroll handle size"
-                fill
-                options={SIZES.map((s) => ({ value: s, label: s }))}
-                value={size}
-                onChange={setSize}
-              />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="sb-radius"
-                ariaLabel="Handle corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
-
-            <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
               <div className="group-options-grid">
                 <button
@@ -408,6 +379,35 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                   Disabled
                 </button>
               </div>
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Size</span>
+              <SegmentedControl
+                id="sb-size"
+                ariaLabel="Scroll handle size"
+                fill
+                options={SIZES.map((s) => ({ value: s, label: s }))}
+                value={size}
+                onChange={setSize}
+              />
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Radius</span>
+              <SegmentedControl
+                id="sb-radius"
+                ariaLabel="Handle corner radius"
+                fill
+                options={RADIUS_PRESETS.map((r) => ({
+                  value: r.value,
+                  label: <RadiusGlyph value={r.value} />,
+                  title: r.label,
+                  ariaLabel: r.label
+                }))}
+                value={radius}
+                onChange={setRadius}
+              />
             </div>
           </motion.div>
         </motion.div>

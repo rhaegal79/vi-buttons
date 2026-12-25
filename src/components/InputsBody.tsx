@@ -43,8 +43,8 @@ const INPUT_KINDS: { value: InputKind; label: string }[] = [
 ];
 
 const STYLES: { value: InputStyle; label: string }[] = [
-  { value: 'outline', label: 'Outline' },
-  { value: 'filled', label: 'Filled' }
+  { value: 'filled', label: 'Filled' },
+  { value: 'outline', label: 'Outline' }
 ];
 
 const SIZES: InputSize[] = ['sm', 'md', 'lg'];
@@ -461,35 +461,6 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
             </div>
 
             <div className="ctrl-row">
-              <span className="ctrl-label">Size</span>
-              <SegmentedControl
-                id="input-size"
-                ariaLabel="Input size"
-                fill
-                options={SIZES.map((s) => ({ value: s, label: s }))}
-                value={size}
-                onChange={setSize}
-              />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="input-radius"
-                ariaLabel="Corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
-
-            <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
               <div className="modifier-grid">
                 <button type="button" className={`toggle-chip${showLabel ? ' active' : ''}`} onClick={() => setShowLabel((v) => !v)}>
@@ -523,6 +494,35 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                   Disabled
                 </button>
               </div>
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Size</span>
+              <SegmentedControl
+                id="input-size"
+                ariaLabel="Input size"
+                fill
+                options={SIZES.map((s) => ({ value: s, label: s }))}
+                value={size}
+                onChange={setSize}
+              />
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Radius</span>
+              <SegmentedControl
+                id="input-radius"
+                ariaLabel="Corner radius"
+                fill
+                options={RADIUS_PRESETS.map((r) => ({
+                  value: r.value,
+                  label: <RadiusGlyph value={r.value} />,
+                  title: r.label,
+                  ariaLabel: r.label
+                }))}
+                value={radius}
+                onChange={setRadius}
+              />
             </div>
           </motion.div>
         </motion.div>

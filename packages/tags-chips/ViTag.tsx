@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE } from '../motion';
 import './vi-tag-chip.css';
 
-export type TagVariant = 'soft' | 'filled' | 'outline';
+export type TagVariant = 'filled' | 'outline';
 export type TagSize = 'sm' | 'md' | 'lg';
 export type TagTone = 'neutral' | 'success' | 'warning' | 'danger';
 
@@ -30,7 +30,7 @@ function CloseIcon({ size }: { size: number }) {
 
 export function ViTag({
   children,
-  variant = 'soft',
+  variant = 'outline',
   size = 'md',
   tone = 'neutral',
   leadingIcon,

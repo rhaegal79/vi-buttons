@@ -541,35 +541,6 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
             </div>
 
             <div className="ctrl-row">
-              <span className="ctrl-label">Size</span>
-              <SegmentedControl
-                id="bg-size"
-                ariaLabel="Button group size"
-                fill
-                options={SIZES.map((s) => ({ value: s, label: s }))}
-                value={size}
-                onChange={setSize}
-              />
-            </div>
-
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="bg-radius"
-                ariaLabel="Outer group radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: String(r.value),
-                  label: <RadiusGlyph value={r.value} />,
-                  ariaLabel: r.label,
-                  title: r.label
-                }))}
-                value={String(radius)}
-                onChange={(v) => setRadius(Number(v))}
-              />
-            </div>
-
-            <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
               <div className="group-options-grid">
                 {groupType === 'standard' && (
@@ -598,6 +569,35 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                   Disabled
                 </button>
               </div>
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Size</span>
+              <SegmentedControl
+                id="bg-size"
+                ariaLabel="Button group size"
+                fill
+                options={SIZES.map((s) => ({ value: s, label: s }))}
+                value={size}
+                onChange={setSize}
+              />
+            </div>
+
+            <div className="ctrl-row">
+              <span className="ctrl-label">Radius</span>
+              <SegmentedControl
+                id="bg-radius"
+                ariaLabel="Outer group radius"
+                fill
+                options={RADIUS_PRESETS.map((r) => ({
+                  value: String(r.value),
+                  label: <RadiusGlyph value={r.value} />,
+                  ariaLabel: r.label,
+                  title: r.label
+                }))}
+                value={String(radius)}
+                onChange={(v) => setRadius(Number(v))}
+              />
             </div>
           </motion.div>
         </motion.div>

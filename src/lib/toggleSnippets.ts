@@ -107,22 +107,19 @@ export class ToggleExampleComponent {
 
   if (tab === 'tailwind') {
     const trackSize = o.size === 'sm' ? 'w-8 h-[18px]' : o.size === 'lg' ? 'w-12 h-[26px]' : 'w-10 h-[22px]';
-    const padCls = isOutline ? 'p-1' : 'p-0.5';
-    const thumbSize = isOutline
-      ? o.size === 'sm' ? 'w-2.5 h-2.5' : o.size === 'lg' ? 'w-[18px] h-[18px]' : 'w-3.5 h-3.5'
-      : o.size === 'sm' ? 'w-3.5 h-3.5' : o.size === 'lg' ? 'w-[22px] h-[22px]' : 'w-[18px] h-[18px]';
+    const thumbSize = o.size === 'sm' ? 'w-3.5 h-3.5' : o.size === 'lg' ? 'w-[22px] h-[22px]' : 'w-[18px] h-[18px]';
     const radiusCls = o.radius === 9999 ? 'rounded-full' : o.radius === 0 ? 'rounded-none' : o.radius === 12 ? 'rounded-[12px]' : 'rounded-[8px]';
     const trackCls = isOutline
       ? o.checked
-        ? 'bg-transparent ring-[1.5px] ring-inset ring-zinc-950 dark:ring-zinc-50'
-        : 'bg-transparent ring-[1.5px] ring-inset ring-zinc-400 dark:ring-zinc-600'
+        ? 'border border-zinc-800 bg-zinc-200 dark:border-zinc-500 dark:bg-zinc-800'
+        : 'border border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-950'
       : o.checked
         ? 'bg-zinc-950 dark:bg-zinc-50'
         : 'bg-zinc-200 dark:bg-zinc-800';
     const thumbCls = isOutline
       ? o.checked
         ? `translate-x-[${shift}px] bg-zinc-950 dark:bg-zinc-50`
-        : 'translate-x-0 bg-zinc-500 dark:bg-zinc-400'
+        : 'translate-x-0 bg-zinc-400 dark:bg-zinc-500'
       : o.checked
         ? `translate-x-[${shift}px] bg-white dark:bg-zinc-950`
         : 'translate-x-0 bg-white';
@@ -133,7 +130,7 @@ export class ToggleExampleComponent {
   aria-checked="${o.checked}"
   aria-label="Enable notifications"
   ${o.disabled ? 'disabled' : ''}
-  class="inline-flex ${trackSize} ${padCls} ${radiusCls} items-center transition-[background-color,box-shadow] duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] ${trackCls} ${o.disabled ? 'cursor-not-allowed opacity-65' : 'cursor-pointer'}"
+  class="inline-flex ${trackSize} p-0.5 ${radiusCls} items-center transition-colors duration-[220ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] ${trackCls} ${o.disabled ? 'cursor-not-allowed opacity-65' : 'cursor-pointer'}"
 >
   <span
     aria-hidden="true"

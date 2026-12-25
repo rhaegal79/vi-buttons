@@ -144,12 +144,12 @@ export class TooltipExampleComponent {
   if (tab === 'tailwind') {
     const outerCls =
       o.variant === 'outline'
-        ? 'bg-zinc-100 border-zinc-900/[0.075] dark:bg-zinc-900 dark:border-white/[0.085]'
-        : 'bg-zinc-950 border-white/[0.075]';
+        ? 'border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950'
+        : 'bg-zinc-200 dark:bg-zinc-800';
     const innerCls =
       o.variant === 'outline'
-        ? 'bg-white border-zinc-900/[0.06] text-zinc-900 dark:bg-zinc-950 dark:border-white/[0.055] dark:text-zinc-100'
-        : 'bg-zinc-800/80 border-white/[0.06] text-zinc-100';
+        ? 'bg-white text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100'
+        : 'bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100';
     const sz = o.size === 'sm' ? 'px-3 py-1.5 text-[11.5px]' : o.size === 'lg' ? 'px-4 py-2.5 text-[13.5px]' : 'px-3.5 py-2 text-[12.5px]';
     const pos =
       o.placement === 'bottom'
@@ -160,18 +160,18 @@ export class TooltipExampleComponent {
             ? 'left-full ml-2.5 top-1/2 -translate-y-1/2'
             : 'bottom-full mb-2.5 left-1/2 -translate-x-1/2';
     const dotTw = o.indicator
-      ? `<span class="inline-flex h-3 w-3 items-center justify-center rounded-full ${o.variant === 'outline' ? 'bg-zinc-900/10 dark:bg-white/10' : 'bg-white/12'}"><span class="h-1.5 w-1.5 rounded-full ${o.variant === 'outline' ? 'bg-zinc-600 dark:bg-zinc-400' : 'bg-zinc-200'}" /></span>`
+      ? `<span class="inline-flex h-3 w-3 items-center justify-center rounded-full bg-current/15"><span class="h-1.5 w-1.5 rounded-full bg-current" /></span>`
       : '';
 
     return `<span class="relative inline-flex items-center">
   <button type="button">${triggerLabel}</button>
   ${
     o.rich
-      ? `<span role="tooltip" class="absolute z-50 ${pos} p-1.5 space-y-2 min-w-[232px] ${rOuterTw} border ${outerCls}">
-    <span class="flex items-center gap-2 px-2.5 pt-1.5 pb-0.5 text-[13px] font-medium ${o.variant === 'outline' ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-100'}">${dotTw}${title}</span>
-    <span class="block border ${rInnerTw} ${innerCls} px-3.5 py-2.5 text-xs leading-relaxed text-zinc-400">${desc}</span>
+      ? `<span role="tooltip" class="absolute z-50 ${pos} p-1.5 space-y-2 min-w-[232px] ${rOuterTw} ${outerCls}">
+    <span class="flex items-center gap-2 px-2.5 pt-1.5 pb-0.5 text-[13px] font-medium text-zinc-900 dark:text-zinc-100">${dotTw}${title}</span>
+    <span class="block ${rInnerTw} ${innerCls} px-3.5 py-2.5 text-xs leading-relaxed opacity-80">${desc}</span>
   </span>`
-      : `<span role="tooltip" class="absolute z-50 ${pos} inline-flex items-center gap-2 border ${rOuterTw} ${innerCls} ${sz} font-medium whitespace-nowrap">${dotTw}${title}</span>`
+      : `<span role="tooltip" class="absolute z-50 ${pos} inline-flex items-center gap-2 ${rOuterTw} ${innerCls} ${sz} font-medium whitespace-nowrap">${dotTw}${title}</span>`
   }
 </span>`;
   }
