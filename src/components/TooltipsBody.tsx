@@ -32,8 +32,8 @@ export const FIGMA_TOOLTIPS_URL =
 const GITHUB_TOOLTIPS_URL = 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/tooltips';
 
 const TT_VARIANTS: { value: TooltipVariant; label: string }[] = [
-  { value: 'solid', label: 'Solid' },
-  { value: 'surface', label: 'Surface' }
+  { value: 'filled', label: 'Filled' },
+  { value: 'outline', label: 'Outline' }
 ];
 
 const TT_PLACEMENTS: { value: TooltipPlacement; label: string }[] = [
@@ -58,13 +58,14 @@ const SHARE_PATH = 'M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2
 const TRASH_PATH = 'M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6';
 const INFO_PATH = 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-10v4m0-8h.01';
 const STAR_PATH = 'M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z';
+const SPARKLES_PATH = 'M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z';
 
 export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) {
-  const [variant, setVariant] = useState<TooltipVariant>('solid');
+  const [variant, setVariant] = useState<TooltipVariant>('filled');
   const [placement, setPlacement] = useState<TooltipPlacement>('top');
   const [size, setSize] = useState<TooltipSize>('md');
   const [radius, setRadius] = useState<number>(9999);
-  const [showArrow, setShowArrow] = useState(true);
+  const [showIcon, setShowIcon] = useState(false);
   const [rich, setRich] = useState(false);
   const [pinned, setPinned] = useState(true);
   const [disabled, setDisabled] = useState(false);
@@ -90,13 +91,13 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
         variant,
         size,
         placement,
-        showArrow,
+        showIcon,
         rich,
         pinned,
         disabled,
         radius
       }),
-    [codeTab, variant, size, placement, showArrow, rich, pinned, disabled, radius]
+    [codeTab, variant, size, placement, showIcon, rich, pinned, disabled, radius]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -137,6 +138,20 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
   };
 
   const visualRadius = radius === 9999 ? '9999px' : `${radius}px`;
+  const iconPx = size === 'sm' ? 12 : size === 'lg' ? 14 : 13;
+
+  // Directional clearance padding so Handles never collide with the pinned tooltip
+  const frameClearance: CSSProperties = {
+    transition: 'padding 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+    ...(pinned && !disabled
+      ? {
+          paddingTop: placement === 'top' ? (rich ? 86 : 52) : 14,
+          paddingBottom: placement === 'bottom' ? (rich ? 86 : 52) : 14,
+          paddingLeft: placement === 'left' ? (rich ? 216 : 168) : 20,
+          paddingRight: placement === 'right' ? (rich ? 216 : 168) : 20
+        }
+      : {})
+  };
 
   return (
     <motion.main className="shell" initial="hidden" animate="visible" exit="exit">
@@ -162,7 +177,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
               } as CSSProperties
             }
           >
-            <motion.div className="manip-frame" variants={PAGE_CONTENT}>
+            <motion.div className="manip-frame" style={frameClearance} variants={PAGE_CONTENT}>
               <AnimatePresence>
                 {showHandles && (
                   <motion.span
@@ -204,7 +219,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                   variant={variant}
                   size={size}
                   placement={placement}
-                  showArrow={showArrow}
+                  icon={showIcon ? <StrokeIcon size={iconPx} path={SPARKLES_PATH} /> : undefined}
                   open={pinned ? true : undefined}
                   disabled={disabled}
                   content={rich ? 'Synced to Figma' : 'Copy design token'}
@@ -284,10 +299,10 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                       exit="exit"
                     >
                       <HandleTogglePill
-                        label="Arrow"
-                        icon="axis"
-                        active={showArrow}
-                        onClick={() => setShowArrow((v) => !v)}
+                        label="Icon"
+                        icon="icon"
+                        active={showIcon}
+                        onClick={() => setShowIcon((v) => !v)}
                       />
                       <HandleTogglePill
                         label="Rich"
@@ -377,10 +392,10 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
               <div className="group-options-grid">
                 <button
                   type="button"
-                  className={`toggle-chip${showArrow ? ' active' : ''}`}
-                  onClick={() => setShowArrow((v) => !v)}
+                  className={`toggle-chip${showIcon ? ' active' : ''}`}
+                  onClick={() => setShowIcon((v) => !v)}
                 >
-                  Arrow
+                  Icon
                 </button>
                 <button
                   type="button"
@@ -442,7 +457,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
           <motion.div className="real-ui-card" variants={PAGE_CONTAINER} style={{ position: 'relative', zIndex: 12 }}>
             <motion.div className="real-ui-surface real-ui-canvas real-ui-surface--dropdown" variants={PAGE_CONTENT}>
               <div className="real-ui-toolbar">
-                <ViTooltip content="Star library" variant="solid" size="sm" placement="top">
+                <ViTooltip content="Star library" variant="filled" size="sm" placement="top">
                   <ViIconButton
                     variant="ghost"
                     size="md"
@@ -451,7 +466,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                     icon={<StrokeIcon size={15} path={STAR_PATH} />}
                   />
                 </ViTooltip>
-                <ViTooltip content="Copy link" variant="solid" size="sm" placement="top">
+                <ViTooltip content="Copy link" variant="filled" size="sm" placement="top">
                   <ViIconButton
                     variant="ghost"
                     size="md"
@@ -460,7 +475,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                     icon={<StrokeIcon size={15} path={COPY_PATH} />}
                   />
                 </ViTooltip>
-                <ViTooltip content="Share system" variant="solid" size="sm" placement="top">
+                <ViTooltip content="Share system" variant="filled" size="sm" placement="top">
                   <ViIconButton
                     variant="ghost"
                     size="md"
@@ -470,7 +485,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                   />
                 </ViTooltip>
                 <span className="real-ui-sep" aria-hidden="true" />
-                <ViTooltip content="Delete draft" variant="solid" size="sm" placement="top">
+                <ViTooltip content="Delete draft" variant="filled" size="sm" placement="top">
                   <ViIconButton
                     variant="ghost"
                     size="md"
@@ -483,7 +498,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
             </motion.div>
             <div className="real-ui-caption">
               <span>Desktop icon toolbar</span>
-              <span>Solid sm tooltips on hover or focus</span>
+              <span>Filled sm tooltips on hover or focus</span>
             </div>
           </motion.div>
 
@@ -495,7 +510,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                     Billing address
                   </span>
                   <ViTooltip
-                    variant="surface"
+                    variant="outline"
                     size="md"
                     placement="top"
                     open={helpOpen ? true : undefined}
@@ -517,7 +532,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
             </motion.div>
             <div className="real-ui-caption">
               <span>Mobile settings help</span>
-              <span>Surface rich tooltip</span>
+              <span>Outline rich tooltip</span>
             </div>
           </motion.div>
         </div>

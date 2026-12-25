@@ -1,19 +1,19 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE } from '../motion';
 import './vi-tooltip.css';
 
-export type TooltipVariant = 'solid' | 'surface';
+export type TooltipVariant = 'filled' | 'outline';
 export type TooltipSize = 'sm' | 'md' | 'lg';
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
 export interface ViTooltipProps {
   content: ReactNode;
   description?: ReactNode;
+  icon?: ReactNode;
   variant?: TooltipVariant;
   size?: TooltipSize;
   placement?: TooltipPlacement;
-  showArrow?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -24,19 +24,19 @@ export interface ViTooltipProps {
 }
 
 function getMotionOffsets(placement: TooltipPlacement) {
-  if (placement === 'top') return { x: '-50%', yFrom: 4, xFrom: 0 };
-  if (placement === 'bottom') return { x: '-50%', yFrom: -4, xFrom: 0 };
-  if (placement === 'left') return { y: '-50%', xFrom: 4, yFrom: 0 };
-  return { y: '-50%', xFrom: -4, yFrom: 0 };
+  if (placement === 'top') return { yFrom: 4, xFrom: 0 };
+  if (placement === 'bottom') return { yFrom: -4, xFrom: 0 };
+  if (placement === 'left') return { xFrom: 4, yFrom: 0 };
+  return { xFrom: -4, yFrom: 0 };
 }
 
 export function ViTooltip({
   content,
   description,
-  variant = 'solid',
+  icon,
+  variant = 'filled',
   size = 'md',
   placement = 'top',
-  showArrow = true,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -46,6 +46,7 @@ export function ViTooltip({
   className = ''
 }: ViTooltipProps) {
   const tipId = useId();
+  const prefersReduced = useReducedMotion();
   const isControlled = open !== undefined;
   const [innerOpen, setInnerOpen] = useState(defaultOpen);
   const timerRef = useRef<number | null>(null);
@@ -96,30 +97,47 @@ export function ViTooltip({
             id={tipId}
             role="tooltip"
             className={`vi-tooltip vi-tooltip--${variant} vi-tooltip--${size} vi-tooltip--${placement}${isRich ? ' vi-tooltip--rich' : ''}`}
-            initial={{
-              opacity: 0,
-              scale: 0.96,
-              x: isVert ? '-50%' : offsets.xFrom,
-              y: isVert ? offsets.yFrom : '-50%'
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              x: isVert ? '-50%' : 0,
-              y: isVert ? 0 : '-50%',
-              transition: { duration: VI_DURATION_ENTER, ease: VI_EASE }
-            }}
-            exit={{
-              opacity: 0,
-              scale: 0.96,
-              x: isVert ? '-50%' : offsets.xFrom,
-              y: isVert ? offsets.yFrom : '-50%',
-              transition: { duration: VI_DURATION_EXIT, ease: VI_EASE }
-            }}
+            initial={
+              prefersReduced
+                ? { opacity: 0, x: isVert ? '-50%' : 0, y: isVert ? 0 : '-50%' }
+                : {
+                    opacity: 0,
+                    scale: 0.96,
+                    filter: 'blur(3px)',
+                    x: isVert ? '-50%' : offsets.xFrom,
+                    y: isVert ? offsets.yFrom : '-50%'
+                  }
+            }
+            animate={
+              prefersReduced
+                ? { opacity: 1, x: isVert ? '-50%' : 0, y: isVert ? 0 : '-50%', transition: { duration: 0.01 } }
+                : {
+                    opacity: 1,
+                    scale: 1,
+                    filter: 'blur(0px)',
+                    x: isVert ? '-50%' : 0,
+                    y: isVert ? 0 : '-50%',
+                    transition: { duration: VI_DURATION_ENTER, ease: VI_EASE }
+                  }
+            }
+            exit={
+              prefersReduced
+                ? { opacity: 0, x: isVert ? '-50%' : 0, y: isVert ? 0 : '-50%', transition: { duration: 0.01 } }
+                : {
+                    opacity: 0,
+                    scale: 0.96,
+                    filter: 'blur(3px)',
+                    x: isVert ? '-50%' : offsets.xFrom,
+                    y: isVert ? offsets.yFrom : '-50%',
+                    transition: { duration: VI_DURATION_EXIT, ease: VI_EASE }
+                  }
+            }
           >
-            <span className="vi-tooltip-title">{content}</span>
+            <span className="vi-tooltip-head">
+              {icon && <span className="vi-tooltip-icon" aria-hidden="true">{icon}</span>}
+              <span className="vi-tooltip-title">{content}</span>
+            </span>
             {isRich && <span className="vi-tooltip-desc">{description}</span>}
-            {showArrow && <span className="vi-tooltip-arrow" aria-hidden="true" />}
           </motion.span>
         )}
       </AnimatePresence>

@@ -9,7 +9,7 @@ export interface TooltipSnippetOpts {
   variant: TooltipVariant;
   size: TooltipSize;
   placement: TooltipPlacement;
-  showArrow: boolean;
+  showIcon: boolean;
   rich: boolean;
   pinned: boolean;
   disabled: boolean;
@@ -19,13 +19,9 @@ export interface TooltipSnippetOpts {
 export function buildTooltipSnippet(tab: FrameworkTab, o: TooltipSnippetOpts): string {
   const radiusCss = o.radius === 9999 ? '9999px' : `${o.radius}px`;
   const rTw =
-    o.radius === 9999
-      ? 'rounded-full'
-      : o.radius === 0
-        ? 'rounded-none'
-        : o.radius === 12
-          ? 'rounded-xl'
-          : 'rounded-lg';
+    o.rich
+      ? o.radius === 0 ? 'rounded-none' : o.radius === 8 ? 'rounded-lg' : o.radius === 12 ? 'rounded-xl' : 'rounded-2xl'
+      : o.radius === 9999 ? 'rounded-full' : o.radius === 0 ? 'rounded-none' : o.radius === 12 ? 'rounded-xl' : 'rounded-lg';
 
   const title = o.rich ? 'Synced to Figma' : 'Copy design token';
   const desc = 'Updates reflect across all linked libraries.';
@@ -34,10 +30,10 @@ export function buildTooltipSnippet(tab: FrameworkTab, o: TooltipSnippetOpts): s
     const props = [
       `content="${title}"`,
       o.rich ? `description="${desc}"` : '',
-      o.variant !== 'solid' ? `variant="${o.variant}"` : '',
+      o.showIcon ? 'icon={<SparklesIcon />}' : '',
+      o.variant !== 'filled' ? `variant="${o.variant}"` : '',
       o.size !== 'md' ? `size="${o.size}"` : '',
       o.placement !== 'top' ? `placement="${o.placement}"` : '',
-      !o.showArrow ? 'showArrow={false}' : '',
       o.pinned ? 'open' : '',
       o.disabled ? 'disabled' : ''
     ]
@@ -74,7 +70,9 @@ const open = ref(${o.pinned});
       class="vi-tooltip vi-tooltip--${o.variant} vi-tooltip--${o.size} vi-tooltip--${o.placement}${o.rich ? ' vi-tooltip--rich' : ''}"
       style="--vi-tt-radius: ${radiusCss}"
     >
-      <span class="vi-tooltip-title">${title}</span>${o.rich ? `\n      <span class="vi-tooltip-desc">${desc}</span>` : ''}${o.showArrow ? '\n      <span class="vi-tooltip-arrow" aria-hidden="true" />' : ''}
+      <span class="vi-tooltip-head">${o.showIcon ? '\n        <span class="vi-tooltip-icon" aria-hidden="true">*</span>' : ''}
+        <span class="vi-tooltip-title">${title}</span>
+      </span>${o.rich ? `\n      <span class="vi-tooltip-desc">${desc}</span>` : ''}
     </span>
   </span>
 </template>`;
@@ -95,7 +93,7 @@ const open = ref(${o.pinned});
           class="vi-tooltip vi-tooltip--${o.variant} vi-tooltip--${o.size} vi-tooltip--${o.placement}${o.rich ? ' vi-tooltip--rich' : ''}"
           style="--vi-tt-radius: ${radiusCss}"
         >
-          <span class="vi-tooltip-title">${title}</span>${o.rich ? `\n          <span class="vi-tooltip-desc">${desc}</span>` : ''}
+          <span class="vi-tooltip-head">${o.showIcon ? '<span class="vi-tooltip-icon" aria-hidden="true">*</span>' : ''}<span class="vi-tooltip-title">${title}</span></span>${o.rich ? `\n          <span class="vi-tooltip-desc">${desc}</span>` : ''}
         </span>
       }
     </span>
@@ -116,30 +114,32 @@ export class TooltipExampleComponent {
     class="vi-tooltip vi-tooltip--${o.variant} vi-tooltip--${o.size} vi-tooltip--${o.placement}${o.rich ? ' vi-tooltip--rich' : ''}"
     style="--vi-tt-radius: ${radiusCss}"
   >
-    <span class="vi-tooltip-title">${title}</span>${o.rich ? `\n    <span class="vi-tooltip-desc">${desc}</span>` : ''}${o.showArrow ? '\n    <span class="vi-tooltip-arrow" aria-hidden="true"></span>' : ''}
+    <span class="vi-tooltip-head">${o.showIcon ? '\n      <span class="vi-tooltip-icon" aria-hidden="true">*</span>' : ''}
+      <span class="vi-tooltip-title">${title}</span>
+    </span>${o.rich ? `\n    <span class="vi-tooltip-desc">${desc}</span>` : ''}
   </span>
 </span>`;
   }
 
   if (tab === 'tailwind') {
-    const surfaceCls =
-      o.variant === 'surface'
-        ? 'bg-white text-zinc-900 border border-zinc-200 dark:bg-zinc-900 dark:text-zinc-100 dark:border-zinc-800'
-        : 'bg-zinc-950 text-zinc-50 dark:bg-zinc-50 dark:text-zinc-950';
-    const sz = o.size === 'sm' ? 'px-2 py-1 text-[11.5px]' : o.size === 'lg' ? 'px-3 py-2 text-[13.5px]' : 'px-2.5 py-1.5 text-[12.5px]';
+    const styleCls =
+      o.variant === 'outline'
+        ? 'bg-white text-zinc-900 border border-zinc-200 dark:bg-zinc-950 dark:text-zinc-50 dark:border-zinc-800'
+        : 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50';
+    const sz = o.size === 'sm' ? 'px-2.5 py-1.5 text-xs' : o.size === 'lg' ? 'px-3.5 py-2.5 text-sm' : 'px-3 py-2 text-[13px]';
     const pos =
       o.placement === 'bottom'
-        ? 'top-full mt-2.5 left-1/2 -translate-x-1/2'
+        ? 'top-full mt-2 left-1/2 -translate-x-1/2'
         : o.placement === 'left'
-          ? 'right-full mr-2.5 top-1/2 -translate-y-1/2'
+          ? 'right-full mr-2 top-1/2 -translate-y-1/2'
           : o.placement === 'right'
-            ? 'left-full ml-2.5 top-1/2 -translate-y-1/2'
-            : 'bottom-full mb-2.5 left-1/2 -translate-x-1/2';
+            ? 'left-full ml-2 top-1/2 -translate-y-1/2'
+            : 'bottom-full mb-2 left-1/2 -translate-x-1/2';
 
     return `<span class="relative inline-flex items-center">
   <button type="button">Hover me</button>
-  <span role="tooltip" class="absolute z-50 ${pos} ${sz} ${rTw} ${surfaceCls} font-semibold whitespace-nowrap">
-    ${title}
+  <span role="tooltip" class="absolute z-50 ${pos} ${sz} ${rTw} ${styleCls} font-medium ${o.rich ? 'max-w-[256px]' : 'whitespace-nowrap'}">
+    ${title}${o.rich ? `\n    <span class="mt-1 block text-xs font-normal text-zinc-500">${desc}</span>` : ''}
   </span>
 </span>`;
   }
@@ -153,12 +153,14 @@ export function TooltipMotion({ open }: { open: boolean }) {
       {open && (
         <motion.span
           role="tooltip"
-          className="vi-tooltip vi-tooltip--${o.variant} vi-tooltip--${o.size} vi-tooltip--${o.placement}"
-          initial={{ opacity: 0, scale: 0.96, y: ${o.placement === 'bottom' ? -4 : 4} }}
-          animate={{ opacity: 1, scale: 1, y: 0, transition: { duration: VI_DURATION_ENTER, ease: VI_EASE } }}
-          exit={{ opacity: 0, scale: 0.96, y: ${o.placement === 'bottom' ? -4 : 4}, transition: { duration: VI_DURATION_EXIT, ease: VI_EASE } }}
+          className="vi-tooltip vi-tooltip--${o.variant} vi-tooltip--${o.size} vi-tooltip--${o.placement}${o.rich ? ' vi-tooltip--rich' : ''}"
+          initial={{ opacity: 0, scale: 0.96, filter: 'blur(3px)', y: ${o.placement === 'bottom' ? -4 : 4} }}
+          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', y: 0, transition: { duration: VI_DURATION_ENTER, ease: VI_EASE } }}
+          exit={{ opacity: 0, scale: 0.96, filter: 'blur(3px)', y: ${o.placement === 'bottom' ? -4 : 4}, transition: { duration: VI_DURATION_EXIT, ease: VI_EASE } }}
         >
-          <span className="vi-tooltip-title">${title}</span>
+          <span className="vi-tooltip-head">
+            <span className="vi-tooltip-title">${title}</span>
+          </span>${o.rich ? `\n          <span className="vi-tooltip-desc">${desc}</span>` : ''}
         </motion.span>
       )}
     </AnimatePresence>
