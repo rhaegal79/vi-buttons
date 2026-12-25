@@ -145,10 +145,10 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
     transition: 'padding 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
     ...(pinned
       ? {
-          paddingTop: placement === 'top' ? (rich ? 104 : 52) : 14,
-          paddingBottom: placement === 'bottom' ? (rich ? 104 : 52) : 14,
-          paddingLeft: placement === 'left' ? (rich ? 232 : 176) : 20,
-          paddingRight: placement === 'right' ? (rich ? 232 : 176) : 20
+          paddingTop: placement === 'top' ? (rich ? 124 : 58) : 14,
+          paddingBottom: placement === 'bottom' ? (rich ? 124 : 58) : 14,
+          paddingLeft: placement === 'left' ? (rich ? 256 : 184) : 20,
+          paddingRight: placement === 'right' ? (rich ? 256 : 184) : 20
         }
       : {
           padding: '14px 20px'

@@ -1,4 +1,4 @@
-/* Vi Tooltips: Concentric Floating Callout (macOS / VisionOS Style) */
+/* Vi Tooltips: Soft Concentric Floating Callout (macOS / VisionOS Style) */
 /* Synced with Figma TC | Design System: Tooltips (293:436) — Zero Drop Shadows */
 
 .vi-tooltip-wrap,
@@ -8,28 +8,28 @@
   --vi-dur-exit: 140ms;
 
   /* Concentric Radius Math: Inner = Outer - Bezel */
-  --vi-tt-bezel: 3px;
+  --vi-tt-bezel: 4px;
   --vi-tt-outer-r: var(--radius-default, var(--vi-radius-default, 12px));
   --vi-tt-inner-r: max(0px, calc(var(--vi-tt-outer-r) - var(--vi-tt-bezel)));
 
-  /* Dark Mode Semantic Tokens (Default) */
-  --vi-tt-filled-outer-bg: #141418;
-  --vi-tt-filled-outer-border: #2a2a33;
-  --vi-tt-filled-inner-bg: #23232b;
-  --vi-tt-filled-inner-border: #363642;
-  --vi-tt-filled-fg: #fafafa;
-  --vi-tt-filled-muted: #a1a1aa;
+  /* Dark Mode Semantic Tokens (Default — Whisper Hairlines & Calm Contrast) */
+  --vi-tt-filled-outer-bg: #141417;
+  --vi-tt-filled-outer-border: rgba(255, 255, 255, 0.075);
+  --vi-tt-filled-inner-bg: #1e1e23;
+  --vi-tt-filled-inner-border: rgba(255, 255, 255, 0.06);
+  --vi-tt-filled-fg: #f4f4f6;
+  --vi-tt-filled-muted: #9898a3;
   --vi-tt-filled-dot: #d4d4dc;
-  --vi-tt-filled-dot-ring: rgba(250, 250, 250, 0.14);
+  --vi-tt-filled-dot-ring: rgba(250, 250, 250, 0.12);
 
-  --vi-tt-outline-outer-bg: #1c1c21;
-  --vi-tt-outline-outer-border: #32323c;
+  --vi-tt-outline-outer-bg: #17171b;
+  --vi-tt-outline-outer-border: rgba(255, 255, 255, 0.085);
   --vi-tt-outline-inner-bg: #101013;
-  --vi-tt-outline-inner-border: #26262e;
-  --vi-tt-outline-fg: #fafafa;
-  --vi-tt-outline-muted: #9a9aa4;
+  --vi-tt-outline-inner-border: rgba(255, 255, 255, 0.055);
+  --vi-tt-outline-fg: #f4f4f6;
+  --vi-tt-outline-muted: #94949e;
   --vi-tt-outline-dot: #a1a1aa;
-  --vi-tt-outline-dot-ring: rgba(250, 250, 250, 0.11);
+  --vi-tt-outline-dot-ring: rgba(250, 250, 250, 0.1);
 
   --vi-tt-outer-bg: var(--vi-tt-filled-outer-bg);
   --vi-tt-outer-border: var(--vi-tt-filled-outer-border);
@@ -45,21 +45,21 @@
 
 [data-theme='light'] .vi-tooltip-wrap,
 [data-theme='light'] .vi-tooltip {
-  --vi-tt-filled-outer-bg: #121216;
-  --vi-tt-filled-outer-border: #27272e;
-  --vi-tt-filled-inner-bg: #24242b;
-  --vi-tt-filled-inner-border: #383842;
-  --vi-tt-filled-fg: #fafafa;
+  --vi-tt-filled-outer-bg: #16161a;
+  --vi-tt-filled-outer-border: rgba(255, 255, 255, 0.08);
+  --vi-tt-filled-inner-bg: #222228;
+  --vi-tt-filled-inner-border: rgba(255, 255, 255, 0.06);
+  --vi-tt-filled-fg: #f4f4f6;
   --vi-tt-filled-muted: #a1a1aa;
   --vi-tt-filled-dot: #e4e4e7;
-  --vi-tt-filled-dot-ring: rgba(250, 250, 250, 0.16);
+  --vi-tt-filled-dot-ring: rgba(250, 250, 250, 0.14);
 
-  --vi-tt-outline-outer-bg: #f1f1f5;
-  --vi-tt-outline-outer-border: #dcdce4;
+  --vi-tt-outline-outer-bg: #f4f4f7;
+  --vi-tt-outline-outer-border: rgba(24, 24, 27, 0.075);
   --vi-tt-outline-inner-bg: #ffffff;
-  --vi-tt-outline-inner-border: #e5e5ec;
+  --vi-tt-outline-inner-border: rgba(24, 24, 27, 0.06);
   --vi-tt-outline-fg: #18181b;
-  --vi-tt-outline-muted: #63636c;
+  --vi-tt-outline-muted: #686872;
   --vi-tt-outline-dot: #52525b;
   --vi-tt-outline-dot-ring: rgba(24, 24, 27, 0.1);
 }
@@ -71,7 +71,7 @@
   justify-content: center;
 }
 
-/* Placement Anchor Layer (Static CSS Centering + Clean 8px Gap) */
+/* Placement Anchor Layer (Static CSS Centering + Airy 10px Gap) */
 .vi-tooltip-pos {
   position: absolute;
   z-index: 60;
@@ -80,25 +80,25 @@
 }
 
 .vi-tooltip-pos--top {
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
 }
 
 .vi-tooltip-pos--bottom {
-  top: calc(100% + 8px);
+  top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
 }
 
 .vi-tooltip-pos--left {
-  right: calc(100% + 8px);
+  right: calc(100% + 10px);
   top: 50%;
   transform: translateY(-50%);
 }
 
 .vi-tooltip-pos--right {
-  left: calc(100% + 8px);
+  left: calc(100% + 10px);
   top: 50%;
   transform: translateY(-50%);
 }
@@ -156,7 +156,7 @@
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-6, 6px);
+  gap: var(--space-8, 8px);
   border-radius: var(--vi-tt-inner-r);
   border: 1px solid var(--vi-tt-inner-border);
   background: var(--vi-tt-inner-bg);
@@ -170,41 +170,41 @@
     color var(--vi-dur-enter) var(--vi-ease);
 }
 
-/* Standard Sizes (Even Distance Tokens) */
+/* Standard Sizes (Airy Even Distance Tokens) */
 .vi-tooltip--sm .vi-tooltip-inner {
-  padding: var(--space-4, 4px) var(--space-10, 10px);
+  padding: var(--space-6, 6px) var(--space-12, 12px);
   font-size: 11.5px;
   line-height: 15px;
 }
 
 .vi-tooltip--md .vi-tooltip-inner {
-  padding: var(--space-6, 6px) var(--space-12, 12px);
+  padding: var(--space-8, 8px) var(--space-14, 14px);
   font-size: 12.5px;
   line-height: 16px;
 }
 
 .vi-tooltip--lg .vi-tooltip-inner {
-  padding: var(--space-8, 8px) var(--space-14, 14px);
+  padding: var(--space-10, 10px) var(--space-16, 16px);
   font-size: 13.5px;
   line-height: 18px;
 }
 
 /* Rich 2-Zone Concentric Callout Card */
 .vi-tooltip--rich {
-  --vi-tt-bezel: 4px;
-  --vi-tt-outer-r: min(var(--radius-default, var(--vi-radius-default, 16px)), 20px);
+  --vi-tt-bezel: 6px;
+  --vi-tt-outer-r: min(var(--radius-default, var(--vi-radius-default, 18px)), 20px);
   --vi-tt-inner-r: max(0px, calc(var(--vi-tt-outer-r) - var(--vi-tt-bezel)));
-  min-width: 212px;
-  max-width: 264px;
-  gap: var(--space-4, 4px);
+  min-width: 232px;
+  max-width: 280px;
+  gap: var(--space-8, 8px);
   white-space: normal;
 }
 
 .vi-tooltip-rich-head {
   display: flex;
   align-items: center;
-  gap: var(--space-6, 6px);
-  padding: var(--space-4, 4px) var(--space-8, 8px) var(--space-2, 2px);
+  gap: var(--space-8, 8px);
+  padding: var(--space-6, 6px) var(--space-10, 10px) var(--space-2, 2px);
   color: var(--vi-tt-fg);
 }
 
@@ -227,15 +227,15 @@
   display: flex;
   width: 100%;
   align-items: flex-start;
-  padding: var(--space-8, 8px) var(--space-10, 10px);
+  padding: var(--space-10, 10px) var(--space-14, 14px);
 }
 
 .vi-tooltip--rich.vi-tooltip--sm .vi-tooltip-inner--rich {
-  padding: var(--space-6, 6px) var(--space-10, 10px);
+  padding: var(--space-8, 8px) var(--space-12, 12px);
 }
 
 .vi-tooltip--rich.vi-tooltip--lg .vi-tooltip-inner--rich {
-  padding: var(--space-10, 10px) var(--space-12, 12px);
+  padding: var(--space-12, 12px) var(--space-16, 16px);
 }
 
 /* Concentric Status Dot Accent */
@@ -277,12 +277,12 @@
 }
 
 .vi-tooltip--rich .vi-tooltip-title {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .vi-tooltip-desc {
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.55;
   font-weight: 400;
   color: var(--vi-tt-muted);
 }

@@ -144,33 +144,33 @@ export class TooltipExampleComponent {
   if (tab === 'tailwind') {
     const outerCls =
       o.variant === 'outline'
-        ? 'bg-zinc-100 border-zinc-200 dark:bg-zinc-900 dark:border-zinc-800'
-        : 'bg-zinc-950 border-zinc-800';
+        ? 'bg-zinc-100 border-zinc-900/[0.075] dark:bg-zinc-900 dark:border-white/[0.085]'
+        : 'bg-zinc-950 border-white/[0.075]';
     const innerCls =
       o.variant === 'outline'
-        ? 'bg-white border-zinc-200 text-zinc-900 dark:bg-zinc-950 dark:border-zinc-800 dark:text-zinc-50'
-        : 'bg-zinc-800 border-zinc-700 text-zinc-50';
-    const sz = o.size === 'sm' ? 'px-2.5 py-1 text-[11.5px]' : o.size === 'lg' ? 'px-3.5 py-2 text-[13.5px]' : 'px-3 py-1.5 text-[12.5px]';
+        ? 'bg-white border-zinc-900/[0.06] text-zinc-900 dark:bg-zinc-950 dark:border-white/[0.055] dark:text-zinc-100'
+        : 'bg-zinc-800/80 border-white/[0.06] text-zinc-100';
+    const sz = o.size === 'sm' ? 'px-3 py-1.5 text-[11.5px]' : o.size === 'lg' ? 'px-4 py-2.5 text-[13.5px]' : 'px-3.5 py-2 text-[12.5px]';
     const pos =
       o.placement === 'bottom'
-        ? 'top-full mt-2 left-1/2 -translate-x-1/2'
+        ? 'top-full mt-2.5 left-1/2 -translate-x-1/2'
         : o.placement === 'left'
-          ? 'right-full mr-2 top-1/2 -translate-y-1/2'
+          ? 'right-full mr-2.5 top-1/2 -translate-y-1/2'
           : o.placement === 'right'
-            ? 'left-full ml-2 top-1/2 -translate-y-1/2'
-            : 'bottom-full mb-2 left-1/2 -translate-x-1/2';
+            ? 'left-full ml-2.5 top-1/2 -translate-y-1/2'
+            : 'bottom-full mb-2.5 left-1/2 -translate-x-1/2';
     const dotTw = o.indicator
-      ? `<span class="inline-flex h-3 w-3 items-center justify-center rounded-full ${o.variant === 'outline' ? 'bg-zinc-900/10 dark:bg-white/10' : 'bg-white/15'}"><span class="h-1.5 w-1.5 rounded-full ${o.variant === 'outline' ? 'bg-zinc-600 dark:bg-zinc-400' : 'bg-zinc-200'}" /></span>`
+      ? `<span class="inline-flex h-3 w-3 items-center justify-center rounded-full ${o.variant === 'outline' ? 'bg-zinc-900/10 dark:bg-white/10' : 'bg-white/12'}"><span class="h-1.5 w-1.5 rounded-full ${o.variant === 'outline' ? 'bg-zinc-600 dark:bg-zinc-400' : 'bg-zinc-200'}" /></span>`
       : '';
 
     return `<span class="relative inline-flex items-center">
   <button type="button">${triggerLabel}</button>
-  <span role="tooltip" class="absolute z-50 ${pos} ${o.rich ? 'p-1 min-w-[212px]' : 'p-[3px]'} ${rOuterTw} border ${outerCls}">
+  <span role="tooltip" class="absolute z-50 ${pos} ${o.rich ? 'p-1.5 space-y-2 min-w-[232px]' : 'p-1'} ${rOuterTw} border ${outerCls}">
     ${
       o.rich
-        ? `<span class="flex items-center gap-1.5 px-2 pt-1 pb-1.5 text-[13px] font-semibold ${o.variant === 'outline' ? 'text-zinc-900 dark:text-zinc-50' : 'text-zinc-50'}">${dotTw}${title}</span>
-    <span class="block border ${rInnerTw} ${innerCls} px-2.5 py-2 text-xs text-zinc-400">${desc}</span>`
-        : `<span class="inline-flex items-center gap-1.5 border ${rInnerTw} ${innerCls} ${sz} font-medium whitespace-nowrap">${dotTw}${title}</span>`
+        ? `<span class="flex items-center gap-2 px-2.5 pt-1.5 pb-0.5 text-[13px] font-medium ${o.variant === 'outline' ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-100'}">${dotTw}${title}</span>
+    <span class="block border ${rInnerTw} ${innerCls} px-3.5 py-2.5 text-xs leading-relaxed text-zinc-400">${desc}</span>`
+        : `<span class="inline-flex items-center gap-2 border ${rInnerTw} ${innerCls} ${sz} font-medium whitespace-nowrap">${dotTw}${title}</span>`
     }
   </span>
 </span>`;
