@@ -1,0 +1,279 @@
+/* Vi Avatars: Photo, Initials, Icon, Presence Status, Concentric Ring & Stacked Groups */
+/* Synced with Figma TC | Design System: Avatars — Zero Drop Shadows */
+
+.vi-avatar,
+.vi-avatar-ring,
+.vi-avatar-group {
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
+  --vi-av-r: var(--radius-default, var(--vi-radius-default, 9999px));
+
+  /* Dark Mode Semantic Tokens (Default) */
+  --vi-av-filled-bg: #1e1e23;
+  --vi-av-filled-border: rgba(255, 255, 255, 0.08);
+  --vi-av-outline-bg: #111114;
+  --vi-av-outline-border: #2e2e36;
+  --vi-av-fg: #f4f4f6;
+  --vi-av-muted: #9898a3;
+  --vi-av-cutout: #0c0c0f;
+  --vi-av-ring-border: #3f3f4a;
+  --vi-av-ring-bg: #121216;
+
+  --vi-av-online: #17b26a;
+  --vi-av-away: #f79009;
+  --vi-av-busy: #f04438;
+  --vi-av-offline: #71717a;
+
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+[data-theme='light'] .vi-avatar,
+[data-theme='light'] .vi-avatar-ring,
+[data-theme='light'] .vi-avatar-group {
+  --vi-av-filled-bg: #ececf1;
+  --vi-av-filled-border: rgba(24, 24, 27, 0.08);
+  --vi-av-outline-bg: #ffffff;
+  --vi-av-outline-border: #d4d4dc;
+  --vi-av-fg: #18181b;
+  --vi-av-muted: #686872;
+  --vi-av-cutout: #ffffff;
+  --vi-av-ring-border: #b4b4c0;
+  --vi-av-ring-bg: #f4f4f7;
+}
+
+.vi-avatar {
+  --vi-av-size: 40px;
+  --vi-av-font: 14px;
+  --vi-av-dot: 10px;
+  --vi-av-glyph: 18px;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--vi-av-size);
+  height: var(--vi-av-size);
+  border-radius: var(--vi-av-r);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  user-select: none;
+  box-shadow: none;
+  color: var(--vi-av-fg);
+  font-size: var(--vi-av-font);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  transition:
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-color var(--vi-dur-enter) var(--vi-ease),
+    color var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-avatar--filled {
+  background: var(--vi-av-filled-bg);
+  border: 1px solid var(--vi-av-filled-border);
+}
+
+.vi-avatar--outline {
+  background: var(--vi-av-outline-bg);
+  border: 1.5px solid var(--vi-av-outline-border);
+}
+
+.vi-avatar--image {
+  background: var(--vi-av-filled-bg);
+}
+
+/* Sizes */
+.vi-avatar--xs { --vi-av-size: 24px; --vi-av-font: 10px; --vi-av-dot: 6px;  --vi-av-glyph: 13px; }
+.vi-avatar--sm { --vi-av-size: 32px; --vi-av-font: 12px; --vi-av-dot: 8px;  --vi-av-glyph: 16px; }
+.vi-avatar--md { --vi-av-size: 40px; --vi-av-font: 14px; --vi-av-dot: 10px; --vi-av-glyph: 18px; }
+.vi-avatar--lg { --vi-av-size: 48px; --vi-av-font: 16px; --vi-av-dot: 12px; --vi-av-glyph: 22px; }
+.vi-avatar--xl { --vi-av-size: 64px; --vi-av-font: 20px; --vi-av-dot: 14px; --vi-av-glyph: 28px; }
+
+.vi-avatar-media {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vi-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.vi-avatar-initials {
+  line-height: 1;
+  color: inherit;
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
+.vi-avatar-icon,
+.vi-avatar-glyph {
+  width: var(--vi-av-glyph);
+  height: var(--vi-av-glyph);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vi-av-muted);
+}
+
+/* Concentric Active Ring Bezel (Outer Radius = Inner Radius + Gap) */
+.vi-avatar-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: min(9999px, calc(var(--vi-av-r) + 3px));
+  border: 1.5px solid var(--vi-av-ring-border);
+  background: var(--vi-av-ring-bg);
+  box-shadow: none;
+  flex-shrink: 0;
+  transition:
+    padding var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    border-color var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-avatar-ring--xs { padding: 1.5px; }
+.vi-avatar-ring--lg,
+.vi-avatar-ring--xl { padding: 2.5px; }
+
+/* Presence Status Dot with Surface Cutout Ring */
+.vi-avatar-status {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: var(--vi-av-dot);
+  height: var(--vi-av-dot);
+  border-radius: 9999px;
+  border: 2px solid var(--vi-av-cutout);
+  box-sizing: content-box;
+  box-shadow: none;
+  transition:
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-color var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-avatar--xs .vi-avatar-status {
+  border-width: 1.5px;
+  right: -1.5px;
+  bottom: -1.5px;
+}
+
+.vi-avatar--xl .vi-avatar-status {
+  right: 0;
+  bottom: 0;
+}
+
+.vi-avatar-status--online  { background: var(--vi-av-online); }
+.vi-avatar-status--away    { background: var(--vi-av-away); }
+.vi-avatar-status--busy    { background: var(--vi-av-busy); }
+.vi-avatar-status--offline { background: var(--vi-av-offline); }
+
+/* Stacked Avatar Group with Cutout Rings & Smooth Hover Fan-Out */
+.vi-avatar-group {
+  --vi-av-overlap: -10px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.vi-avatar-group--xs { --vi-av-overlap: -6px; }
+.vi-avatar-group--sm { --vi-av-overlap: -8px; }
+.vi-avatar-group--md { --vi-av-overlap: -10px; }
+.vi-avatar-group--lg { --vi-av-overlap: -12px; }
+.vi-avatar-group--xl { --vi-av-overlap: -16px; }
+
+.vi-avatar-group-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--vi-av-r);
+  box-shadow: none;
+  margin-left: var(--vi-av-overlap);
+  transition:
+    margin-left var(--vi-dur-enter) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-avatar-group-item:first-child {
+  margin-left: 0;
+}
+
+.vi-avatar-group-item > .vi-avatar,
+.vi-avatar-group-item > .vi-avatar-ring,
+.vi-avatar-overflow {
+  outline: 2px solid var(--vi-av-cutout);
+  outline-offset: 0;
+}
+
+.vi-avatar-group:hover .vi-avatar-group-item:not(:first-child) {
+  margin-left: calc(var(--vi-av-overlap) * 0.45);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-avatar-group-item:hover {
+  z-index: 4;
+  transform: translateY(-2px);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-avatar-group-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.vi-avatar-group-btn:focus-visible {
+  outline: 2px solid var(--vi-av-muted);
+  outline-offset: 2px;
+  z-index: 5;
+}
+
+.vi-avatar-overflow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--vi-av-size);
+  height: var(--vi-av-size);
+  border-radius: var(--vi-av-r);
+  font-size: var(--vi-av-font);
+  font-weight: 500;
+  color: var(--vi-av-fg);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  transition:
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-color var(--vi-dur-enter) var(--vi-ease),
+    margin-left var(--vi-dur-enter) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vi-avatar,
+  .vi-avatar-ring,
+  .vi-avatar-status,
+  .vi-avatar-group-item,
+  .vi-avatar-overflow {
+    transition: none !important;
+  }
+}
