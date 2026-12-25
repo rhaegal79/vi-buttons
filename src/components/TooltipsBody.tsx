@@ -64,8 +64,8 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
   const [variant, setVariant] = useState<TooltipVariant>('filled');
   const [placement, setPlacement] = useState<TooltipPlacement>('top');
   const [size, setSize] = useState<TooltipSize>('md');
-  const [radius, setRadius] = useState<number>(8);
-  const [arrow, setArrow] = useState(true);
+  const [radius, setRadius] = useState<number>(12);
+  const [indicator, setIndicator] = useState(true);
   const [showIcon, setShowIcon] = useState(false);
   const [rich, setRich] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -91,13 +91,13 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
         variant,
         size,
         placement,
-        arrow,
+        indicator,
         showIcon,
         rich,
         pinned,
         radius
       }),
-    [codeTab, variant, size, placement, arrow, showIcon, rich, pinned, radius]
+    [codeTab, variant, size, placement, indicator, showIcon, rich, pinned, radius]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -145,10 +145,10 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
     transition: 'padding 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
     ...(pinned
       ? {
-          paddingTop: placement === 'top' ? (rich ? 86 : 52) : 14,
-          paddingBottom: placement === 'bottom' ? (rich ? 86 : 52) : 14,
-          paddingLeft: placement === 'left' ? (rich ? 216 : 168) : 20,
-          paddingRight: placement === 'right' ? (rich ? 216 : 168) : 20
+          paddingTop: placement === 'top' ? (rich ? 104 : 52) : 14,
+          paddingBottom: placement === 'bottom' ? (rich ? 104 : 52) : 14,
+          paddingLeft: placement === 'left' ? (rich ? 232 : 176) : 20,
+          paddingRight: placement === 'right' ? (rich ? 232 : 176) : 20
         }
       : {
           padding: '14px 20px'
@@ -221,8 +221,8 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                   variant={variant}
                   size={size}
                   placement={placement}
-                  arrow={arrow}
-                  delayMs={60}
+                  indicator={indicator}
+                  delayMs={50}
                   icon={showIcon ? <StrokeIcon size={iconPx} path={SPARKLES_PATH} /> : undefined}
                   open={pinned ? true : undefined}
                   content={rich ? 'Synced to Figma' : 'Copy design token'}
@@ -302,10 +302,10 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                       exit="exit"
                     >
                       <HandleTogglePill
-                        label="Arrow"
+                        label="Dot"
                         dot
-                        active={arrow}
-                        onClick={() => setArrow((v) => !v)}
+                        active={indicator}
+                        onClick={() => setIndicator((v) => !v)}
                       />
                       <HandleTogglePill
                         label="Icon"
@@ -395,10 +395,10 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
               <div className="group-options-grid">
                 <button
                   type="button"
-                  className={`toggle-chip${arrow ? ' active' : ''}`}
-                  onClick={() => setArrow((v) => !v)}
+                  className={`toggle-chip${indicator ? ' active' : ''}`}
+                  onClick={() => setIndicator((v) => !v)}
                 >
-                  Arrow
+                  Dot
                 </button>
                 <button
                   type="button"
