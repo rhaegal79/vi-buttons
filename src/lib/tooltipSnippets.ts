@@ -71,7 +71,7 @@ ${props}
   if (tab === 'vue') {
     const inner = o.rich
       ? `\n        <span class="vi-tooltip-rich-head">${dotHtml ? `\n          ${dotHtml}` : ''}\n          <span class="vi-tooltip-title">${title}</span>\n        </span>\n        <span class="vi-tooltip-inner vi-tooltip-inner--rich">\n          <span class="vi-tooltip-desc">${desc}</span>\n        </span>`
-      : `\n        <span class="vi-tooltip-inner">${dotHtml ? `\n          ${dotHtml}` : ''}\n          <span class="vi-tooltip-title">${title}</span>\n        </span>`;
+      : `${dotHtml ? `\n        ${dotHtml}` : ''}\n        <span class="vi-tooltip-title">${title}</span>`;
     return `<script setup lang="ts">
 import { ref } from 'vue';
 const open = ref(${o.pinned});
@@ -95,7 +95,7 @@ const open = ref(${o.pinned});
   if (tab === 'angular') {
     const inner = o.rich
       ? `\n            <span class="vi-tooltip-rich-head">${dotHtml}<span class="vi-tooltip-title">${title}</span></span>\n            <span class="vi-tooltip-inner vi-tooltip-inner--rich"><span class="vi-tooltip-desc">${desc}</span></span>`
-      : `\n            <span class="vi-tooltip-inner">${dotHtml}<span class="vi-tooltip-title">${title}</span></span>`;
+      : `\n            ${dotHtml}<span class="vi-tooltip-title">${title}</span>`;
     return `import { Component, signal } from '@angular/core';
 
 @Component({
@@ -125,7 +125,7 @@ export class TooltipExampleComponent {
   if (tab === 'vanilla') {
     const inner = o.rich
       ? `\n      <span class="vi-tooltip-rich-head">${dotHtml ? `\n        ${dotHtml}` : ''}\n        <span class="vi-tooltip-title">${title}</span>\n      </span>\n      <span class="vi-tooltip-inner vi-tooltip-inner--rich">\n        <span class="vi-tooltip-desc">${desc}</span>\n      </span>`
-      : `\n      <span class="vi-tooltip-inner">${dotHtml ? `\n        ${dotHtml}` : ''}\n        <span class="vi-tooltip-title">${title}</span>\n      </span>`;
+      : `${dotHtml ? `\n      ${dotHtml}` : ''}\n      <span class="vi-tooltip-title">${title}</span>`;
     return `<!-- Link packages/tooltips/vi-tooltip.css -->
 <span class="vi-tooltip-wrap">
   <button type="button" class="vi-btn vi-btn--secondary vi-btn--md" aria-describedby="vi-tip-1">${triggerLabel}</button>
@@ -165,20 +165,20 @@ export class TooltipExampleComponent {
 
     return `<span class="relative inline-flex items-center">
   <button type="button">${triggerLabel}</button>
-  <span role="tooltip" class="absolute z-50 ${pos} ${o.rich ? 'p-1.5 space-y-2 min-w-[232px]' : 'p-1'} ${rOuterTw} border ${outerCls}">
-    ${
-      o.rich
-        ? `<span class="flex items-center gap-2 px-2.5 pt-1.5 pb-0.5 text-[13px] font-medium ${o.variant === 'outline' ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-100'}">${dotTw}${title}</span>
-    <span class="block border ${rInnerTw} ${innerCls} px-3.5 py-2.5 text-xs leading-relaxed text-zinc-400">${desc}</span>`
-        : `<span class="inline-flex items-center gap-2 border ${rInnerTw} ${innerCls} ${sz} font-medium whitespace-nowrap">${dotTw}${title}</span>`
-    }
-  </span>
+  ${
+    o.rich
+      ? `<span role="tooltip" class="absolute z-50 ${pos} p-1.5 space-y-2 min-w-[232px] ${rOuterTw} border ${outerCls}">
+    <span class="flex items-center gap-2 px-2.5 pt-1.5 pb-0.5 text-[13px] font-medium ${o.variant === 'outline' ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-100'}">${dotTw}${title}</span>
+    <span class="block border ${rInnerTw} ${innerCls} px-3.5 py-2.5 text-xs leading-relaxed text-zinc-400">${desc}</span>
+  </span>`
+      : `<span role="tooltip" class="absolute z-50 ${pos} inline-flex items-center gap-2 border ${rOuterTw} ${innerCls} ${sz} font-medium whitespace-nowrap">${dotTw}${title}</span>`
+  }
 </span>`;
   }
 
   const innerJsx = o.rich
     ? `\n            <span className="vi-tooltip-rich-head">${dotJsx ? `\n              ${dotJsx}` : ''}\n              <span className="vi-tooltip-title">${title}</span>\n            </span>\n            <span className="vi-tooltip-inner vi-tooltip-inner--rich">\n              <span className="vi-tooltip-desc">${desc}</span>\n            </span>`
-    : `\n            <span className="vi-tooltip-inner">${dotJsx ? `\n              ${dotJsx}` : ''}\n              <span className="vi-tooltip-title">${title}</span>\n            </span>`;
+    : `${dotJsx ? `\n            ${dotJsx}` : ''}\n            <span className="vi-tooltip-title">${title}</span>`;
 
   return `import { AnimatePresence, motion } from 'framer-motion';
 import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE } from './packages/motion';

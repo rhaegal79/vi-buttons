@@ -107,17 +107,17 @@
   display: inline-flex;
 }
 
-/* Outer Concentric Bezel */
+/* Standard Tooltip: Single Soft Inner Box (Concentric Bezel Used Only on Rich Tooltips) */
 .vi-tooltip {
   position: relative;
   box-sizing: border-box;
   display: inline-flex;
-  flex-direction: column;
-  align-items: stretch;
-  padding: var(--vi-tt-bezel);
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-8, 8px);
   border-radius: var(--vi-tt-outer-r);
-  border: 1px solid var(--vi-tt-outer-border);
-  background: var(--vi-tt-outer-bg);
+  border: 1px solid var(--vi-tt-inner-border);
+  background: var(--vi-tt-inner-bg);
   color: var(--vi-tt-fg);
   box-shadow: none;
   white-space: nowrap;
@@ -170,30 +170,35 @@
     color var(--vi-dur-enter) var(--vi-ease);
 }
 
-/* Standard Sizes (Airy Even Distance Tokens) */
-.vi-tooltip--sm .vi-tooltip-inner {
+/* Standard Sizes (Single Soft Inner Box, Airy Even Distance Tokens) */
+.vi-tooltip--sm {
   padding: var(--space-6, 6px) var(--space-12, 12px);
   font-size: 11.5px;
   line-height: 15px;
 }
 
-.vi-tooltip--md .vi-tooltip-inner {
+.vi-tooltip--md {
   padding: var(--space-8, 8px) var(--space-14, 14px);
   font-size: 12.5px;
   line-height: 16px;
 }
 
-.vi-tooltip--lg .vi-tooltip-inner {
+.vi-tooltip--lg {
   padding: var(--space-10, 10px) var(--space-16, 16px);
   font-size: 13.5px;
   line-height: 18px;
 }
 
-/* Rich 2-Zone Concentric Callout Card */
+/* Rich 2-Zone Concentric Callout Card (Outer Bezel + Inner Panel) */
 .vi-tooltip--rich {
   --vi-tt-bezel: 6px;
   --vi-tt-outer-r: min(var(--radius-default, var(--vi-radius-default, 18px)), 20px);
   --vi-tt-inner-r: max(0px, calc(var(--vi-tt-outer-r) - var(--vi-tt-bezel)));
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--vi-tt-bezel);
+  background: var(--vi-tt-outer-bg);
+  border-color: var(--vi-tt-outer-border);
   min-width: 232px;
   max-width: 280px;
   gap: var(--space-8, 8px);

@@ -207,10 +207,10 @@ export function ViTooltip({
                     </span>
                   </>
                 ) : (
-                  <span className="vi-tooltip-inner">
+                  <>
                     {leadingAccent}
                     <span className="vi-tooltip-title">{content}</span>
-                  </span>
+                  </>
                 )}
               </motion.span>
             </motion.span>
