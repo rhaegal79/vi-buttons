@@ -128,31 +128,46 @@
   color: var(--vi-av-muted);
 }
 
-/* Concentric Active Ring Bezel (Outer Radius = Inner Radius + Gap) */
-.vi-avatar-ring {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px;
-  border-radius: min(9999px, calc(var(--vi-av-r) + 3px));
+/* Concentric Active Ring Halo (Zero-Jump Persistent Layer) */
+.vi-avatar-ring-halo {
+  position: absolute;
+  inset: -4px;
+  border-radius: min(9999px, calc(var(--vi-av-r) + 4px));
   border: 1.5px solid var(--vi-av-ring-border);
-  background: var(--vi-av-ring-bg);
+  background: transparent;
+  pointer-events: none;
   box-shadow: none;
-  flex-shrink: 0;
+  opacity: 0;
+  transform: scale(0.88);
   transition:
-    padding var(--vi-dur-enter) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease),
     border-radius var(--vi-dur-enter) var(--vi-ease),
     border-color var(--vi-dur-enter) var(--vi-ease),
-    background-color var(--vi-dur-enter) var(--vi-ease);
+    inset var(--vi-dur-enter) var(--vi-ease);
 }
 
-.vi-avatar-ring--xs { padding: 1.5px; }
-.vi-avatar-ring--lg,
-.vi-avatar-ring--xl { padding: 2.5px; }
+.vi-avatar--xs .vi-avatar-ring-halo {
+  inset: -3px;
+  border-radius: min(9999px, calc(var(--vi-av-r) + 3px));
+}
+
+.vi-avatar--lg .vi-avatar-ring-halo,
+.vi-avatar--xl .vi-avatar-ring-halo {
+  inset: -4.5px;
+  border-radius: min(9999px, calc(var(--vi-av-r) + 4.5px));
+}
+
+.vi-avatar--ring .vi-avatar-ring-halo {
+  opacity: 1;
+  transform: scale(1);
+  transition-duration: var(--vi-dur-enter);
+}
 
 /* Presence Status Dot with Surface Cutout Ring */
 .vi-avatar-status {
   position: absolute;
+  z-index: 2;
   right: -1px;
   bottom: -1px;
   width: var(--vi-av-dot);
@@ -216,7 +231,6 @@
 }
 
 .vi-avatar-group-item > .vi-avatar,
-.vi-avatar-group-item > .vi-avatar-ring,
 .vi-avatar-overflow {
   outline: 2px solid var(--vi-av-cutout);
   outline-offset: 0;
@@ -270,7 +284,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .vi-avatar,
-  .vi-avatar-ring,
+  .vi-avatar-ring-halo,
   .vi-avatar-status,
   .vi-avatar-group-item,
   .vi-avatar-overflow {

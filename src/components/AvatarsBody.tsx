@@ -11,7 +11,6 @@ import {
 import { ViButton } from '../../packages/react/ViButton';
 import { createViLayerVariants } from '../../packages/motion';
 import arshamProfile from '../assets/avatars/arsham-profile.jpg';
-import arshamStudio from '../assets/avatars/arsham-studio.jpg';
 import { SegmentedControl } from './SegmentedControl';
 import {
   CODE_TABS,
@@ -72,13 +71,12 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const [radius, setRadius] = useState<number>(9999);
   const [status, setStatus] = useState<AvatarStatus>('online');
   const [ring, setRing] = useState(false);
-  const [monoPhoto, setMonoPhoto] = useState(false);
   const [showOverflow, setShowOverflow] = useState(true);
   const [showHandles, setShowHandles] = useState(false);
   const [codeTab, setCodeTab] = useState<FrameworkTab>('react');
   const [copied, setCopied] = useState(false);
 
-  const [cardStudio, setCardStudio] = useState(false);
+  const [cardOnline, setCardOnline] = useState(true);
 
   const copyTimer = useRef<number | null>(null);
   const dragOrigin = useRef<{ x: number; y: number; startIdx: number } | null>(null);
@@ -99,10 +97,9 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
         radius,
         status,
         ring,
-        monoPhoto,
         showOverflow
       }),
-    [codeTab, mode, variant, size, radius, status, ring, monoPhoto, showOverflow]
+    [codeTab, mode, variant, size, radius, status, ring, showOverflow]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -142,38 +139,36 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
     dragOrigin.current = null;
   };
 
-  const activePhoto = monoPhoto ? arshamStudio : arshamProfile;
-  const secondaryPhoto = monoPhoto ? arshamProfile : arshamStudio;
   const visualRadius = radius === 9999 ? '9999px' : `${radius}px`;
 
   const groupItems: ViAvatarGroupItem[] = useMemo(
     () => [
-      { id: '1', src: activePhoto, name: 'Arsham Jaf', status: status === 'none' ? undefined : status },
-      { id: '2', src: secondaryPhoto, name: 'Arsham Studio' },
-      { id: '3', initials: 'AJ', name: 'Arsham J.' },
-      { id: '4', initials: 'VI', name: 'Vi System' },
+      { id: '1', src: arshamProfile, name: 'Arsham Jaf', status: status === 'none' ? undefined : status },
+      { id: '2', initials: 'AJ', name: 'Arsham J.' },
+      { id: '3', initials: 'VI', name: 'Vi System' },
+      { id: '4', initials: 'DS', name: 'Design Systems' },
       ...(showOverflow
         ? [
-            { id: '5', initials: 'DS', name: 'Design Systems' },
-            { id: '6', initials: 'UI', name: 'UI Kit' },
-            { id: '7', initials: 'TC', name: 'TC System' },
-            { id: '8', initials: 'OK', name: 'QA' }
+            { id: '5', initials: 'UI', name: 'UI Kit' },
+            { id: '6', initials: 'TC', name: 'TC System' },
+            { id: '7', initials: 'QA', name: 'QA' },
+            { id: '8', initials: 'OK', name: 'Team' }
           ]
         : [])
     ],
-    [activePhoto, secondaryPhoto, status, showOverflow]
+    [status, showOverflow]
   );
 
   const collabItems: ViAvatarGroupItem[] = useMemo(
     () => [
       { id: 'c1', src: arshamProfile, name: 'Arsham Jaf', status: 'online' },
-      { id: 'c2', src: arshamStudio, name: 'Arsham Studio' },
-      { id: 'c3', initials: 'AJ', name: 'Arsham J.' },
-      { id: 'c4', initials: 'VI', name: 'Vi System' },
-      { id: 'c5', initials: 'DS', name: 'Design Systems' },
-      { id: 'c6', initials: 'UI', name: 'UI Kit' },
-      { id: 'c7', initials: 'TC', name: 'TC System' },
-      { id: 'c8', initials: 'QA', name: 'QA' }
+      { id: 'c2', initials: 'AJ', name: 'Arsham J.' },
+      { id: 'c3', initials: 'VI', name: 'Vi System' },
+      { id: 'c4', initials: 'DS', name: 'Design Systems' },
+      { id: 'c5', initials: 'UI', name: 'UI Kit' },
+      { id: 'c6', initials: 'TC', name: 'TC System' },
+      { id: 'c7', initials: 'QA', name: 'QA' },
+      { id: 'c8', initials: 'OK', name: 'Team' }
     ],
     []
   );
@@ -251,8 +246,9 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                   />
                 ) : (
                   <ViAvatar
-                    src={mode === 'photo' ? activePhoto : undefined}
-                    name="Arsham Jaf"
+                    src={mode === 'photo' ? arshamProfile : undefined}
+                    alt="Arsham Jaf"
+                    name={mode === 'icon' ? undefined : 'Arsham Jaf'}
                     initials={mode === 'initials' ? 'AJ' : undefined}
                     variant={variant}
                     size={size}
@@ -335,12 +331,6 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                         dot
                         active={ring}
                         onClick={() => setRing((v) => !v)}
-                      />
-                      <HandleTogglePill
-                        label="Studio B&W"
-                        icon="icon"
-                        active={monoPhoto}
-                        onClick={() => setMonoPhoto((v) => !v)}
                       />
                       <HandleTogglePill
                         label="Overflow"
@@ -432,13 +422,6 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 </button>
                 <button
                   type="button"
-                  className={`toggle-chip${monoPhoto ? ' active' : ''}`}
-                  onClick={() => setMonoPhoto((v) => !v)}
-                >
-                  Studio B&W
-                </button>
-                <button
-                  type="button"
                   disabled={mode !== 'group'}
                   className={`toggle-chip${mode === 'group' && showOverflow ? ' active' : ''}`}
                   onClick={() => setShowOverflow((v) => !v)}
@@ -486,10 +469,10 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
                   <ViAvatar
-                    src={cardStudio ? arshamStudio : arshamProfile}
+                    src={arshamProfile}
                     name="Arsham Jaf"
                     size="lg"
-                    status="online"
+                    status={cardOnline ? 'online' : 'away'}
                     ring
                   />
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
@@ -504,9 +487,9 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 <ViButton
                   variant="secondary"
                   size="sm"
-                  onClick={() => setCardStudio((v) => !v)}
+                  onClick={() => setCardOnline((v) => !v)}
                 >
-                  {cardStudio ? 'Color' : 'Studio'}
+                  {cardOnline ? 'Online' : 'Away'}
                 </ViButton>
               </div>
             </motion.div>

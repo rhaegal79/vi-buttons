@@ -14,7 +14,6 @@ export interface AvatarSnippetOpts {
   radius: number;
   status: AvatarStatus;
   ring: boolean;
-  monoPhoto: boolean;
   showOverflow: boolean;
 }
 
@@ -37,24 +36,24 @@ export function buildAvatarSnippet(tab: FrameworkTab, o: AvatarSnippetOpts): str
           ? 'rounded-lg'
           : 'rounded-xl';
   const px = SIZE_PX[o.size];
-  const imgFile = o.monoPhoto ? 'arsham-studio.jpg' : 'arsham-profile.jpg';
-  const imgPath = `./src/assets/avatars/${imgFile}`;
+  const imgPath = './src/assets/avatars/arsham-profile.jpg';
   const statusAttr = o.status !== 'none' ? ` status="${o.status}"` : '';
   const ringAttr = o.ring ? ' ring' : '';
   const varAttr = o.variant !== 'filled' ? ` variant="${o.variant}"` : '';
   const szAttr = o.size !== 'md' ? ` size="${o.size}"` : '';
+  const ringCls = o.ring ? ' vi-avatar--ring' : '';
+  const haloHtml = '\n    <span class="vi-avatar-ring-halo" aria-hidden="true"></span>';
 
   if (tab === 'react') {
     if (o.mode === 'group') {
       return `import { ViAvatarGroup } from './packages/avatars';
 import arshamProfile from '${imgPath}';
-import arshamStudio from './src/assets/avatars/arsham-studio.jpg';
 
 const MEMBERS = [
   { id: '1', src: arshamProfile, name: 'Arsham Jaf'${o.status !== 'none' ? `, status: '${o.status}'` : ''} },
-  { id: '2', src: arshamStudio, name: 'Arsham Studio' },
-  { id: '3', initials: 'AJ', name: 'Arsham J.' },
-  { id: '4', initials: 'VI', name: 'Vi System' }${o.showOverflow ? ",\n  { id: '5', initials: 'DS' },\n  { id: '6', initials: 'UI' },\n  { id: '7', initials: 'TC' },\n  { id: '8', initials: 'OK' }" : ''}
+  { id: '2', initials: 'AJ', name: 'Arsham J.' },
+  { id: '3', initials: 'VI', name: 'Vi System' },
+  { id: '4', initials: 'DS', name: 'Design Systems' }${o.showOverflow ? ",\n  { id: '5', initials: 'UI' },\n  { id: '6', initials: 'TC' },\n  { id: '7', initials: 'QA' },\n  { id: '8', initials: 'OK' }" : ''}
 ];
 
 export function Example() {
@@ -72,7 +71,7 @@ export function Example() {
         ? `\n  src={avatarImg}\n  name="Arsham Jaf"`
         : o.mode === 'initials'
           ? `\n  name="Arsham Jaf"\n  initials="AJ"`
-          : `\n  name="Arsham Jaf"`;
+          : `\n  alt="Arsham Jaf"`;
 
     return `import { ViAvatar } from './packages/avatars';${o.mode === 'photo' ? `\nimport avatarImg from '${imgPath}';` : ''}
 
@@ -89,12 +88,14 @@ export function Example() {
       return `<template>
   <div class="vi-avatar-group vi-avatar-group--${o.size}" style="--vi-av-r: ${radiusCss}">
     <span class="vi-avatar-group-item">
-      <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size} vi-avatar--image">
+      <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size} vi-avatar--image${ringCls}">
+        <span class="vi-avatar-ring-halo" aria-hidden="true"></span>
         <span class="vi-avatar-media"><img class="vi-avatar-img" src="${imgPath}" alt="Arsham Jaf" /></span>
       </span>
     </span>
     <span class="vi-avatar-group-item">
-      <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}">
+      <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${ringCls}">
+        <span class="vi-avatar-ring-halo" aria-hidden="true"></span>
         <span class="vi-avatar-initials">AJ</span>
       </span>
     </span>${o.showOverflow ? `\n    <span class="vi-avatar-group-item vi-avatar-overflow vi-avatar--${o.variant} vi-avatar--${o.size}"><span class="vi-avatar-initials">+4</span></span>` : ''}
@@ -110,10 +111,9 @@ export function Example() {
           : '<svg class="vi-avatar-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.5" r="3.75" /><path d="M5 19.5c.8-3.4 3.6-5.25 7-5.25s6.2 1.85 7 5.25" /></svg>';
 
     return `<template>
-  ${o.ring ? `<span class="vi-avatar-ring vi-avatar-ring--${o.size}" style="--vi-av-r: ${radiusCss}">` : ''}
-  <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}" style="--vi-av-r: ${radiusCss}">
-    <span class="vi-avatar-media">${inner}</span>${o.status !== 'none' ? `\n    <span class="vi-avatar-status vi-avatar-status--${o.status}" aria-label="${o.status}" />` : ''}
-  </span>${o.ring ? '\n  </span>' : ''}
+  <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}${ringCls}" style="--vi-av-r: ${radiusCss}">${haloHtml}
+    <span class="vi-avatar-media">${inner}</span>${o.status !== 'none' ? `\n    <span class="vi-avatar-status vi-avatar-status--${o.status}" aria-label="${o.status}"></span>` : ''}
+  </span>
 </template>`;
   }
 
@@ -131,7 +131,8 @@ export function Example() {
   selector: 'app-avatar-example',
   standalone: true,
   template: \`
-    <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}" style="--vi-av-r: ${radiusCss}">
+    <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}${ringCls}" style="--vi-av-r: ${radiusCss}">
+      <span class="vi-avatar-ring-halo" aria-hidden="true"></span>
       <span class="vi-avatar-media">${inner}</span>${o.status !== 'none' ? `\n      <span class="vi-avatar-status vi-avatar-status--${o.status}" aria-label="${o.status}"></span>` : ''}
     </span>
   \`
@@ -148,9 +149,10 @@ export class AvatarExampleComponent {}`;
           : '<svg class="vi-avatar-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.5" r="3.75" /><path d="M5 19.5c.8-3.4 3.6-5.25 7-5.25s6.2 1.85 7 5.25" /></svg>';
 
     return `<!-- Link packages/avatars/vi-avatar.css -->
-${o.ring ? `<span class="vi-avatar-ring vi-avatar-ring--${o.size}" style="--vi-av-r: ${radiusCss}">\n` : ''}<span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}" style="--vi-av-r: ${radiusCss}">
+<span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}${ringCls}" style="--vi-av-r: ${radiusCss}">
+  <span class="vi-avatar-ring-halo" aria-hidden="true"></span>
   <span class="vi-avatar-media">${inner}</span>${o.status !== 'none' ? `\n  <span class="vi-avatar-status vi-avatar-status--${o.status}" aria-label="${o.status}"></span>` : ''}
-</span>${o.ring ? '\n</span>' : ''}`;
+</span>`;
   }
 
   if (tab === 'tailwind') {
@@ -166,10 +168,11 @@ ${o.ring ? `<span class="vi-avatar-ring vi-avatar-ring--${o.size}" style="--vi-a
           : o.status === 'busy'
             ? 'bg-red-500'
             : 'bg-zinc-500';
-    return `<span class="relative inline-flex items-center justify-center ${rTw} ${o.ring ? 'p-0.5 border border-zinc-400 dark:border-zinc-600' : ''}">
-  <span class="relative inline-flex items-center justify-center ${rTw} ${surface} overflow-hidden" style="width:${px}px;height:${px}px">
+    return `<span class="relative inline-flex items-center justify-center ${rTw} ${surface}" style="width:${px}px;height:${px}px">
+  <span class="pointer-events-none absolute -inset-1 ${rTw} border border-zinc-400 dark:border-zinc-600 transition ${o.ring ? 'opacity-100 scale-100' : 'opacity-0 scale-90'}" />
+  <span class="inline-flex h-full w-full items-center justify-center overflow-hidden ${rTw}">
     ${o.mode === 'photo' ? `<img src="${imgPath}" alt="Arsham Jaf" class="h-full w-full object-cover object-top" />` : o.mode === 'initials' ? '<span class="font-medium">AJ</span>' : '<span>User</span>'}
-  </span>${o.status !== 'none' ? `\n  <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-zinc-950 ${dotBg}" />` : ''}
+  </span>${o.status !== 'none' ? `\n  <span class="absolute -bottom-0.5 -right-0.5 z-10 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-zinc-950 ${dotBg}" />` : ''}
 </span>`;
   }
 
@@ -179,13 +182,14 @@ import { VI_DURATION_ENTER, VI_EASE } from './packages/motion';
 export function AvatarMotion() {
   return (
     <motion.span
-      className="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}"
+      className="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}${ringCls}"
       style={{ '--vi-av-r': '${radiusCss}' } as React.CSSProperties}
       initial={{ opacity: 0, scale: 0.92 }}
       animate={{ opacity: 1, scale: 1, transition: { duration: VI_DURATION_ENTER, ease: VI_EASE } }}
       whileHover={{ scale: 1.04 }}
     >
-      <span className="vi-avatar-media">${o.mode === 'photo' ? `\n        <img className="vi-avatar-img" src="${imgPath}" alt="Arsham Jaf" />\n      ` : '<span className="vi-avatar-initials">AJ</span>'}</span>
+      <span className="vi-avatar-ring-halo" aria-hidden="true" />
+      <span className="vi-avatar-media">${o.mode === 'photo' ? `\n        <img className="vi-avatar-img" src="${imgPath}" alt="Arsham Jaf" />\n      ` : o.mode === 'initials' ? '<span className="vi-avatar-initials">AJ</span>' : '<svg className="vi-avatar-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="8.5" r="3.75" /><path d="M5 19.5c.8-3.4 3.6-5.25 7-5.25s6.2 1.85 7 5.25" /></svg>'}</span>
     </motion.span>
   );
 }

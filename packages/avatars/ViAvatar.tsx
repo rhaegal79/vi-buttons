@@ -84,12 +84,13 @@ export function ViAvatar({
   const label = alt ?? name ?? 'Avatar';
   const resolvedInitials = deriveInitials(name, initials);
 
-  const core = (
+  return (
     <span
-      className={`vi-avatar vi-avatar--${variant} vi-avatar--${size}${showImage ? ' vi-avatar--image' : ''}${ring ? ' vi-avatar--in-ring' : ''} ${className}`.trim()}
+      className={`vi-avatar vi-avatar--${variant} vi-avatar--${size}${showImage ? ' vi-avatar--image' : ''}${ring ? ' vi-avatar--ring' : ''} ${className}`.trim()}
       role={showImage ? undefined : 'img'}
       aria-label={showImage ? undefined : label}
     >
+      <span className="vi-avatar-ring-halo" aria-hidden="true" />
       <span className="vi-avatar-media">
         {showImage ? (
           <img
@@ -118,14 +119,6 @@ export function ViAvatar({
           aria-label={status}
         />
       )}
-    </span>
-  );
-
-  if (!ring) return core;
-
-  return (
-    <span className={`vi-avatar-ring vi-avatar-ring--${size} vi-avatar-ring--${variant}`}>
-      {core}
     </span>
   );
 }
