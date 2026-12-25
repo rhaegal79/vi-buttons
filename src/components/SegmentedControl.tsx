@@ -83,27 +83,50 @@ export function SegmentedControl<T extends string | number>({
   const syncPill = useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
-    const single = track.getBoundingClientRect().height <= 48;
+    const firstTop = btnRefs.current[0]?.offsetTop ?? 0;
+    const single = options.every(
+      (_, idx) => Math.abs((btnRefs.current[idx]?.offsetTop ?? firstTop) - firstTop) < 6
+    );
     setIsSingleRow(single);
     if (!single) return;
     const activeEl = btnRefs.current[activeIdx];
     if (!activeEl) return;
-    const tRect = track.getBoundingClientRect();
-    const r = activeEl.getBoundingClientRect();
-    setPill({ x: r.left - tRect.left - (track.clientLeft || 0), width: r.width });
-  }, [activeIdx]);
+    setPill({ x: activeEl.offsetLeft, width: activeEl.offsetWidth });
+  }, [activeIdx, options]);
 
   useLayoutEffect(() => {
     if (!dragging) syncPill();
   }, [syncPill, dragging, options]);
 
   useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
     const onResize = () => {
       if (!dragging) syncPill();
     };
+    const ro = new ResizeObserver(() => {
+      if (!dragging) syncPill();
+    });
+    ro.observe(track);
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
   }, [dragging, syncPill]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const activeEl = btnRefs.current[activeIdx];
+    if (!track || !activeEl || !isSingleRow) return;
+    if (track.scrollWidth > track.clientWidth + 2) {
+      activeEl.scrollIntoView({
+        inline: 'nearest',
+        block: 'nearest',
+        behavior: prefersReduced ? 'auto' : 'smooth'
+      });
+    }
+  }, [activeIdx, isSingleRow, prefersReduced]);
 
   const findNearest = (centerX: number, rects: { idx: number; left: number; width: number; center: number }[]) => {
     let best = rects[0];
@@ -119,7 +142,9 @@ export function SegmentedControl<T extends string | number>({
   };
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || !isSingleRow) return;
+    const track = trackRef.current;
+    if (e.button !== 0 || !isSingleRow || !track) return;
+    if (track.scrollWidth > track.clientWidth + 2) return;
     const rects = measureRects();
     if (!rects.length) return;
     const activeRect = rects.find((r) => r.idx === activeIdx) ?? rects[0];
@@ -193,6 +218,7 @@ export function SegmentedControl<T extends string | number>({
       ref={trackRef}
       role={role}
       aria-label={ariaLabel}
+      data-count={options.length}
       className={`pill-switch${fill ? ' pill-switch-fill' : ''}${dragging ? ' is-dragging' : ''} ${className}`.trim()}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

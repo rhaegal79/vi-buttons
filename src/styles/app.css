@@ -91,6 +91,7 @@ body {
   letter-spacing: -0.02em;
   color: var(--text-strong);
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .brand-dot {
@@ -158,7 +159,10 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
   min-height: 30px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   z-index: 1;
   transition: color var(--vi-dur-exit) var(--vi-ease);
 }
@@ -198,6 +202,10 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .icon-toggle {
@@ -211,6 +219,7 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
   transition:
     border-color var(--vi-dur-exit) var(--vi-ease),
     color var(--vi-dur-exit) var(--vi-ease),
@@ -891,6 +900,7 @@ body {
 .toggle-chip {
   height: 32px;
   width: 100%;
+  min-width: 0;
   padding: 0 10px;
   border-radius: 9999px;
   border: 1px solid var(--border);
@@ -898,6 +908,8 @@ body {
   color: var(--text-muted);
   font-family: inherit;
   font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -1470,9 +1482,19 @@ body {
 }
 
 .header-nav-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-x: auto;
   max-width: 100%;
+  justify-content: flex-start;
   scrollbar-width: none;
+  touch-action: pan-x;
+  cursor: default;
+}
+
+.header-nav-tabs .pill-opt {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .header-nav-tabs::-webkit-scrollbar {
@@ -1536,13 +1558,73 @@ body {
 
 /* Mobile Responsive Overrides (Must Stay at Bottom of Stylesheet) */
 @media (max-width: 680px) {
-  .shell {
-    padding: 0 14px 72px;
+  .topbar-inner {
+    height: 56px;
+    padding: 0 12px;
+    gap: 10px;
   }
 
-  .controls-box,
-  .code-box {
+  .header-nav-tabs .pill-opt {
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+
+  .shell {
+    padding: 0 12px 64px;
+  }
+
+  .comp-header {
+    padding: 20px 0 16px;
+    gap: 12px;
+  }
+
+  .comp-title {
+    font-size: 24px;
+  }
+
+  .sandbox-col,
+  .code-box,
+  .real-ui-card {
     padding: 14px;
+    border-radius: 24px;
+  }
+
+  .controls-box {
+    padding: 0;
+  }
+
+  .sandbox-stage {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 224px;
+    padding: 20px 14px 58px;
+    overflow: visible;
+  }
+
+  .manip-frame {
+    max-width: 100%;
+    padding: 12px;
+  }
+
+  .input-stage-frame,
+  .input-stage-frame--otp {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 10px;
+  }
+
+  .manip-size-bar-wrap {
+    left: auto;
+    right: -8px;
+    top: -11px;
+    bottom: auto;
+  }
+
+  .manip-top-bar,
+  .manip-bottom-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100vw - 56px);
   }
 
   .ctrl-row {
@@ -1552,11 +1634,39 @@ body {
 
   .style-tabs,
   .code-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     border-radius: 16px;
     padding: 4px;
     gap: 4px;
+  }
+
+  .style-tabs[data-count='2'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .style-tabs[data-count='3'] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .style-tabs[data-count='4'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .style-tabs[data-count='5'] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .style-tabs[data-count='5'] .pill-opt {
+    flex: 1 1 calc(33.33% - 4px);
+    min-width: 84px;
+  }
+
+  .code-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .style-tabs .pill-opt,
@@ -1571,13 +1681,45 @@ body {
     font-size: 12px;
   }
 
-  .modifier-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .group-options-grid {
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
+  }
+
+  .group-options-grid > .toggle-chip {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 112px;
+    padding: 0 10px;
+  }
+
+  .modifier-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .modifier-grid > .toggle-chip {
+    flex: 1 1 calc(33.33% - 6px);
+    min-width: 92px;
+    padding: 0 8px;
   }
 
   .toggle-chip {
     font-size: 11.5px;
-    padding: 0 6px;
+  }
+
+  .code-editor-shell {
+    min-height: 260px;
+  }
+
+  .real-ui-surface {
+    padding: 16px;
+    min-height: 152px;
+  }
+
+  .real-ui-toolbar {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }

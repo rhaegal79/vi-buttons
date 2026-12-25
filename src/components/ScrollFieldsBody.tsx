@@ -216,7 +216,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                 {mode === 'area' ? (
                   <div
                     style={{
-                      width: 280,
+                      width: 'min(280px, 100%)',
                       height: 168,
                       borderRadius: 20,
                       background: 'var(--card-bg)',
