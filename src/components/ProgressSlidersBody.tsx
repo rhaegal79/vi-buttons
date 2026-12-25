@@ -15,6 +15,7 @@ import { createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 import {
   CODE_TABS,
+  CodeScrollView,
   CopyCodeButton,
   FigmaLibraryButton,
   GitHubButton,
@@ -608,9 +609,7 @@ export function ProgressSlidersBody({ onNotify }: { onNotify: (msg: string) => v
             onChange={setCodeTab}
           />
           <motion.div className="code-editor-shell" variants={PAGE_CONTENT}>
-            <pre className="code-pre">
-              <code>{code}</code>
-            </pre>
+            <CodeScrollView code={code} />
             <div className="code-editor-foot">
               <CopyCodeButton copied={copied} label={codeLabel} onCopy={copyCode} />
             </div>

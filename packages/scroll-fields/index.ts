@@ -1,5 +1,7 @@
 export {
+  ViScrollbar,
   ViScrollArea,
+  type ViScrollbarProps,
   type ViScrollAreaProps,
   type ScrollOrientation,
   type ScrollFieldVariant,

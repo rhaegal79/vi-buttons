@@ -13,10 +13,26 @@ export type ScrollOrientation = 'vertical' | 'horizontal' | 'both';
 export type ScrollFieldVariant = 'filled' | 'outline';
 export type ScrollFieldSize = 'sm' | 'md' | 'lg';
 
+export interface ViScrollbarProps {
+  orientation?: 'vertical' | 'horizontal';
+  variant?: ScrollFieldVariant;
+  size?: ScrollFieldSize;
+  showTrack?: boolean;
+  value?: number;
+  defaultValue?: number;
+  thumbRatio?: number;
+  length?: number | string;
+  disabled?: boolean;
+  onChange?: (value: number) => void;
+  className?: string;
+  ariaLabel?: string;
+}
+
 export interface ViScrollAreaProps {
   orientation?: ScrollOrientation;
   variant?: ScrollFieldVariant;
   size?: ScrollFieldSize;
+  inset?: number;
   fade?: boolean;
   showTrack?: boolean;
   autoHide?: boolean;
@@ -26,6 +42,123 @@ export interface ViScrollAreaProps {
   className?: string;
   viewportClassName?: string;
   ariaLabel?: string;
+}
+
+function clamp01(v: number) {
+  return Math.max(0, Math.min(1, v));
+}
+
+/** Pure standalone draggable scroll handle (no surrounding container box). */
+export function ViScrollbar({
+  orientation = 'vertical',
+  variant = 'filled',
+  size = 'md',
+  showTrack = true,
+  value,
+  defaultValue = 0.2,
+  thumbRatio = 0.38,
+  length = 184,
+  disabled = false,
+  onChange,
+  className = '',
+  ariaLabel = orientation === 'vertical' ? 'Vertical scrollbar' : 'Horizontal scrollbar'
+}: ViScrollbarProps) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{
+    startPointer: number;
+    startValue: number;
+    travel: number;
+  } | null>(null);
+
+  const isControlled = value !== undefined;
+  const [innerVal, setInnerVal] = useState(clamp01(defaultValue));
+  const [dragging, setDragging] = useState(false);
+
+  const currentVal = clamp01(isControlled ? value : innerVal);
+  const ratio = Math.max(0.14, Math.min(0.85, thumbRatio));
+  const isVert = orientation === 'vertical';
+
+  const commit = (next: number) => {
+    const clamped = clamp01(next);
+    if (!isControlled) setInnerVal(clamped);
+    onChange?.(clamped);
+  };
+
+  const onThumbDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const track = trackRef.current;
+    if (!track) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const totalLen = isVert ? track.clientHeight : track.clientWidth;
+    const thumbLen = Math.max(24, totalLen * ratio);
+    const travel = Math.max(1, totalLen - thumbLen);
+    setDragging(true);
+    dragRef.current = {
+      startPointer: isVert ? e.clientY : e.clientX,
+      startValue: currentVal,
+      travel
+    };
+  };
+
+  const onThumbMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag || disabled) return;
+    const delta = (isVert ? e.clientY : e.clientX) - drag.startPointer;
+    commit(drag.startValue + delta / drag.travel);
+  };
+
+  const onThumbUp = () => {
+    dragRef.current = null;
+    setDragging(false);
+  };
+
+  const onTrackDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (disabled || e.target !== e.currentTarget) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const totalLen = isVert ? rect.height : rect.width;
+    const thumbLen = Math.max(24, totalLen * ratio);
+    const travel = Math.max(1, totalLen - thumbLen);
+    const localPos = (isVert ? e.clientY - rect.top : e.clientX - rect.left) - thumbLen / 2;
+    commit(localPos / travel);
+  };
+
+  const lenCss = typeof length === 'number' ? `${length}px` : length;
+  const thumbPct = ratio * 100;
+  const travelPct = 100 - thumbPct;
+  const offsetPct = currentVal * travelPct;
+
+  const trackStyle: CSSProperties = isVert ? { height: lenCss } : { width: lenCss };
+  const thumbStyle: CSSProperties = isVert
+    ? { height: `${thumbPct}%`, top: `${offsetPct}%` }
+    : { width: `${thumbPct}%`, left: `${offsetPct}%` };
+
+  return (
+    <div
+      ref={trackRef}
+      role="scrollbar"
+      aria-label={ariaLabel}
+      aria-orientation={orientation}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(currentVal * 100)}
+      aria-disabled={disabled || undefined}
+      className={`vi-sb vi-sb--${orientation} vi-sb--${variant} vi-sb--${size}${showTrack ? ' vi-sb--track' : ''}${disabled ? ' is-disabled' : ''} ${className}`.trim()}
+      style={trackStyle}
+      onPointerDown={onTrackDown}
+    >
+      <div
+        className="vi-sb-thumb"
+        data-dragging={dragging ? 'true' : 'false'}
+        style={thumbStyle}
+        onPointerDown={onThumbDown}
+        onPointerMove={onThumbMove}
+        onPointerUp={onThumbUp}
+        onPointerCancel={onThumbUp}
+      />
+    </div>
+  );
 }
 
 interface ThumbMetrics {
@@ -57,11 +190,13 @@ const INITIAL_METRICS: ThumbMetrics = {
   fadeRight: false
 };
 
+/** Frameless scroll viewport with inset custom scroll handles (never clips rounded corners). */
 export function ViScrollArea({
   orientation = 'vertical',
   variant = 'filled',
   size = 'md',
-  fade = true,
+  inset = 12,
+  fade = false,
   showTrack = false,
   autoHide = false,
   maxHeight,
@@ -102,14 +237,14 @@ export function ViScrollArea({
     const canScrollY = allowY && maxScrollY > 1;
     const canScrollX = allowX && maxScrollX > 1;
 
-    const vTrackLen = vTrackRef.current?.clientHeight ?? Math.max(0, clientHeight - (canScrollX ? 16 : 8));
+    const vTrackLen = vTrackRef.current?.clientHeight ?? Math.max(0, clientHeight - inset * 2);
     const vThumbSize = canScrollY
       ? Math.max(MIN_THUMB_PX, Math.min(vTrackLen, (clientHeight / scrollHeight) * vTrackLen))
       : 0;
     const vTravel = Math.max(0, vTrackLen - vThumbSize);
     const vThumbOffset = canScrollY && maxScrollY > 0 ? (scrollTop / maxScrollY) * vTravel : 0;
 
-    const hTrackLen = hTrackRef.current?.clientWidth ?? Math.max(0, clientWidth - (canScrollY ? 16 : 8));
+    const hTrackLen = hTrackRef.current?.clientWidth ?? Math.max(0, clientWidth - inset * 2);
     const hThumbSize = canScrollX
       ? Math.max(MIN_THUMB_PX, Math.min(hTrackLen, (clientWidth / scrollWidth) * hTrackLen))
       : 0;
@@ -128,7 +263,7 @@ export function ViScrollArea({
       fadeLeft: canScrollX && scrollLeft > FADE_THRESHOLD_PX,
       fadeRight: canScrollX && scrollLeft < maxScrollX - FADE_THRESHOLD_PX
     });
-  }, [allowY, allowX]);
+  }, [allowY, allowX, inset]);
 
   useEffect(() => {
     measure();
@@ -145,7 +280,7 @@ export function ViScrollArea({
       window.removeEventListener('resize', measure);
       ro.disconnect();
     };
-  }, [measure, orientation, size, showTrack]);
+  }, [measure, orientation, size, showTrack, inset, children]);
 
   useEffect(
     () => () => {
@@ -229,6 +364,7 @@ export function ViScrollArea({
   };
 
   const barsVisible = !autoHide || hovered || scrolling || draggingAxis !== null;
+  const rootStyle = { '--vi-sa-inset': `${inset}px` } as CSSProperties;
   const vpStyle: CSSProperties = {
     maxHeight: maxHeight !== undefined ? (typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight) : undefined,
     maxWidth: maxWidth !== undefined ? (typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth) : undefined
@@ -237,6 +373,7 @@ export function ViScrollArea({
   return (
     <div
       className={`vi-sa vi-sa--${variant} vi-sa--${size} vi-sa--${orientation}${showTrack ? ' vi-sa--track' : ''}${autoHide ? ' vi-sa--autohide' : ''} ${className}`.trim()}
+      style={rootStyle}
       data-visible={barsVisible ? 'true' : 'false'}
       data-fade-top={fade && metrics.fadeTop ? 'true' : 'false'}
       data-fade-bottom={fade && metrics.fadeBottom ? 'true' : 'false'}
@@ -259,7 +396,6 @@ export function ViScrollArea({
         </div>
       </div>
 
-      {/* Dynamic Edge Fades */}
       {fade && allowY && (
         <>
           <span className="vi-sa-fade vi-sa-fade--top" aria-hidden="true" />
@@ -273,7 +409,6 @@ export function ViScrollArea({
         </>
       )}
 
-      {/* Vertical Custom Scrollbar */}
       {metrics.canScrollY && (
         <div
           ref={vTrackRef}
@@ -296,7 +431,6 @@ export function ViScrollArea({
         </div>
       )}
 
-      {/* Horizontal Custom Scrollbar */}
       {metrics.canScrollX && (
         <div
           ref={hTrackRef}

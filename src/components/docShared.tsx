@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import { ViScrollArea } from '../../packages/scroll-fields';
 import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE, VI_STAGGER } from '../../packages/motion';
 import type { FrameworkTab } from '../lib/snippets';
 
@@ -71,6 +72,25 @@ export function GitHubButton({ href }: { href: string }) {
       </svg>
       <span>View on GitHub</span>
     </a>
+  );
+}
+
+export function CodeScrollView({ code }: { code: string }) {
+  return (
+    <ViScrollArea
+      orientation="both"
+      variant="filled"
+      size="sm"
+      inset={14}
+      autoHide
+      className="code-scroll-area"
+      viewportClassName="code-scroll-viewport"
+      ariaLabel="Code snippet"
+    >
+      <pre className="code-pre">
+        <code>{code}</code>
+      </pre>
+    </ViScrollArea>
   );
 }
 

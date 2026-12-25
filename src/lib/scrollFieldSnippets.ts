@@ -1,71 +1,105 @@
 import type {
   ScrollFieldSize,
-  ScrollFieldVariant,
-  ScrollOrientation
+  ScrollFieldVariant
 } from '../../packages/scroll-fields';
 import type { FrameworkTab } from './snippets';
 
+export type ScrollHandleMode = 'vertical' | 'horizontal' | 'area';
+
 export interface ScrollFieldSnippetOpts {
-  orientation: ScrollOrientation;
+  mode: ScrollHandleMode;
   variant: ScrollFieldVariant;
   size: ScrollFieldSize;
   radius: number;
-  fade: boolean;
   showTrack: boolean;
   autoHide: boolean;
+  disabled: boolean;
 }
 
 export function buildScrollFieldSnippet(tab: FrameworkTab, o: ScrollFieldSnippetOpts): string {
   const radiusCss = o.radius === 9999 ? '9999px' : `${o.radius}px`;
-  const rTw =
-    o.radius === 0
-      ? 'rounded-none'
-      : o.radius === 8
-        ? 'rounded-lg'
-        : o.radius === 12
-          ? 'rounded-xl'
-          : 'rounded-2xl';
-  const trackCls = o.showTrack ? ' vi-sa--track' : '';
+  const trackCls = o.showTrack ? ' vi-sb--track' : '';
+  const areaTrackCls = o.showTrack ? ' vi-sa--track' : '';
   const hideCls = o.autoHide ? ' vi-sa--autohide' : '';
+  const isArea = o.mode === 'area';
 
   if (tab === 'react') {
-    const props = [
-      o.orientation !== 'vertical' ? `orientation="${o.orientation}"` : '',
-      o.variant !== 'filled' ? `variant="${o.variant}"` : '',
-      o.size !== 'md' ? `size="${o.size}"` : '',
-      !o.fade ? 'fade={false}' : '',
-      o.showTrack ? 'showTrack' : '',
-      o.autoHide ? 'autoHide' : '',
-      'maxHeight={184}'
-    ]
-      .filter(Boolean)
-      .map((p) => `  ${p}`)
-      .join('\n');
+    if (isArea) {
+      const props = [
+        'orientation="vertical"',
+        o.variant !== 'filled' ? `variant="${o.variant}"` : '',
+        o.size !== 'md' ? `size="${o.size}"` : '',
+        'inset={14}',
+        o.showTrack ? 'showTrack' : '',
+        o.autoHide ? 'autoHide' : '',
+        'maxHeight={168}'
+      ]
+        .filter(Boolean)
+        .map((p) => `  ${p}`)
+        .join('\n');
 
-    return `import { ViScrollArea } from './packages/scroll-fields';
+      return `import { ViScrollArea } from './packages/scroll-fields';
 
 export function Example() {
   return (
-    <ViScrollArea
+    <div className="rounded-[20px]">
+      <ViScrollArea
 ${props}
-    >
-      {/* Scrollable content */}
-    </ViScrollArea>
+      >
+        {/* Scrollable content */}
+      </ViScrollArea>
+    </div>
+  );
+}`;
+    }
+
+    const props = [
+      `orientation="${o.mode}"`,
+      o.variant !== 'filled' ? `variant="${o.variant}"` : '',
+      o.size !== 'md' ? `size="${o.size}"` : '',
+      !o.showTrack ? 'showTrack={false}' : '',
+      o.disabled ? 'disabled' : '',
+      `length={${o.mode === 'vertical' ? 168 : 220}}`,
+      'value={pos}',
+      'onChange={setPos}'
+    ]
+      .filter(Boolean)
+      .map((p) => `      ${p}`)
+      .join('\n');
+
+    return `import { useState } from 'react';
+import { ViScrollbar } from './packages/scroll-fields';
+
+export function Example() {
+  const [pos, setPos] = useState(0.25);
+
+  return (
+    <ViScrollbar
+${props}
+    />
   );
 }`;
   }
 
   if (tab === 'vue') {
-    return `<template>
-  <div
-    class="vi-sa vi-sa--${o.variant} vi-sa--${o.size} vi-sa--${o.orientation}${trackCls}${hideCls}"
-    style="--vi-sa-radius: ${radiusCss}"
-  >
-    <div class="vi-sa-viewport" style="max-height: 184px" tabindex="0">
-      <div class="vi-sa-content">
+    if (isArea) {
+      return `<template>
+  <div class="rounded-[20px] overflow-hidden">
+    <div class="vi-sa vi-sa--${o.variant} vi-sa--${o.size} vi-sa--vertical${areaTrackCls}${hideCls}" style="--vi-sa-inset: 14px; --vi-sb-r: ${radiusCss}">
+      <div class="vi-sa-viewport" style="max-height: 168px" tabindex="0">
         <!-- Scrollable content -->
       </div>
-    </div>${o.fade ? '\n    <span class="vi-sa-fade vi-sa-fade--top" aria-hidden="true" />\n    <span class="vi-sa-fade vi-sa-fade--bottom" aria-hidden="true" />' : ''}
+    </div>
+  </div>
+</template>`;
+    }
+    return `<template>
+  <div
+    role="scrollbar"
+    class="vi-sb vi-sb--${o.mode} vi-sb--${o.variant} vi-sb--${o.size}${trackCls}"
+    style="--vi-sb-r: ${radiusCss}; ${o.mode === 'vertical' ? 'height: 168px' : 'width: 220px'}"
+  >
+    <div class="vi-sb-thumb" />
   </div>
 </template>`;
   }
@@ -74,77 +108,54 @@ ${props}
     return `import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-scroll-field-example',
+  selector: 'app-scrollbar-example',
   standalone: true,
   template: \`
-    <div
-      class="vi-sa vi-sa--${o.variant} vi-sa--${o.size} vi-sa--${o.orientation}${trackCls}${hideCls}"
-      style="--vi-sa-radius: ${radiusCss}"
-    >
-      <div class="vi-sa-viewport" style="max-height: 184px" tabindex="0">
-        <div class="vi-sa-content">
-          <!-- Scrollable content -->
-        </div>
-      </div>
-    </div>
+    ${
+      isArea
+        ? `<div class="vi-sa vi-sa--${o.variant} vi-sa--${o.size} vi-sa--vertical${areaTrackCls}${hideCls}" style="--vi-sa-inset: 14px; --vi-sb-r: ${radiusCss}"><div class="vi-sa-viewport" style="max-height: 168px"></div></div>`
+        : `<div role="scrollbar" class="vi-sb vi-sb--${o.mode} vi-sb--${o.variant} vi-sb--${o.size}${trackCls}" style="--vi-sb-r: ${radiusCss}; ${o.mode === 'vertical' ? 'height: 168px' : 'width: 220px'}"><div class="vi-sb-thumb"></div></div>`
+    }
   \`
 })
-export class ScrollFieldExampleComponent {}`;
+export class ScrollbarExampleComponent {}`;
   }
 
   if (tab === 'vanilla') {
     return `<!-- Link packages/scroll-fields/vi-scroll-area.css -->
-<div
-  class="vi-sa vi-sa--${o.variant} vi-sa--${o.size} vi-sa--${o.orientation}${trackCls}${hideCls}"
-  style="--vi-sa-radius: ${radiusCss}"
-  role="region"
-  aria-label="Scrollable region"
->
-  <div class="vi-sa-viewport" style="max-height: 184px" tabindex="0">
-    <div class="vi-sa-content">
-      <!-- Scrollable content -->
-    </div>
-  </div>${o.fade ? '\n  <span class="vi-sa-fade vi-sa-fade--top" aria-hidden="true"></span>\n  <span class="vi-sa-fade vi-sa-fade--bottom" aria-hidden="true"></span>' : ''}
-</div>`;
+${
+  isArea
+    ? `<div class="vi-sa vi-sa--${o.variant} vi-sa--${o.size} vi-sa--vertical${areaTrackCls}${hideCls}" style="--vi-sa-inset: 14px; --vi-sb-r: ${radiusCss}">\n  <div class="vi-sa-viewport" style="max-height: 168px" tabindex="0">\n    <!-- Scrollable content -->\n  </div>\n</div>`
+    : `<div role="scrollbar" class="vi-sb vi-sb--${o.mode} vi-sb--${o.variant} vi-sb--${o.size}${trackCls}" style="--vi-sb-r: ${radiusCss}; ${o.mode === 'vertical' ? 'height: 168px' : 'width: 220px'}">\n  <div class="vi-sb-thumb"></div>\n</div>`
+}`;
   }
 
   if (tab === 'tailwind') {
-    const surface =
+    const thick = o.size === 'sm' ? 'w-1' : o.size === 'lg' ? 'w-2' : 'w-1.5';
+    const rTw = o.radius === 0 ? 'rounded-none' : o.radius === 9999 ? 'rounded-full' : 'rounded';
+    const thumbCls =
       o.variant === 'outline'
-        ? 'bg-white border-[1.5px] border-zinc-300 dark:bg-zinc-950 dark:border-zinc-700'
-        : 'bg-zinc-100 border border-zinc-900/[0.07] dark:bg-zinc-900 dark:border-white/[0.07]';
-    const ov =
-      o.orientation === 'horizontal'
-        ? 'overflow-x-auto overflow-y-hidden'
-        : o.orientation === 'both'
-          ? 'overflow-auto'
-          : 'overflow-y-auto overflow-x-hidden';
-    return `<div class="relative ${rTw} ${surface} overflow-hidden">
-  <div class="max-h-[184px] ${ov} p-3">
-    <!-- Scrollable content -->
-  </div>${o.fade ? '\n  <span class="pointer-events-none absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-zinc-900 to-transparent" />' : ''}
+        ? 'bg-zinc-950 border border-zinc-500 dark:bg-zinc-950 dark:border-zinc-500'
+        : 'bg-zinc-900/25 hover:bg-zinc-900/45 dark:bg-white/20 dark:hover:bg-white/40';
+    return `<div class="relative ${o.mode === 'horizontal' ? 'h-3 w-56' : 'h-42 w-3'} ${rTw} ${o.showTrack ? 'bg-zinc-500/10' : ''}">
+  <div class="absolute ${o.mode === 'horizontal' ? 'top-1/2 -translate-y-1/2 left-6 h-1.5 w-20' : `left-1/2 -translate-x-1/2 top-6 ${thick} h-16`} ${rTw} ${thumbCls}" />
 </div>`;
   }
 
-  return `import { motion } from 'framer-motion';
-import { VI_DURATION_ENTER, VI_EASE } from './packages/motion';
-import { ViScrollArea } from './packages/scroll-fields';
+  return `import { useState } from 'react';
+import { ViScrollbar } from './packages/scroll-fields';
 
-export function ScrollFieldMotion() {
+export function ScrollbarMotion() {
+  const [pos, setPos] = useState(0.25);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0, transition: { duration: VI_DURATION_ENTER, ease: VI_EASE } }}
-    >
-      <ViScrollArea
-        orientation="${o.orientation}"
-        variant="${o.variant}"
-        size="${o.size}"${!o.fade ? '\n        fade={false}' : ''}${o.showTrack ? '\n        showTrack' : ''}${o.autoHide ? '\n        autoHide' : ''}
-        maxHeight={184}
-      >
-        {/* Scrollable content */}
-      </ViScrollArea>
-    </motion.div>
+    <ViScrollbar
+      orientation="${o.mode === 'area' ? 'vertical' : o.mode}"
+      variant="${o.variant}"
+      size="${o.size}"
+      value={pos}
+      onChange={setPos}
+    />
   );
 }`;
 }

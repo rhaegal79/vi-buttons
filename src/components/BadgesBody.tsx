@@ -6,6 +6,7 @@ import { SegmentedControl } from './SegmentedControl';
 import {
   CODE_TABS,
   CircleGlyph,
+  CodeScrollView,
   CopyCodeButton,
   FigmaLibraryButton,
   GitHubButton,
@@ -292,9 +293,7 @@ export function BadgesBody({ onNotify }: { onNotify: (msg: string) => void }) {
         <motion.div className="code-box" variants={PAGE_CONTAINER}>
           <SegmentedControl id="badge-code-tabs" role="tablist" ariaLabel="Code format" fill className="code-tabs" options={CODE_TABS} value={codeTab} onChange={setCodeTab} />
           <motion.div className="code-editor-shell" variants={PAGE_CONTENT}>
-            <pre className="code-pre">
-              <code>{code}</code>
-            </pre>
+            <CodeScrollView code={code} />
             <div className="code-editor-foot">
               <CopyCodeButton copied={copied} label={codeLabel} onCopy={copyCode} />
             </div>

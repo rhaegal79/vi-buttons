@@ -23,7 +23,7 @@ import {
   RadiusHandleIcon,
   SizeHandleContent,
   cycleValue
-} from './docShared';
+, CodeScrollView } from './docShared';
 import { buildGroupSnippet, type GroupType } from '../lib/groupSnippets';
 import type { FrameworkTab } from '../lib/snippets';
 
@@ -616,9 +616,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
           />
 
           <motion.div className="code-editor-shell" variants={PAGE_CONTENT_VARIANTS}>
-            <pre className="code-pre">
-              <code>{code}</code>
-            </pre>
+            <CodeScrollView code={code} />
 
             <div className="code-editor-foot">
               <motion.button

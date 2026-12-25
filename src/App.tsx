@@ -28,7 +28,7 @@ import { TagsChipsBody } from './components/TagsChipsBody';
 import { TooltipsBody } from './components/TooltipsBody';
 import { AvatarsBody, FIGMA_AVATARS_URL } from './components/AvatarsBody';
 import { ScrollFieldsBody, FIGMA_SCROLL_FIELDS_URL } from './components/ScrollFieldsBody';
-import { HandleCyclePill, HandleTogglePill, RadiusHandleIcon, SizeHandleContent, cycleValue } from './components/docShared';
+import { HandleCyclePill, HandleTogglePill, RadiusHandleIcon, SizeHandleContent, cycleValue , CodeScrollView } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
 const FIGMA_BUTTONS_URL =
@@ -634,9 +634,7 @@ export default function App() {
                 />
 
                 <motion.div className="code-editor-shell" variants={PAGE_CONTENT_VARIANTS}>
-                  <pre className="code-pre">
-                    <code>{code}</code>
-                  </pre>
+                  <CodeScrollView code={code} />
 
                   <div className="code-editor-foot">
                     <motion.button

@@ -2,14 +2,15 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ViScrollArea,
+  ViScrollbar,
   type ScrollFieldSize,
-  type ScrollFieldVariant,
-  type ScrollOrientation
+  type ScrollFieldVariant
 } from '../../packages/scroll-fields';
 import { createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 import {
   CODE_TABS,
+  CodeScrollView,
   CopyCodeButton,
   FigmaLibraryButton,
   GitHubButton,
@@ -22,7 +23,7 @@ import {
   SizeHandleContent,
   cycleValue
 } from './docShared';
-import { buildScrollFieldSnippet } from '../lib/scrollFieldSnippets';
+import { buildScrollFieldSnippet, type ScrollHandleMode } from '../lib/scrollFieldSnippets';
 import type { FrameworkTab } from '../lib/snippets';
 
 export const FIGMA_SCROLL_FIELDS_URL =
@@ -30,10 +31,10 @@ export const FIGMA_SCROLL_FIELDS_URL =
 const GITHUB_SCROLL_FIELDS_URL =
   'https://github.com/rhaegal79/vi-design-system/tree/main/packages/scroll-fields';
 
-const AXES: { value: ScrollOrientation; label: string }[] = [
+const MODES: { value: ScrollHandleMode; label: string }[] = [
   { value: 'vertical', label: 'Vertical' },
   { value: 'horizontal', label: 'Horizontal' },
-  { value: 'both', label: 'Both' }
+  { value: 'area', label: 'In Area' }
 ];
 
 const VARIANTS: { value: ScrollFieldVariant; label: string }[] = [
@@ -51,17 +52,17 @@ const HANDLE_BACKDROP = createViLayerVariants('backdrop', { scale: 0.985 });
 const HANDLE_CONTAINER = createViLayerVariants('container', { scale: 0.84 });
 const HANDLE_CONTENT = createViLayerVariants('content', { y: 5, scale: 0.95 });
 
-const CHANGELOG_ROWS = [
-  { name: 'Scroll Fields', meta: 'v1.0', tag: 'New' },
-  { name: 'Avatars', meta: 'v1.0', tag: 'Stable' },
-  { name: 'Tooltips', meta: 'v1.0', tag: 'Stable' },
-  { name: 'Tags & Chips', meta: 'v1.0', tag: 'Stable' },
-  { name: 'Progress & Sliders', meta: 'v1.0', tag: 'Stable' },
-  { name: 'Breadcrumbs', meta: 'v1.0', tag: 'Stable' },
-  { name: 'Dropdowns', meta: 'v1.0', tag: 'Stable' },
-  { name: 'Toggles', meta: 'v1.0', tag: 'Stable' },
-  { name: 'Checkboxes', meta: 'v1.0', tag: 'Stable' },
-  { name: 'Inputs & Buttons', meta: 'v1.0', tag: 'Stable' }
+const AREA_ROWS = [
+  'Scroll Handles',
+  'Avatars',
+  'Tooltips',
+  'Tags & Chips',
+  'Progress & Sliders',
+  'Breadcrumbs',
+  'Dropdowns',
+  'Toggles',
+  'Checkboxes',
+  'Inputs'
 ];
 
 const TOKEN_CARDS = [
@@ -71,37 +72,18 @@ const TOKEN_CARDS = [
   { name: 'border/default', val: '#27272A' },
   { name: 'border/strong', val: '#3F3F46' },
   { name: 'text/primary', val: '#FAFAFA' },
-  { name: 'text/muted', val: '#A1A1AA' },
-  { name: 'radius/default', val: '12px' }
-];
-
-const MATRIX_COLS = ['Token', 'Light', 'Dark', 'Scope', 'Status'];
-const MATRIX_ROWS = [
-  ['bg/primary', '#FFFFFF', '#0C0E12', 'FRAME', 'Synced'],
-  ['bg/surface', '#FFFFFF', '#18181B', 'FRAME', 'Synced'],
-  ['bg/tertiary', '#F4F4F5', '#27272A', 'FRAME', 'Synced'],
-  ['border/default', '#E4E4E7', '#27272A', 'STROKE', 'Synced'],
-  ['border/strong', '#D4D4D8', '#3F3F46', 'STROKE', 'Synced'],
-  ['text/primary', '#18181B', '#FAFAFA', 'TEXT', 'Synced']
-];
-
-const FEED_ROWS = [
-  { msg: 'feat(scroll-fields): add ViScrollArea', who: 'arshamjaf79@gmail.com' },
-  { msg: 'fix(avatars): smooth zero-jump ring halo', who: 'arshamjaf79@gmail.com' },
-  { msg: 'refactor(tooltips): single soft inner box', who: 'arshamjaf79@gmail.com' },
-  { msg: 'polish(footer): fix brand text spacing', who: 'arshamjaf79@gmail.com' },
-  { msg: 'feat(tags-chips): pill matrix & group', who: 'arshamjaf79@gmail.com' },
-  { msg: 'feat(progress): architectural scrubbers', who: 'arshamjaf79@gmail.com' }
+  { name: 'text/muted', val: '#A1A1AA' }
 ];
 
 export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void }) {
-  const [orientation, setOrientation] = useState<ScrollOrientation>('vertical');
+  const [mode, setMode] = useState<ScrollHandleMode>('vertical');
   const [variant, setVariant] = useState<ScrollFieldVariant>('filled');
   const [size, setSize] = useState<ScrollFieldSize>('md');
-  const [radius, setRadius] = useState<number>(12);
-  const [fade, setFade] = useState(true);
-  const [showTrack, setShowTrack] = useState(false);
+  const [radius, setRadius] = useState<number>(9999);
+  const [showTrack, setShowTrack] = useState(true);
   const [autoHide, setAutoHide] = useState(false);
+  const [disabled, setDisabled] = useState(false);
+  const [handlePos, setHandlePos] = useState(0.24);
   const [showHandles, setShowHandles] = useState(false);
   const [codeTab, setCodeTab] = useState<FrameworkTab>('react');
   const [copied, setCopied] = useState(false);
@@ -119,15 +101,15 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
   const code = useMemo(
     () =>
       buildScrollFieldSnippet(codeTab, {
-        orientation,
+        mode,
         variant,
         size,
         radius,
-        fade,
         showTrack,
-        autoHide
+        autoHide,
+        disabled
       }),
-    [codeTab, orientation, variant, size, radius, fade, showTrack, autoHide]
+    [codeTab, mode, variant, size, radius, showTrack, autoHide, disabled]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -155,7 +137,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const idx = RADIUS_PRESETS.findIndex((r) => r.value === radius);
-    dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 2 : idx };
+    dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 3 : idx };
   };
   const onRadiusMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragOrigin.current) return;
@@ -181,7 +163,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
       </motion.section>
 
       {/* 2-Column Bento Studio */}
-      <section className="studio-bento" aria-label="Interactive scroll field workbench">
+      <section className="studio-bento" aria-label="Interactive scroll handle workbench">
         {/* Left Column: Sandbox + Controls */}
         <motion.div className="sandbox-col sandbox-col--dropdown" variants={PAGE_CONTAINER}>
           <div
@@ -193,7 +175,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
               } as CSSProperties
             }
           >
-            <motion.div className="manip-frame" style={{ padding: '18px 24px' }} variants={PAGE_CONTENT}>
+            <motion.div className="manip-frame" style={{ padding: '20px 28px' }} variants={PAGE_CONTENT}>
               <AnimatePresence>
                 {showHandles && (
                   <motion.span
@@ -214,8 +196,8 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                     key="radius"
                     type="button"
                     className="manip-radius-dot"
-                    aria-label="Drag to adjust corner radius"
-                    title="Drag diagonally to adjust corner radius"
+                    aria-label="Drag to adjust handle radius"
+                    title="Drag diagonally to adjust handle radius"
                     variants={HANDLE_CONTAINER}
                     initial="hidden"
                     animate="visible"
@@ -230,104 +212,71 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                 )}
               </AnimatePresence>
 
-              <div style={{ width: 'min(312px, 100%)', position: 'relative', zIndex: 2 }}>
-                <ViScrollArea
-                  key={orientation}
-                  orientation={orientation}
-                  variant={variant}
-                  size={size}
-                  fade={fade}
-                  showTrack={showTrack}
-                  autoHide={autoHide}
-                  maxHeight={184}
-                  ariaLabel="Interactive scroll field preview"
-                >
-                  {orientation === 'vertical' && (
-                    <div style={{ padding: '10px 22px 10px 12px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      {CHANGELOG_ROWS.map((row) => (
-                        <div
-                          key={row.name}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            padding: '8px 10px',
-                            borderRadius: 8,
-                            border: '1px solid var(--border-subtle, rgba(128,128,140,0.12))',
-                            fontSize: 12.5
-                          }}
-                        >
-                          <span style={{ fontWeight: 500, color: 'var(--text-strong)' }}>{row.name}</span>
-                          <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{row.meta}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {orientation === 'horizontal' && (
-                    <div style={{ padding: '14px 12px 24px', display: 'flex', flexDirection: 'row', gap: 10, width: 'max-content' }}>
-                      {TOKEN_CARDS.map((card) => (
-                        <div
-                          key={card.name}
-                          style={{
-                            width: 116,
-                            height: 116,
-                            flexShrink: 0,
-                            padding: 12,
-                            borderRadius: 10,
-                            border: '1px solid var(--border-subtle, rgba(128,128,140,0.14))',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'space-between'
-                          }}
-                        >
-                          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-strong)' }}>{card.name}</span>
-                          <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{card.val}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {orientation === 'both' && (
-                    <div style={{ padding: '12px 24px 24px 12px', width: 'max-content' }}>
-                      <div style={{ display: 'grid', gridTemplateColumns: '112px 84px 84px 80px 72px', gap: 6, marginBottom: 6 }}>
-                        {MATRIX_COLS.map((c) => (
-                          <span key={c} style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)', padding: '4px 8px' }}>
-                            {c}
-                          </span>
+              <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 2 }}>
+                {mode === 'area' ? (
+                  <div
+                    style={{
+                      width: 280,
+                      height: 168,
+                      borderRadius: 20,
+                      background: 'var(--card-bg)',
+                      border: '1px solid var(--border)',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    <ViScrollArea
+                      orientation="vertical"
+                      variant={variant}
+                      size={size}
+                      inset={14}
+                      showTrack={showTrack}
+                      autoHide={autoHide}
+                      maxHeight={168}
+                      ariaLabel="Rounded container with inset scroll handle"
+                    >
+                      <div style={{ padding: '12px 24px 12px 14px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        {AREA_ROWS.map((label) => (
+                          <div
+                            key={label}
+                            style={{
+                              padding: '8px 10px',
+                              borderRadius: 10,
+                              fontSize: 12.5,
+                              color: 'var(--text-strong)',
+                              background: 'var(--stage-bg)'
+                            }}
+                          >
+                            {label}
+                          </div>
                         ))}
                       </div>
-                      {MATRIX_ROWS.map((r) => (
-                        <div
-                          key={r[0]}
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: '112px 84px 84px 80px 72px',
-                            gap: 6,
-                            marginBottom: 6,
-                            padding: '6px 0',
-                            borderRadius: 8,
-                            border: '1px solid var(--border-subtle, rgba(128,128,140,0.12))'
-                          }}
-                        >
-                          {r.map((cell, i) => (
-                            <span
-                              key={`${r[0]}-${i}`}
-                              style={{
-                                fontSize: 12,
-                                padding: '2px 8px',
-                                fontWeight: i === 0 ? 500 : 400,
-                                color: i === 0 ? 'var(--text-strong)' : 'var(--text-muted)'
-                              }}
-                            >
-                              {cell}
-                            </span>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </ViScrollArea>
+                    </ViScrollArea>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+                    <ViScrollbar
+                      orientation={mode}
+                      variant={variant}
+                      size={size}
+                      showTrack={showTrack}
+                      disabled={disabled}
+                      length={mode === 'vertical' ? 168 : 228}
+                      value={handlePos}
+                      onChange={setHandlePos}
+                    />
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 500,
+                        fontVariantNumeric: 'tabular-nums',
+                        color: 'var(--text-muted)',
+                        minWidth: 34
+                      }}
+                    >
+                      {Math.round(handlePos * 100)}%
+                    </span>
+                  </div>
+                )}
               </div>
 
               <AnimatePresence>
@@ -343,8 +292,8 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                     <button
                       type="button"
                       className="manip-size-bar"
-                      aria-label="Drag to resize scrollbar"
-                      title="Drag horizontally to resize scrollbar (sm, md, lg)"
+                      aria-label="Drag to resize scroll handle"
+                      title="Drag horizontally to resize handle (sm, md, lg)"
                       onPointerDown={onSizeDown}
                       onPointerMove={onSizeMove}
                       onPointerUp={onDragEnd}
@@ -368,9 +317,9 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                       exit="exit"
                     >
                       <HandleCyclePill
-                        prefix="Axis"
-                        label={AXES.find((a) => a.value === orientation)?.label ?? orientation}
-                        onClick={() => setOrientation(cycleValue(AXES.map((a) => a.value), orientation))}
+                        prefix="Type"
+                        label={MODES.find((m) => m.value === mode)?.label ?? mode}
+                        onClick={() => setMode(cycleValue(MODES.map((m) => m.value), mode))}
                       />
                       <HandleCyclePill
                         prefix="Style"
@@ -393,9 +342,9 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                       animate="visible"
                       exit="exit"
                     >
-                      <HandleTogglePill label="Fade" dot active={fade} onClick={() => setFade((v) => !v)} />
                       <HandleTogglePill label="Track" icon="rows" active={showTrack} onClick={() => setShowTrack((v) => !v)} />
-                      <HandleTogglePill label="Auto-hide" icon="ban" active={autoHide} onClick={() => setAutoHide((v) => !v)} />
+                      <HandleTogglePill label="Auto-hide" dot active={autoHide} onClick={() => setAutoHide((v) => !v)} />
+                      <HandleTogglePill label="Disabled" icon="ban" active={disabled} onClick={() => setDisabled((v) => !v)} />
                     </motion.div>
                   </div>
                 )}
@@ -407,23 +356,23 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
 
           <motion.div className="controls-box" variants={PAGE_CONTENT}>
             <div className="ctrl-row">
-              <span className="ctrl-label">Axis</span>
+              <span className="ctrl-label">Type</span>
               <SegmentedControl
-                id="sa-axis"
-                ariaLabel="Scroll orientation"
+                id="sb-type"
+                ariaLabel="Scroll handle mode"
                 fill
                 className="style-tabs"
-                options={AXES}
-                value={orientation}
-                onChange={setOrientation}
+                options={MODES}
+                value={mode}
+                onChange={setMode}
               />
             </div>
 
             <div className="ctrl-row">
               <span className="ctrl-label">Style</span>
               <SegmentedControl
-                id="sa-style"
-                ariaLabel="Scroll field style"
+                id="sb-style"
+                ariaLabel="Scroll handle style"
                 fill
                 className="style-tabs"
                 options={VARIANTS}
@@ -435,8 +384,8 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
             <div className="ctrl-row">
               <span className="ctrl-label">Size</span>
               <SegmentedControl
-                id="sa-size"
-                ariaLabel="Scrollbar size"
+                id="sb-size"
+                ariaLabel="Scroll handle size"
                 fill
                 options={SIZES.map((s) => ({ value: s, label: s }))}
                 value={size}
@@ -447,8 +396,8 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
             <div className="ctrl-row">
               <span className="ctrl-label">Radius</span>
               <SegmentedControl
-                id="sa-radius"
-                ariaLabel="Corner radius"
+                id="sb-radius"
+                ariaLabel="Handle corner radius"
                 fill
                 options={RADIUS_PRESETS.map((r) => ({
                   value: r.value,
@@ -466,13 +415,6 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
               <div className="group-options-grid">
                 <button
                   type="button"
-                  className={`toggle-chip${fade ? ' active' : ''}`}
-                  onClick={() => setFade((v) => !v)}
-                >
-                  Fade
-                </button>
-                <button
-                  type="button"
                   className={`toggle-chip${showTrack ? ' active' : ''}`}
                   onClick={() => setShowTrack((v) => !v)}
                 >
@@ -480,10 +422,19 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
                 </button>
                 <button
                   type="button"
-                  className={`toggle-chip${autoHide ? ' active' : ''}`}
+                  disabled={mode !== 'area'}
+                  className={`toggle-chip${mode === 'area' && autoHide ? ' active' : ''}`}
                   onClick={() => setAutoHide((v) => !v)}
                 >
                   Auto-hide
+                </button>
+                <button
+                  type="button"
+                  disabled={mode === 'area'}
+                  className={`toggle-chip${mode !== 'area' && disabled ? ' active' : ''}`}
+                  onClick={() => setDisabled((v) => !v)}
+                >
+                  Disabled
                 </button>
               </div>
             </div>
@@ -493,7 +444,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
         {/* Right Column: Live 6-Framework Code Panel + Copy + GitHub */}
         <motion.div className="code-box" variants={PAGE_CONTAINER}>
           <SegmentedControl
-            id="sa-code-tabs"
+            id="sb-code-tabs"
             role="tablist"
             ariaLabel="Code format"
             fill
@@ -503,9 +454,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
             onChange={setCodeTab}
           />
           <motion.div className="code-editor-shell" variants={PAGE_CONTENT}>
-            <pre className="code-pre">
-              <code>{code}</code>
-            </pre>
+            <CodeScrollView code={code} />
             <div className="code-editor-foot">
               <CopyCodeButton copied={copied} label={codeLabel} onCopy={copyCode} />
             </div>
@@ -514,7 +463,7 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
         </motion.div>
       </section>
 
-      {/* In Real Interfaces (2 Matched Cards: Activity Feed + Token Rail) */}
+      {/* In Real Interfaces (2 Matched Cards: Rounded Code Surface + Horizontal Token Rail) */}
       <section>
         <motion.div className="section-head" variants={PAGE_BACKDROP}>
           <h2>In Real Interfaces</h2>
@@ -522,50 +471,39 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
 
         <div className="real-ui-grid">
           <motion.div className="real-ui-card" variants={PAGE_CONTAINER}>
-            <motion.div className="real-ui-surface real-ui-form" variants={PAGE_CONTENT}>
-              <ViScrollArea orientation="vertical" variant="filled" size="sm" fade maxHeight={132} ariaLabel="Release activity feed">
-                <div style={{ padding: '8px 18px 8px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {FEED_ROWS.map((item) => (
-                    <div
-                      key={item.msg}
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 2,
-                        padding: '8px 10px',
-                        borderRadius: 8,
-                        border: '1px solid var(--border-subtle, rgba(128,128,140,0.12))'
-                      }}
-                    >
-                      <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-strong)' }}>{item.msg}</span>
-                      <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{item.who}</span>
+            <motion.div className="real-ui-surface" style={{ padding: 0, overflow: 'hidden', borderRadius: 20, minHeight: 168 }} variants={PAGE_CONTENT}>
+              <ViScrollArea orientation="vertical" variant="filled" size="sm" inset={14} maxHeight={168} ariaLabel="Rounded code list with inset handle">
+                <div style={{ padding: '14px 26px 14px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {AREA_ROWS.map((row) => (
+                    <div key={row} style={{ padding: '7px 10px', borderRadius: 8, fontSize: 12.5, color: 'var(--text-strong)', background: 'var(--card-bg)' }}>
+                      {row}
                     </div>
                   ))}
                 </div>
               </ViScrollArea>
             </motion.div>
             <div className="real-ui-caption">
-              <span>Release activity feed</span>
-              <span>Vertical filled sm with edge fades</span>
+              <span>Rounded surface with inset handle</span>
+              <span>14px corner clearance, zero bleed</span>
             </div>
           </motion.div>
 
           <motion.div className="real-ui-card" variants={PAGE_CONTAINER}>
-            <motion.div className="real-ui-surface real-ui-form" variants={PAGE_CONTENT}>
-              <ViScrollArea orientation="horizontal" variant="outline" size="md" fade showTrack ariaLabel="Design token rail">
-                <div style={{ padding: '12px 12px 26px', display: 'flex', gap: 10, width: 'max-content' }}>
+            <motion.div className="real-ui-surface" style={{ padding: 0, overflow: 'hidden', borderRadius: 20, minHeight: 168, justifyContent: 'center' }} variants={PAGE_CONTENT}>
+              <ViScrollArea orientation="horizontal" variant="outline" size="md" inset={14} showTrack ariaLabel="Horizontal token rail with inset handle">
+                <div style={{ padding: '20px 16px 32px', display: 'flex', gap: 10, width: 'max-content' }}>
                   {TOKEN_CARDS.map((card) => (
                     <div
                       key={card.name}
                       style={{
-                        width: 116,
+                        width: 112,
                         padding: 12,
-                        borderRadius: 10,
+                        borderRadius: 12,
                         flexShrink: 0,
-                        border: '1px solid var(--border-subtle, rgba(128,128,140,0.14))',
+                        background: 'var(--card-bg)',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 22
+                        gap: 20
                       }}
                     >
                       <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-strong)' }}>{card.name}</span>
@@ -576,8 +514,8 @@ export function ScrollFieldsBody({ onNotify }: { onNotify: (msg: string) => void
               </ViScrollArea>
             </motion.div>
             <div className="real-ui-caption">
-              <span>Design token rail</span>
-              <span>Horizontal outline md with track</span>
+              <span>Horizontal token rail</span>
+              <span>Outline md handle inset inside 20px radius</span>
             </div>
           </motion.div>
         </div>

@@ -1,73 +1,164 @@
-/* Vi Scroll Fields: Custom Vertical, Horizontal & Dual-Axis Scroll Containers */
-/* Synced with Figma TC | Design System: Scroll Fields — Zero Drop Shadows */
+/* Vi Scroll Handles: Standalone ViScrollbar + Frameless Inset ViScrollArea */
+/* Synced with Figma TC | Design System: Scroll Fields (313:2) — Zero Drop Shadows */
 
+.vi-sb,
 .vi-sa {
   --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --vi-dur-enter: 220ms;
   --vi-dur-exit: 140ms;
-  --vi-sa-radius: min(var(--radius-default, var(--vi-radius-default, 12px)), 20px);
-  --vi-sa-thumb-r: var(--radius-default, var(--vi-radius-default, 9999px));
+  --vi-sb-r: var(--radius-default, var(--vi-radius-default, 9999px));
 
   /* Size tokens (hit rail / visual thumb thickness) */
   --vi-sa-rail: 12px;
   --vi-sa-thumb-thick: 6px;
 
   /* Dark Mode Semantic Tokens (Default) */
-  --vi-sa-filled-bg: #141417;
-  --vi-sa-filled-border: rgba(255, 255, 255, 0.07);
-  --vi-sa-outline-bg: #0e0e11;
-  --vi-sa-outline-border: #2c2c34;
-  --vi-sa-track-bg: rgba(255, 255, 255, 0.035);
-  --vi-sa-thumb-bg: rgba(255, 255, 255, 0.18);
-  --vi-sa-thumb-hover: rgba(255, 255, 255, 0.34);
-  --vi-sa-thumb-active: #e4e4e7;
-  --vi-sa-focus: #a1a1aa;
-  --vi-sa-bg: var(--vi-sa-filled-bg);
+  --vi-sb-filled-track: rgba(255, 255, 255, 0.05);
+  --vi-sb-filled-thumb: rgba(255, 255, 255, 0.22);
+  --vi-sb-filled-hover: rgba(255, 255, 255, 0.4);
+  --vi-sb-filled-active: #f4f4f6;
 
+  --vi-sb-outline-track-border: rgba(255, 255, 255, 0.1);
+  --vi-sb-outline-thumb-bg: #141417;
+  --vi-sb-outline-thumb-border: #4a4a56;
+  --vi-sb-outline-hover-border: #787886;
+  --vi-sb-outline-active-border: #fafafa;
+
+  --vi-sa-bg: var(--stage-bg, #141417);
+  --vi-sa-focus: #a1a1aa;
+}
+
+[data-theme='light'] .vi-sb,
+[data-theme='light'] .vi-sa {
+  --vi-sb-filled-track: rgba(24, 24, 27, 0.055);
+  --vi-sb-filled-thumb: rgba(24, 24, 27, 0.22);
+  --vi-sb-filled-hover: rgba(24, 24, 27, 0.42);
+  --vi-sb-filled-active: #18181b;
+
+  --vi-sb-outline-track-border: rgba(24, 24, 27, 0.12);
+  --vi-sb-outline-thumb-bg: #ffffff;
+  --vi-sb-outline-thumb-border: #b4b4c0;
+  --vi-sb-outline-hover-border: #71717a;
+  --vi-sb-outline-active-border: #18181b;
+
+  --vi-sa-bg: var(--stage-bg, #f4f4f7);
+  --vi-sa-focus: #52525b;
+}
+
+.vi-sb--sm, .vi-sa--sm { --vi-sa-rail: 8px;  --vi-sa-thumb-thick: 4px; }
+.vi-sb--md, .vi-sa--md { --vi-sa-rail: 12px; --vi-sa-thumb-thick: 6px; }
+.vi-sb--lg, .vi-sa--lg { --vi-sa-rail: 16px; --vi-sa-thumb-thick: 8px; }
+
+/* ==========================================================================
+   Standalone ViScrollbar (Pure Handle, Zero Box)
+   ========================================================================== */
+.vi-sb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: var(--vi-sb-r);
+  background: transparent;
+  border: 1px solid transparent;
+  touch-action: none;
+  user-select: none;
+  box-shadow: none;
+  flex-shrink: 0;
+  transition:
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-color var(--vi-dur-enter) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-sb--vertical   { width: var(--vi-sa-rail); }
+.vi-sb--horizontal { height: var(--vi-sa-rail); }
+
+.vi-sb--filled.vi-sb--track  { background: var(--vi-sb-filled-track); }
+.vi-sb--outline.vi-sb--track { border-color: var(--vi-sb-outline-track-border); }
+
+.vi-sb.is-disabled {
+  opacity: 0.36;
+  pointer-events: none;
+}
+
+.vi-sb-thumb {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: var(--vi-sb-r);
+  cursor: grab;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-sb--vertical .vi-sb-thumb {
+  width: var(--vi-sa-thumb-thick);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.vi-sb--horizontal .vi-sb-thumb {
+  height: var(--vi-sa-thumb-thick);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.vi-sb--filled .vi-sb-thumb {
+  background: var(--vi-sb-filled-thumb);
+  border: 0;
+}
+
+.vi-sb--filled:hover .vi-sb-thumb,
+.vi-sb--filled .vi-sb-thumb:hover {
+  background: var(--vi-sb-filled-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sb--filled .vi-sb-thumb[data-dragging='true'] {
+  cursor: grabbing;
+  background: var(--vi-sb-filled-active);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sb--outline .vi-sb-thumb {
+  background: var(--vi-sb-outline-thumb-bg);
+  border: 1.5px solid var(--vi-sb-outline-thumb-border);
+}
+
+.vi-sb--outline:hover .vi-sb-thumb,
+.vi-sb--outline .vi-sb-thumb:hover {
+  border-color: var(--vi-sb-outline-hover-border);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sb--outline .vi-sb-thumb[data-dragging='true'] {
+  cursor: grabbing;
+  border-color: var(--vi-sb-outline-active-border);
+  transition-duration: var(--vi-dur-enter);
+}
+
+/* ==========================================================================
+   Frameless ViScrollArea (Handles Inset Mathematically Inside Any Rounded Box)
+   ========================================================================== */
+.vi-sa {
+  --vi-sa-inset: 12px;
   position: relative;
   display: block;
   box-sizing: border-box;
   overflow: hidden;
-  border-radius: var(--vi-sa-radius);
-  background: var(--vi-sa-bg);
-  border: 1px solid var(--vi-sa-filled-border);
+  background: transparent;
+  border: none;
+  border-radius: inherit;
   box-shadow: none;
-  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
-  transition:
-    border-radius var(--vi-dur-enter) var(--vi-ease),
-    background-color var(--vi-dur-enter) var(--vi-ease),
-    border-color var(--vi-dur-enter) var(--vi-ease);
 }
 
-[data-theme='light'] .vi-sa {
-  --vi-sa-filled-bg: #f4f4f7;
-  --vi-sa-filled-border: rgba(24, 24, 27, 0.07);
-  --vi-sa-outline-bg: #ffffff;
-  --vi-sa-outline-border: #d4d4dc;
-  --vi-sa-track-bg: rgba(24, 24, 27, 0.045);
-  --vi-sa-thumb-bg: rgba(24, 24, 27, 0.18);
-  --vi-sa-thumb-hover: rgba(24, 24, 27, 0.36);
-  --vi-sa-thumb-active: #18181b;
-  --vi-sa-focus: #52525b;
-}
-
-.vi-sa--filled {
-  --vi-sa-bg: var(--vi-sa-filled-bg);
-  border-color: var(--vi-sa-filled-border);
-  border-width: 1px;
-}
-
-.vi-sa--outline {
-  --vi-sa-bg: var(--vi-sa-outline-bg);
-  border-color: var(--vi-sa-outline-border);
-  border-width: 1.5px;
-}
-
-.vi-sa--sm { --vi-sa-rail: 8px;  --vi-sa-thumb-thick: 4px; }
-.vi-sa--md { --vi-sa-rail: 12px; --vi-sa-thumb-thick: 6px; }
-.vi-sa--lg { --vi-sa-rail: 16px; --vi-sa-thumb-thick: 8px; }
-
-/* Native Scrollbar Hidden Viewport */
 .vi-sa-viewport {
   width: 100%;
   height: 100%;
@@ -83,19 +174,9 @@
   height: 0;
 }
 
-.vi-sa--vertical .vi-sa-viewport {
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-.vi-sa--horizontal .vi-sa-viewport {
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-.vi-sa--both .vi-sa-viewport {
-  overflow: auto;
-}
+.vi-sa--vertical .vi-sa-viewport   { overflow-y: auto; overflow-x: hidden; }
+.vi-sa--horizontal .vi-sa-viewport { overflow-x: auto; overflow-y: hidden; }
+.vi-sa--both .vi-sa-viewport       { overflow: auto; }
 
 .vi-sa-viewport:focus-visible {
   box-shadow: inset 0 0 0 1.5px var(--vi-sa-focus);
@@ -107,7 +188,7 @@
   min-width: 100%;
 }
 
-/* Dynamic Edge Fades */
+/* Optional Subtle Edge Fades */
 .vi-sa-fade {
   position: absolute;
   pointer-events: none;
@@ -116,37 +197,10 @@
   transition: opacity var(--vi-dur-enter) var(--vi-ease);
 }
 
-.vi-sa-fade--top {
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 28px;
-  background: linear-gradient(to bottom, var(--vi-sa-bg), transparent);
-}
-
-.vi-sa-fade--bottom {
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 28px;
-  background: linear-gradient(to top, var(--vi-sa-bg), transparent);
-}
-
-.vi-sa-fade--left {
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 28px;
-  background: linear-gradient(to right, var(--vi-sa-bg), transparent);
-}
-
-.vi-sa-fade--right {
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 28px;
-  background: linear-gradient(to left, var(--vi-sa-bg), transparent);
-}
+.vi-sa-fade--top    { top: 0; left: 0; right: 0; height: 24px; background: linear-gradient(to bottom, var(--vi-sa-bg), transparent); }
+.vi-sa-fade--bottom { bottom: 0; left: 0; right: 0; height: 24px; background: linear-gradient(to top, var(--vi-sa-bg), transparent); }
+.vi-sa-fade--left   { top: 0; bottom: 0; left: 0; width: 24px; background: linear-gradient(to right, var(--vi-sa-bg), transparent); }
+.vi-sa-fade--right  { top: 0; bottom: 0; right: 0; width: 24px; background: linear-gradient(to left, var(--vi-sa-bg), transparent); }
 
 .vi-sa[data-fade-top='true'] .vi-sa-fade--top,
 .vi-sa[data-fade-bottom='true'] .vi-sa-fade--bottom,
@@ -155,19 +209,21 @@
   opacity: 1;
 }
 
-/* Custom Tracks & Draggable Thumbs */
+/* Inset Tracks (Clear Rounded Corners Mathematically) */
 .vi-sa-track {
   position: absolute;
   z-index: 3;
   box-sizing: border-box;
   background: transparent;
-  border-radius: var(--vi-sa-thumb-r);
+  border: 1px solid transparent;
+  border-radius: var(--vi-sb-r);
   touch-action: none;
   user-select: none;
   opacity: 1;
   transition:
     opacity var(--vi-dur-exit) var(--vi-ease),
     background-color var(--vi-dur-enter) var(--vi-ease),
+    border-color var(--vi-dur-enter) var(--vi-ease),
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
@@ -181,71 +237,88 @@
   transition-duration: var(--vi-dur-enter);
 }
 
-.vi-sa--track .vi-sa-track {
-  background: var(--vi-sa-track-bg);
-}
+.vi-sa--filled.vi-sa--track .vi-sa-track  { background: var(--vi-sb-filled-track); }
+.vi-sa--outline.vi-sa--track .vi-sa-track { border-color: var(--vi-sb-outline-track-border); }
 
 .vi-sa-track--y {
-  top: 4px;
-  bottom: 4px;
-  right: 3px;
+  top: var(--vi-sa-inset);
+  bottom: var(--vi-sa-inset);
+  right: 4px;
   width: var(--vi-sa-rail);
   display: flex;
   justify-content: center;
 }
 
 .vi-sa-track--y.vi-sa-track--has-corner {
-  bottom: calc(var(--vi-sa-rail) + 6px);
+  bottom: calc(var(--vi-sa-inset) + var(--vi-sa-rail) + 2px);
 }
 
 .vi-sa-track--x {
-  left: 4px;
-  right: 4px;
-  bottom: 3px;
+  left: var(--vi-sa-inset);
+  right: var(--vi-sa-inset);
+  bottom: 4px;
   height: var(--vi-sa-rail);
   display: flex;
   align-items: center;
 }
 
 .vi-sa-track--x.vi-sa-track--has-corner {
-  right: calc(var(--vi-sa-rail) + 6px);
+  right: calc(var(--vi-sa-inset) + var(--vi-sa-rail) + 2px);
 }
 
 .vi-sa-thumb {
   position: absolute;
-  background: var(--vi-sa-thumb-bg);
-  border-radius: var(--vi-sa-thumb-r);
+  box-sizing: border-box;
+  border-radius: var(--vi-sb-r);
   cursor: grab;
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
     width var(--vi-dur-enter) var(--vi-ease),
     height var(--vi-dur-enter) var(--vi-ease),
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
-.vi-sa-thumb--y {
-  top: 0;
-  width: var(--vi-sa-thumb-thick);
+.vi-sa-thumb--y { top: 0; width: var(--vi-sa-thumb-thick); }
+.vi-sa-thumb--x { left: 0; height: var(--vi-sa-thumb-thick); }
+
+.vi-sa--filled .vi-sa-thumb {
+  background: var(--vi-sb-filled-thumb);
+  border: 0;
 }
 
-.vi-sa-thumb--x {
-  left: 0;
-  height: var(--vi-sa-thumb-thick);
-}
-
-.vi-sa-track:hover .vi-sa-thumb,
-.vi-sa-thumb:hover {
-  background: var(--vi-sa-thumb-hover);
+.vi-sa--filled .vi-sa-track:hover .vi-sa-thumb,
+.vi-sa--filled .vi-sa-thumb:hover {
+  background: var(--vi-sb-filled-hover);
   transition-duration: var(--vi-dur-enter);
 }
 
-.vi-sa-thumb[data-dragging='true'] {
+.vi-sa--filled .vi-sa-thumb[data-dragging='true'] {
   cursor: grabbing;
-  background: var(--vi-sa-thumb-active);
+  background: var(--vi-sb-filled-active);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sa--outline .vi-sa-thumb {
+  background: var(--vi-sb-outline-thumb-bg);
+  border: 1.5px solid var(--vi-sb-outline-thumb-border);
+}
+
+.vi-sa--outline .vi-sa-track:hover .vi-sa-thumb,
+.vi-sa--outline .vi-sa-thumb:hover {
+  border-color: var(--vi-sb-outline-hover-border);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sa--outline .vi-sa-thumb[data-dragging='true'] {
+  cursor: grabbing;
+  border-color: var(--vi-sb-outline-active-border);
   transition-duration: var(--vi-dur-enter);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .vi-sb,
+  .vi-sb-thumb,
   .vi-sa,
   .vi-sa-fade,
   .vi-sa-track,

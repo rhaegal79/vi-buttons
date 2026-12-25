@@ -959,6 +959,19 @@ body {
   border-radius: 9999px;
 }
 
+.code-scroll-area {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.code-scroll-area .code-pre {
+  position: static;
+  inset: auto;
+  overflow: visible;
+  min-width: max-content;
+}
+
 .code-pre {
   position: absolute;
   inset: 0;
@@ -970,26 +983,11 @@ body {
   font-size: 12.5px;
   line-height: 1.65;
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: none;
 }
 
 .code-pre::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.code-pre::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.code-pre::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 9999px;
-}
-
-.code-pre::-webkit-scrollbar-corner {
-  background: transparent;
+  display: none;
 }
 
 .code-editor-foot {
