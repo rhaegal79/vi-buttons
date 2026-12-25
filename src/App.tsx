@@ -27,6 +27,7 @@ import { ProgressSlidersBody } from './components/ProgressSlidersBody';
 import { TagsChipsBody } from './components/TagsChipsBody';
 import { TooltipsBody } from './components/TooltipsBody';
 import { AvatarsBody, FIGMA_AVATARS_URL } from './components/AvatarsBody';
+import { ScrollFieldsBody, FIGMA_SCROLL_FIELDS_URL } from './components/ScrollFieldsBody';
 import { HandleCyclePill, HandleTogglePill, RadiusHandleIcon, SizeHandleContent, cycleValue } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
@@ -120,6 +121,7 @@ export default function App() {
     if (window.location.hash === '#tags-chips') return 'tags-chips';
     if (window.location.hash === '#tooltips') return 'tooltips';
     if (window.location.hash === '#avatars') return 'avatars';
+    if (window.location.hash === '#scroll-fields') return 'scroll-fields';
     return 'buttons';
   };
   const [docPage, setDocPage] = useState<DocPage>(parseHash);
@@ -282,6 +284,8 @@ export default function App() {
           <TooltipsBody key="tooltips" onNotify={notify} />
         ) : docPage === 'avatars' ? (
           <AvatarsBody key="avatars" onNotify={notify} />
+        ) : docPage === 'scroll-fields' ? (
+          <ScrollFieldsBody key="scroll-fields" onNotify={notify} />
         ) : (
           <motion.main
             key="buttons"
@@ -860,7 +864,9 @@ export default function App() {
                             ? 'https://www.figma.com/design/bvsUSCCHjHugSou93igOWZ/TC-%7C--Design-System?node-id=293-436'
                             : docPage === 'avatars'
                               ? FIGMA_AVATARS_URL
-                              : FIGMA_BUTTONS_URL
+                              : docPage === 'scroll-fields'
+                                ? FIGMA_SCROLL_FIELDS_URL
+                                : FIGMA_BUTTONS_URL
         }
         githubUrl={
           docPage === 'button-groups'
@@ -883,7 +889,9 @@ export default function App() {
                             ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/tooltips'
                             : docPage === 'avatars'
                               ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/avatars'
-                              : GITHUB_URL
+                              : docPage === 'scroll-fields'
+                                ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/scroll-fields'
+                                : GITHUB_URL
         }
       />
 

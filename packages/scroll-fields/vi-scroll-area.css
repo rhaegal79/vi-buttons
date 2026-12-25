@@ -1,0 +1,255 @@
+/* Vi Scroll Fields: Custom Vertical, Horizontal & Dual-Axis Scroll Containers */
+/* Synced with Figma TC | Design System: Scroll Fields — Zero Drop Shadows */
+
+.vi-sa {
+  --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vi-dur-enter: 220ms;
+  --vi-dur-exit: 140ms;
+  --vi-sa-radius: min(var(--radius-default, var(--vi-radius-default, 12px)), 20px);
+  --vi-sa-thumb-r: var(--radius-default, var(--vi-radius-default, 9999px));
+
+  /* Size tokens (hit rail / visual thumb thickness) */
+  --vi-sa-rail: 12px;
+  --vi-sa-thumb-thick: 6px;
+
+  /* Dark Mode Semantic Tokens (Default) */
+  --vi-sa-filled-bg: #141417;
+  --vi-sa-filled-border: rgba(255, 255, 255, 0.07);
+  --vi-sa-outline-bg: #0e0e11;
+  --vi-sa-outline-border: #2c2c34;
+  --vi-sa-track-bg: rgba(255, 255, 255, 0.035);
+  --vi-sa-thumb-bg: rgba(255, 255, 255, 0.18);
+  --vi-sa-thumb-hover: rgba(255, 255, 255, 0.34);
+  --vi-sa-thumb-active: #e4e4e7;
+  --vi-sa-focus: #a1a1aa;
+  --vi-sa-bg: var(--vi-sa-filled-bg);
+
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--vi-sa-radius);
+  background: var(--vi-sa-bg);
+  border: 1px solid var(--vi-sa-filled-border);
+  box-shadow: none;
+  font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+  transition:
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-color var(--vi-dur-enter) var(--vi-ease);
+}
+
+[data-theme='light'] .vi-sa {
+  --vi-sa-filled-bg: #f4f4f7;
+  --vi-sa-filled-border: rgba(24, 24, 27, 0.07);
+  --vi-sa-outline-bg: #ffffff;
+  --vi-sa-outline-border: #d4d4dc;
+  --vi-sa-track-bg: rgba(24, 24, 27, 0.045);
+  --vi-sa-thumb-bg: rgba(24, 24, 27, 0.18);
+  --vi-sa-thumb-hover: rgba(24, 24, 27, 0.36);
+  --vi-sa-thumb-active: #18181b;
+  --vi-sa-focus: #52525b;
+}
+
+.vi-sa--filled {
+  --vi-sa-bg: var(--vi-sa-filled-bg);
+  border-color: var(--vi-sa-filled-border);
+  border-width: 1px;
+}
+
+.vi-sa--outline {
+  --vi-sa-bg: var(--vi-sa-outline-bg);
+  border-color: var(--vi-sa-outline-border);
+  border-width: 1.5px;
+}
+
+.vi-sa--sm { --vi-sa-rail: 8px;  --vi-sa-thumb-thick: 4px; }
+.vi-sa--md { --vi-sa-rail: 12px; --vi-sa-thumb-thick: 6px; }
+.vi-sa--lg { --vi-sa-rail: 16px; --vi-sa-thumb-thick: 8px; }
+
+/* Native Scrollbar Hidden Viewport */
+.vi-sa-viewport {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  outline: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.vi-sa-viewport::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.vi-sa--vertical .vi-sa-viewport {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.vi-sa--horizontal .vi-sa-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.vi-sa--both .vi-sa-viewport {
+  overflow: auto;
+}
+
+.vi-sa-viewport:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--vi-sa-focus);
+  border-radius: inherit;
+}
+
+.vi-sa-content {
+  box-sizing: border-box;
+  min-width: 100%;
+}
+
+/* Dynamic Edge Fades */
+.vi-sa-fade {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 2;
+  transition: opacity var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-sa-fade--top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background: linear-gradient(to bottom, var(--vi-sa-bg), transparent);
+}
+
+.vi-sa-fade--bottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background: linear-gradient(to top, var(--vi-sa-bg), transparent);
+}
+
+.vi-sa-fade--left {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 28px;
+  background: linear-gradient(to right, var(--vi-sa-bg), transparent);
+}
+
+.vi-sa-fade--right {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  background: linear-gradient(to left, var(--vi-sa-bg), transparent);
+}
+
+.vi-sa[data-fade-top='true'] .vi-sa-fade--top,
+.vi-sa[data-fade-bottom='true'] .vi-sa-fade--bottom,
+.vi-sa[data-fade-left='true'] .vi-sa-fade--left,
+.vi-sa[data-fade-right='true'] .vi-sa-fade--right {
+  opacity: 1;
+}
+
+/* Custom Tracks & Draggable Thumbs */
+.vi-sa-track {
+  position: absolute;
+  z-index: 3;
+  box-sizing: border-box;
+  background: transparent;
+  border-radius: var(--vi-sa-thumb-r);
+  touch-action: none;
+  user-select: none;
+  opacity: 1;
+  transition:
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-sa--autohide[data-visible='false'] .vi-sa-track {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vi-sa--autohide[data-visible='true'] .vi-sa-track {
+  opacity: 1;
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sa--track .vi-sa-track {
+  background: var(--vi-sa-track-bg);
+}
+
+.vi-sa-track--y {
+  top: 4px;
+  bottom: 4px;
+  right: 3px;
+  width: var(--vi-sa-rail);
+  display: flex;
+  justify-content: center;
+}
+
+.vi-sa-track--y.vi-sa-track--has-corner {
+  bottom: calc(var(--vi-sa-rail) + 6px);
+}
+
+.vi-sa-track--x {
+  left: 4px;
+  right: 4px;
+  bottom: 3px;
+  height: var(--vi-sa-rail);
+  display: flex;
+  align-items: center;
+}
+
+.vi-sa-track--x.vi-sa-track--has-corner {
+  right: calc(var(--vi-sa-rail) + 6px);
+}
+
+.vi-sa-thumb {
+  position: absolute;
+  background: var(--vi-sa-thumb-bg);
+  border-radius: var(--vi-sa-thumb-r);
+  cursor: grab;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    width var(--vi-dur-enter) var(--vi-ease),
+    height var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-sa-thumb--y {
+  top: 0;
+  width: var(--vi-sa-thumb-thick);
+}
+
+.vi-sa-thumb--x {
+  left: 0;
+  height: var(--vi-sa-thumb-thick);
+}
+
+.vi-sa-track:hover .vi-sa-thumb,
+.vi-sa-thumb:hover {
+  background: var(--vi-sa-thumb-hover);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.vi-sa-thumb[data-dragging='true'] {
+  cursor: grabbing;
+  background: var(--vi-sa-thumb-active);
+  transition-duration: var(--vi-dur-enter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vi-sa,
+  .vi-sa-fade,
+  .vi-sa-track,
+  .vi-sa-thumb {
+    transition: none !important;
+  }
+}

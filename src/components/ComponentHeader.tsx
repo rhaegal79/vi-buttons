@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { VI_EASE, VI_DURATION_ENTER, VI_DURATION_EXIT } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 
-export type DocPage = 'buttons' | 'button-groups' | 'inputs' | 'checkboxes' | 'toggles' | 'dropdowns' | 'breadcrumbs' | 'progress-sliders' | 'tags-chips' | 'tooltips' | 'avatars';
+export type DocPage = 'buttons' | 'button-groups' | 'inputs' | 'checkboxes' | 'toggles' | 'dropdowns' | 'breadcrumbs' | 'progress-sliders' | 'tags-chips' | 'tooltips' | 'avatars' | 'scroll-fields';
 
 export interface ComponentHeaderProps {
   page: DocPage;
@@ -44,7 +44,8 @@ export function ComponentHeader({ page, onPageChange, theme, onToggleTheme }: Co
             { value: 'progress-sliders', label: 'Progress & Sliders' },
             { value: 'tags-chips', label: 'Tags & Chips' },
             { value: 'tooltips', label: 'Tooltips' },
-            { value: 'avatars', label: 'Avatars' }
+            { value: 'avatars', label: 'Avatars' },
+            { value: 'scroll-fields', label: 'Scroll Fields' }
           ]}
           value={page}
           onChange={onPageChange}
