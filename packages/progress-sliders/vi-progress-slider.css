@@ -123,9 +123,14 @@
 /* ==========================================================================
    Progress: Linear
    ========================================================================== */
+.vi-progress--sm { --vi-ps-track-h: 4px; --vi-ps-bar-r: min(var(--vi-ps-radius), 2px); }
+.vi-progress--md { --vi-ps-track-h: 6px; --vi-ps-bar-r: min(var(--vi-ps-radius), 3px); }
+.vi-progress--lg { --vi-ps-track-h: 8px; --vi-ps-bar-r: min(var(--vi-ps-radius), 4px); }
+
 .vi-progress-track {
   position: relative;
   width: 100%;
+  height: var(--vi-ps-track-h);
   overflow: hidden;
   background: var(--vi-ps-track);
   border-radius: var(--vi-ps-bar-r, 9999px);
@@ -133,14 +138,6 @@
     height var(--vi-dur-enter) var(--vi-ease),
     border-radius var(--vi-dur-enter) var(--vi-ease),
     background-color var(--vi-dur-exit) var(--vi-ease);
-}
-
-.vi-progress--sm { --vi-ps-track-h: 4px; --vi-ps-bar-r: min(var(--vi-ps-radius), 2px); }
-.vi-progress--md { --vi-ps-track-h: 6px; --vi-ps-bar-r: min(var(--vi-ps-radius), 3px); }
-.vi-progress--lg { --vi-ps-track-h: 8px; --vi-ps-bar-r: min(var(--vi-ps-radius), 4px); }
-
-.vi-progress-track {
-  height: var(--vi-ps-track-h);
 }
 
 .vi-progress-fill {
@@ -277,43 +274,40 @@
 }
 
 /* ==========================================================================
-   Slider: Modern Scrubber (Filled) & Capsule Rail (Outline)
-   Zero Drop Shadows • Concentric Radius • Tactile Drag Physics
+   Slider: Unified Plush Architectural Scrubber (Filled & Concentric Outline)
+   Zero Drop Shadows • Exact Endcap-Centered Grip Pip • Zero Curve Clipping
    ========================================================================== */
 .vi-slider-field--sm {
   --vi-sl-track-h: 20px;
-  --vi-sl-rail-h: 6px;
-  --vi-sl-thumb-w: 10px;
-  --vi-sl-thumb-h: 18px;
-  --vi-sl-hit-h: 24px;
   --vi-sl-grip-w: 3px;
+  --vi-sl-grip-h: 8px;
   --vi-sl-bar-r: min(var(--vi-ps-radius), 10px);
-  --vi-sl-rail-r: min(var(--vi-ps-radius), 3px);
-  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.5), 5px);
 }
 
 .vi-slider-field--md {
   --vi-sl-track-h: 28px;
-  --vi-sl-rail-h: 8px;
-  --vi-sl-thumb-w: 12px;
-  --vi-sl-thumb-h: 22px;
-  --vi-sl-hit-h: 28px;
   --vi-sl-grip-w: 3px;
+  --vi-sl-grip-h: 10px;
   --vi-sl-bar-r: min(var(--vi-ps-radius), 14px);
-  --vi-sl-rail-r: min(var(--vi-ps-radius), 4px);
-  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.6), 6px);
 }
 
 .vi-slider-field--lg {
   --vi-sl-track-h: 36px;
-  --vi-sl-rail-h: 10px;
-  --vi-sl-thumb-w: 14px;
-  --vi-sl-thumb-h: 26px;
-  --vi-sl-hit-h: 36px;
   --vi-sl-grip-w: 3.5px;
+  --vi-sl-grip-h: 12px;
   --vi-sl-bar-r: min(var(--vi-ps-radius), 18px);
-  --vi-sl-rail-r: min(var(--vi-ps-radius), 5px);
-  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.7), 7px);
+}
+
+.vi-slider-field--filled {
+  --vi-sl-pad: 0px;
+  --vi-sl-inner-h: var(--vi-sl-track-h);
+  --vi-sl-inner-r: var(--vi-sl-bar-r);
+}
+
+.vi-slider-field--outline {
+  --vi-sl-pad: 3px;
+  --vi-sl-inner-h: calc(var(--vi-sl-track-h) - 6px);
+  --vi-sl-inner-r: max(0px, calc(var(--vi-sl-bar-r) - 3px));
 }
 
 .vi-slider-root {
@@ -321,7 +315,7 @@
   display: flex;
   align-items: center;
   width: 100%;
-  height: var(--vi-sl-hit-h);
+  height: var(--vi-sl-track-h);
   cursor: pointer;
   touch-action: none;
   user-select: none;
@@ -336,19 +330,19 @@
   cursor: grabbing;
 }
 
-/* Filled Style: Plush Modern Scrubber Bar (Apple / Linear inspired) */
-.vi-slider-field--filled .vi-slider-track {
+/* Outer Track Shell (Filled solid track vs Outline hollow concentric frame) */
+.vi-slider-track {
   position: relative;
   width: 100%;
   height: var(--vi-sl-track-h);
   border-radius: var(--vi-sl-bar-r);
   background: var(--vi-ps-track);
-  overflow: hidden;
   box-shadow: inset 0 0 0 0px transparent;
   transform: scaleY(1);
   transition:
     height var(--vi-dur-enter) var(--vi-ease),
     background-color var(--vi-dur-enter) var(--vi-ease),
+    box-shadow var(--vi-dur-enter) var(--vi-ease),
     border-radius var(--vi-dur-enter) var(--vi-ease),
     transform var(--vi-dur-exit) var(--vi-ease);
 }
@@ -357,8 +351,18 @@
   background: var(--vi-ps-track-hover);
 }
 
-.vi-slider-field--filled .vi-slider-root.is-dragging .vi-slider-track {
-  transform: scaleY(1.06);
+.vi-slider-field--outline .vi-slider-track {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--vi-ps-border-strong);
+}
+
+.vi-slider-field--outline .vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--vi-ps-border-focus);
+}
+
+.vi-slider-root.is-dragging .vi-slider-track {
+  transform: scaleY(1.05);
   transition-duration: var(--vi-dur-enter);
 }
 
@@ -366,50 +370,106 @@
   background: var(--vi-ps-track-disabled);
 }
 
+.vi-slider-field--outline .vi-slider-root[data-disabled='true'] .vi-slider-track {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--vi-ps-border-disabled);
+}
+
+/* Concentric Inner Track Stage (0px inset on Filled, 3px concentric inset on Outline) */
+.vi-slider-inner {
+  position: absolute;
+  inset: var(--vi-sl-pad);
+  border-radius: var(--vi-sl-inner-r);
+  overflow: hidden;
+  transition:
+    inset var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+/* Active Fill Bar — Geometrically houses the grip pip inside its exact semicircle center */
 .vi-slider-range {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-radius: inherit;
+  border-radius: var(--vi-sl-inner-r);
   background: var(--vi-ps-fill-default);
+  display: flex;
+  align-items: center;
+  min-width: var(--vi-sl-inner-h);
   transition:
     left var(--vi-dur-enter) var(--vi-ease),
     width var(--vi-dur-enter) var(--vi-ease),
-    background-color var(--vi-dur-enter) var(--vi-ease);
-}
-
-.vi-slider-field--filled .vi-slider-range {
-  border-radius: var(--vi-sl-bar-r);
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
 .vi-slider-root.is-dragging .vi-slider-range {
-  transition: none;
+  transition:
+    background-color var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
 .vi-slider-root[data-disabled='true'] .vi-slider-range {
   background: var(--vi-ps-fill-disabled);
 }
 
-/* Outline Style: Architectural Precision Hairline Rail */
-.vi-slider-field--outline .vi-slider-track {
-  position: relative;
-  width: 100%;
-  height: var(--vi-sl-rail-h);
-  border-radius: var(--vi-sl-rail-r);
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--vi-ps-border-strong);
+/* Mathematically Centered Endcap Grip Pip (Zero Collision With Curved Edge at ANY Size or Radius) */
+.vi-slider-grip {
+  position: absolute;
+  top: 50%;
+  width: var(--vi-sl-grip-w);
+  height: var(--vi-sl-grip-h);
+  border-radius: 9999px;
+  background: var(--vi-ps-thumb-core);
+  opacity: 0.72;
+  pointer-events: none;
+  transform: translateY(-50%) scaleX(1) scaleY(1);
   transition:
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-enter) var(--vi-ease),
+    width var(--vi-dur-enter) var(--vi-ease),
     height var(--vi-dur-enter) var(--vi-ease),
-    box-shadow var(--vi-dur-enter) var(--vi-ease),
-    border-radius var(--vi-dur-enter) var(--vi-ease);
+    background-color var(--vi-dur-enter) var(--vi-ease);
 }
 
-.vi-slider-field--outline .vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
-  box-shadow: inset 0 0 0 1px var(--vi-ps-border-focus);
+/* Locked exactly to the center of the semicircle cap: offset = innerH / 2 */
+.vi-slider-grip--end {
+  right: calc(var(--vi-sl-inner-h) / 2);
+  transform: translate(50%, -50%) scaleX(1) scaleY(1);
 }
 
-.vi-slider-field--outline .vi-slider-root[data-disabled='true'] .vi-slider-track {
-  box-shadow: inset 0 0 0 1px var(--vi-ps-border-disabled);
+.vi-slider-grip--start {
+  left: calc(var(--vi-sl-inner-h) / 2);
+  transform: translate(-50%, -50%) scaleX(1) scaleY(1);
+}
+
+.vi-slider-grip--dot {
+  width: 5px;
+  height: 5px;
+}
+
+.vi-slider-root:hover:not([data-disabled='true']) .vi-slider-grip,
+.vi-slider-grip.is-active {
+  opacity: 1;
+}
+
+.vi-slider-grip--end.is-active {
+  transform: translate(50%, -50%) scaleX(1.25) scaleY(1.18);
+}
+
+.vi-slider-grip--start.is-active {
+  transform: translate(-50%, -50%) scaleX(1.25) scaleY(1.18);
+}
+
+.vi-slider-root[data-disabled='true'] .vi-slider-grip {
+  background: var(--vi-ps-thumb-core);
+  opacity: 0.5;
+}
+
+/* Focus Ring on Outer Track (Matches Zero-Shadow Design Tokens) */
+.vi-slider-root:has(.vi-slider-thumb:focus-visible) .vi-slider-track {
+  outline: 2px solid var(--vi-ps-border-focus);
+  outline-offset: 2px;
 }
 
 /* Optional Ticks */
@@ -417,7 +477,6 @@
   position: relative;
   width: 100%;
   height: 6px;
-  margin-top: 0;
 }
 
 .vi-slider-tick {
@@ -428,7 +487,7 @@
   border-radius: 9999px;
   transform: translate(-50%, -50%);
   background: var(--vi-ps-tick);
-  opacity: 0.55;
+  opacity: 0.5;
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),
     opacity var(--vi-dur-exit) var(--vi-ease);
@@ -441,133 +500,23 @@
 
 .vi-slider-field[data-disabled='true'] .vi-slider-tick {
   background: var(--vi-ps-text-disabled);
-  opacity: 0.45;
-}
-
-/* ==========================================================================
-   Thumbs: Vertical Hairline Grip (Filled) & Tall Sculpted Capsule (Outline)
-   ========================================================================== */
-.vi-slider-thumb {
-  position: absolute;
-  top: 50%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: grab;
-  outline: none;
-  z-index: 2;
-  background: transparent;
-  transform: translate(-50%, -50%);
-  transition:
-    left var(--vi-dur-enter) var(--vi-ease),
-    width var(--vi-dur-enter) var(--vi-ease),
-    height var(--vi-dur-enter) var(--vi-ease),
-    border-radius var(--vi-dur-enter) var(--vi-ease),
-    background-color var(--vi-dur-enter) var(--vi-ease),
-    box-shadow var(--vi-dur-enter) var(--vi-ease),
-    transform var(--vi-dur-exit) var(--vi-ease);
-}
-
-/* Invisible generous hit area for Filled thumb */
-.vi-slider-field--filled .vi-slider-thumb {
-  width: 22px;
-  height: var(--vi-sl-track-h);
-  border-radius: var(--vi-sl-bar-r);
-  background: transparent;
-}
-
-/* Sleek vertical notch grip bar inside the right/left edge of the active fill */
-.vi-slider-field--filled .vi-slider-thumb::after {
-  content: '';
-  width: var(--vi-sl-grip-w);
-  height: 46%;
-  border-radius: 9999px;
-  background: var(--vi-ps-thumb-core);
-  opacity: 0.72;
-  transform: translateX(var(--vi-sl-grip-shift, -6px)) scaleX(1) scaleY(1);
-  transition:
-    opacity var(--vi-dur-exit) var(--vi-ease),
-    transform var(--vi-dur-enter) var(--vi-ease),
-    background-color var(--vi-dur-enter) var(--vi-ease);
-}
-
-.vi-slider-field--filled .vi-slider-thumb--start::after {
-  --vi-sl-grip-shift: 6px;
-}
-
-.vi-slider-field--filled .vi-slider-thumb--end::after {
-  --vi-sl-grip-shift: -6px;
-}
-
-.vi-slider-field--filled .vi-slider-thumb--edge-low::after {
-  background: var(--vi-ps-text-muted);
-  --vi-sl-grip-shift: 6px;
-}
-
-.vi-slider-field--filled .vi-slider-thumb:hover:not([aria-disabled='true'])::after,
-.vi-slider-field--filled .vi-slider-thumb.is-active::after {
-  opacity: 1;
-  transform: translateX(var(--vi-sl-grip-shift, -6px)) scaleX(1.3) scaleY(1.12);
-}
-
-.vi-slider-field--filled .vi-slider-thumb:focus-visible::after {
-  opacity: 1;
-  box-shadow: 0 0 0 2px var(--vi-ps-border-focus);
-}
-
-.vi-slider-field--filled .vi-slider-thumb[aria-disabled='true'] {
-  cursor: not-allowed;
-}
-
-.vi-slider-field--filled .vi-slider-thumb[aria-disabled='true']::after {
   opacity: 0.4;
 }
 
-/* Outline Style: Tall Crisp Vertical Capsule Thumb (No Dated Ball!) */
-.vi-slider-field--outline .vi-slider-thumb {
-  width: var(--vi-sl-thumb-w);
-  height: var(--vi-sl-thumb-h);
-  border-radius: var(--vi-sl-thumb-r);
-  background: var(--vi-ps-thumb-outline-bg);
-  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-default);
-}
-
-.vi-slider-field--outline .vi-slider-thumb::after {
-  content: '';
-  width: 2px;
-  height: 44%;
-  border-radius: 9999px;
-  background: var(--vi-ps-fill-default);
-  opacity: 0.35;
-  transition: opacity var(--vi-dur-exit) var(--vi-ease);
-}
-
-.vi-slider-field--outline .vi-slider-thumb:hover:not([aria-disabled='true']),
-.vi-slider-field--outline .vi-slider-thumb.is-active {
-  transform: translate(-50%, -50%) scale(1.08);
-  transition-duration: var(--vi-dur-enter);
-}
-
-.vi-slider-field--outline .vi-slider-thumb:hover:not([aria-disabled='true'])::after,
-.vi-slider-field--outline .vi-slider-thumb.is-active::after {
-  opacity: 0.9;
-}
-
-.vi-slider-field--outline .vi-slider-thumb:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-default), 0 0 0 2px var(--vi-ps-border-focus);
-}
-
-.vi-slider-field--outline .vi-slider-thumb[aria-disabled='true'] {
-  background: var(--vi-ps-thumb-outline-bg);
-  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-disabled);
-  cursor: not-allowed;
-}
-
-.vi-slider-field--outline .vi-slider-thumb[aria-disabled='true']::after {
-  background: var(--vi-ps-fill-disabled);
+/* Invisible Accessible Thumb Hit Buttons (Keyboard + ARIA + Bubble Anchor) */
+.vi-slider-thumb {
+  position: absolute;
+  top: 50%;
+  width: var(--vi-sl-track-h);
+  height: var(--vi-sl-track-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  outline: none;
+  z-index: 2;
+  transform: translate(-50%, -50%);
 }
 
 .vi-slider-thumb.is-active {
@@ -575,10 +524,8 @@
   z-index: 3;
 }
 
-.vi-slider-root.is-dragging .vi-slider-thumb {
-  transition:
-    transform var(--vi-dur-exit) var(--vi-ease),
-    box-shadow var(--vi-dur-exit) var(--vi-ease);
+.vi-slider-thumb[aria-disabled='true'] {
+  cursor: not-allowed;
 }
 
 /* Live Floating Value Readout Pill (appears only while scrubbing) */

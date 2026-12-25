@@ -247,24 +247,18 @@ export class SliderExampleComponent {
   }
 
   if (tab === 'tailwind') {
-    const hCls =
-      o.sliderStyle === 'outline'
-        ? o.sliderSize === 'sm' ? 'h-1.5' : o.sliderSize === 'lg' ? 'h-2.5' : 'h-2'
-        : o.sliderSize === 'sm' ? 'h-5' : o.sliderSize === 'lg' ? 'h-9' : 'h-7';
+    const hCls = o.sliderSize === 'sm' ? 'h-5' : o.sliderSize === 'lg' ? 'h-9' : 'h-7';
     const trackBg =
       o.sliderStyle === 'outline'
-        ? 'ring-1 ring-inset ring-zinc-500 bg-transparent'
-        : 'bg-zinc-200 dark:bg-zinc-800 overflow-hidden';
-    const thumbCls =
-      o.sliderStyle === 'outline'
-        ? o.sliderSize === 'sm' ? 'h-[18px] w-2.5' : o.sliderSize === 'lg' ? 'h-[26px] w-3.5' : 'h-[22px] w-3'
-        : 'h-3 w-[3px]';
+        ? 'p-[3px] bg-transparent ring-[1.5px] ring-inset ring-zinc-500'
+        : 'bg-zinc-200 dark:bg-zinc-800';
     return `<div class="flex flex-col gap-2 w-full">
-  <div class="relative flex items-center h-9">
-    <div class="relative w-full ${hCls} ${rTw} ${trackBg}">
-      <div class="absolute inset-y-0 ${rTw} bg-zinc-950 dark:bg-zinc-50" style="left: ${isRange ? o.sliderRange[0] : 0}%; width: ${isRange ? o.sliderRange[1] - o.sliderRange[0] : o.sliderValue}%" />
+  <div class="relative w-full ${hCls} ${rTw} ${trackBg} overflow-hidden">
+    <div class="relative h-full w-full ${rTw} overflow-hidden">
+      <div class="absolute inset-y-0 flex items-center justify-end pr-3 ${rTw} bg-zinc-950 dark:bg-zinc-50" style="left: ${isRange ? o.sliderRange[0] : 0}%; width: ${isRange ? o.sliderRange[1] - o.sliderRange[0] : o.sliderValue}%">
+        <span class="w-[3px] h-2.5 rounded-full bg-white/75 dark:bg-zinc-950/75" aria-hidden="true" />
+      </div>
     </div>
-    <button type="button" role="slider" class="absolute ${o.sliderStyle === 'outline' ? `-translate-x-1/2 ${thumbCls} ${rTw} bg-white dark:bg-zinc-950 ring-2 ring-inset ring-zinc-950 dark:ring-zinc-50` : `-translate-x-2.5 ${thumbCls} rounded-full bg-white/80 dark:bg-zinc-950/80`}" style="left: ${isRange ? o.sliderRange[1] : o.sliderValue}%" />
   </div>
 </div>`;
   }

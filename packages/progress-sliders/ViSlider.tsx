@@ -77,11 +77,17 @@ export function ViSlider({
   const span = max - min || 1;
   const toPct = (v: number) => Math.max(0, Math.min(100, ((v - min) / span) * 100));
 
+  const safeStyle: SliderStyle = variant === 'outline' ? 'outline' : 'filled';
+  const padPx = safeStyle === 'outline' ? 3 : 0;
+
   const valueFromClientX = (clientX: number) => {
     const el = trackRef.current;
     if (!el) return min;
     const rect = el.getBoundingClientRect();
-    const ratio = rect.width > 0 ? Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) : 0;
+    const innerH = Math.max(0, rect.height - padPx * 2);
+    const usableW = Math.max(1, rect.width - padPx * 2 - innerH);
+    const startOffset = padPx + innerH / 2;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left - startOffset) / usableW));
     return clampAndStep(min + ratio * span, min, max, step);
   };
 
@@ -157,7 +163,6 @@ export function ViSlider({
 
   const startPct = mode === 'range' ? toPct(rStart) : 0;
   const endPct = mode === 'range' ? toPct(rEnd) : toPct(singleVal);
-  const safeStyle: SliderStyle = variant === 'outline' ? 'outline' : 'filled';
   const readout = mode === 'range' ? `${formatValue(rStart)} - ${formatValue(rEnd)}` : formatValue(singleVal);
   const safeTicks = Math.max(2, tickCount);
   const accLabel = ariaLabel ?? label ?? 'Slider';
@@ -184,13 +189,33 @@ export function ViSlider({
         className={`vi-slider-root${draggingThumb !== null ? ' is-dragging' : ''}`}
       >
         <div className="vi-slider-track">
-          <div
-            className="vi-slider-range"
-            style={{
-              left: `${startPct}%`,
-              width: `${Math.max(0, endPct - startPct)}%`
-            }}
-          />
+          <div className="vi-slider-inner">
+            <div
+              className="vi-slider-range"
+              style={
+                mode === 'range'
+                  ? {
+                      left: `calc((100% - var(--vi-sl-inner-h)) * ${startPct / 100})`,
+                      width: `calc(var(--vi-sl-inner-h) + (100% - var(--vi-sl-inner-h)) * ${(endPct - startPct) / 100})`
+                    }
+                  : {
+                      left: '0px',
+                      width: `calc(var(--vi-sl-inner-h) + (100% - var(--vi-sl-inner-h)) * ${endPct / 100})`
+                    }
+              }
+            >
+              {mode === 'range' && (
+                <span
+                  aria-hidden="true"
+                  className={`vi-slider-grip vi-slider-grip--start${draggingThumb === 0 ? ' is-active' : ''}`}
+                />
+              )}
+              <span
+                aria-hidden="true"
+                className={`vi-slider-grip vi-slider-grip--end${draggingThumb === (mode === 'range' ? 1 : 0) ? ' is-active' : ''}`}
+              />
+            </div>
+          </div>
         </div>
 
         {mode === 'range' ? (
@@ -205,8 +230,8 @@ export function ViSlider({
               aria-valuenow={rStart}
               aria-disabled={disabled || undefined}
               disabled={disabled}
-              className={`vi-slider-thumb vi-slider-thumb--start${draggingThumb === 0 ? ' is-active' : ''}`}
-              style={{ left: `${startPct}%` }}
+              className={`vi-slider-thumb${draggingThumb === 0 ? ' is-active' : ''}`}
+              style={{ left: `calc(var(--vi-sl-pad) + var(--vi-sl-inner-h) / 2 + (100% - var(--vi-sl-pad) * 2 - var(--vi-sl-inner-h)) * ${startPct / 100})` }}
               onKeyDown={(e) => onThumbKeyDown(0, e)}
             >
               <span className="vi-slider-bubble" aria-hidden="true">{formatValue(rStart)}</span>
@@ -221,8 +246,8 @@ export function ViSlider({
               aria-valuenow={rEnd}
               aria-disabled={disabled || undefined}
               disabled={disabled}
-              className={`vi-slider-thumb vi-slider-thumb--end${draggingThumb === 1 ? ' is-active' : ''}`}
-              style={{ left: `${endPct}%` }}
+              className={`vi-slider-thumb${draggingThumb === 1 ? ' is-active' : ''}`}
+              style={{ left: `calc(var(--vi-sl-pad) + var(--vi-sl-inner-h) / 2 + (100% - var(--vi-sl-pad) * 2 - var(--vi-sl-inner-h)) * ${endPct / 100})` }}
               onKeyDown={(e) => onThumbKeyDown(1, e)}
             >
               <span className="vi-slider-bubble" aria-hidden="true">{formatValue(rEnd)}</span>
@@ -239,8 +264,8 @@ export function ViSlider({
             aria-valuenow={singleVal}
             aria-disabled={disabled || undefined}
             disabled={disabled}
-            className={`vi-slider-thumb vi-slider-thumb--end${endPct < 10 ? ' vi-slider-thumb--edge-low' : ''}${draggingThumb === 0 ? ' is-active' : ''}`}
-            style={{ left: `${endPct}%` }}
+            className={`vi-slider-thumb${draggingThumb === 0 ? ' is-active' : ''}`}
+            style={{ left: `calc(var(--vi-sl-pad) + var(--vi-sl-inner-h) / 2 + (100% - var(--vi-sl-pad) * 2 - var(--vi-sl-inner-h)) * ${endPct / 100})` }}
             onKeyDown={(e) => onThumbKeyDown(0, e)}
           >
             <span className="vi-slider-bubble" aria-hidden="true">{formatValue(singleVal)}</span>
