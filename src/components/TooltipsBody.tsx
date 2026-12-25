@@ -64,11 +64,11 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
   const [variant, setVariant] = useState<TooltipVariant>('filled');
   const [placement, setPlacement] = useState<TooltipPlacement>('top');
   const [size, setSize] = useState<TooltipSize>('md');
-  const [radius, setRadius] = useState<number>(9999);
+  const [radius, setRadius] = useState<number>(8);
+  const [arrow, setArrow] = useState(true);
   const [showIcon, setShowIcon] = useState(false);
   const [rich, setRich] = useState(false);
-  const [pinned, setPinned] = useState(true);
-  const [disabled, setDisabled] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const [showHandles, setShowHandles] = useState(false);
   const [codeTab, setCodeTab] = useState<FrameworkTab>('react');
   const [copied, setCopied] = useState(false);
@@ -91,13 +91,13 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
         variant,
         size,
         placement,
+        arrow,
         showIcon,
         rich,
         pinned,
-        disabled,
         radius
       }),
-    [codeTab, variant, size, placement, showIcon, rich, pinned, disabled, radius]
+    [codeTab, variant, size, placement, arrow, showIcon, rich, pinned, radius]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -143,14 +143,16 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
   // Directional clearance padding so Handles never collide with the pinned tooltip
   const frameClearance: CSSProperties = {
     transition: 'padding 220ms cubic-bezier(0.2, 0.8, 0.2, 1)',
-    ...(pinned && !disabled
+    ...(pinned
       ? {
           paddingTop: placement === 'top' ? (rich ? 86 : 52) : 14,
           paddingBottom: placement === 'bottom' ? (rich ? 86 : 52) : 14,
           paddingLeft: placement === 'left' ? (rich ? 216 : 168) : 20,
           paddingRight: placement === 'right' ? (rich ? 216 : 168) : 20
         }
-      : {})
+      : {
+          padding: '14px 20px'
+        })
   };
 
   return (
@@ -219,18 +221,19 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                   variant={variant}
                   size={size}
                   placement={placement}
+                  arrow={arrow}
+                  delayMs={60}
                   icon={showIcon ? <StrokeIcon size={iconPx} path={SPARKLES_PATH} /> : undefined}
                   open={pinned ? true : undefined}
-                  disabled={disabled}
                   content={rich ? 'Synced to Figma' : 'Copy design token'}
                   description={rich ? 'Updates reflect across all linked libraries.' : undefined}
                 >
                   <ViButton
                     variant="secondary"
                     size="md"
-                    onClick={() => onNotify('Hover or toggle Pinned to preview')}
+                    leadingIcon={<StrokeIcon size={14} path={INFO_PATH} />}
                   >
-                    {pinned ? 'Trigger' : 'Hover me'}
+                    {rich ? 'More info' : 'Hover me'}
                   </ViButton>
                 </ViTooltip>
               </div>
@@ -299,6 +302,12 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                       exit="exit"
                     >
                       <HandleTogglePill
+                        label="Arrow"
+                        dot
+                        active={arrow}
+                        onClick={() => setArrow((v) => !v)}
+                      />
+                      <HandleTogglePill
                         label="Icon"
                         icon="icon"
                         active={showIcon}
@@ -315,12 +324,6 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                         dot
                         active={pinned}
                         onClick={() => setPinned((v) => !v)}
-                      />
-                      <HandleTogglePill
-                        label="Disabled"
-                        icon="ban"
-                        active={disabled}
-                        onClick={() => setDisabled((v) => !v)}
                       />
                     </motion.div>
                   </div>
@@ -392,6 +395,13 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
               <div className="group-options-grid">
                 <button
                   type="button"
+                  className={`toggle-chip${arrow ? ' active' : ''}`}
+                  onClick={() => setArrow((v) => !v)}
+                >
+                  Arrow
+                </button>
+                <button
+                  type="button"
                   className={`toggle-chip${showIcon ? ' active' : ''}`}
                   onClick={() => setShowIcon((v) => !v)}
                 >
@@ -410,13 +420,6 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                   onClick={() => setPinned((v) => !v)}
                 >
                   Pinned
-                </button>
-                <button
-                  type="button"
-                  className={`toggle-chip${disabled ? ' active' : ''}`}
-                  onClick={() => setDisabled((v) => !v)}
-                >
-                  Disabled
                 </button>
               </div>
             </div>

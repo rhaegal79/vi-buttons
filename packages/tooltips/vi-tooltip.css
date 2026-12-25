@@ -1,4 +1,4 @@
-/* Vi Tooltips: Arrowless Filled & Outline Floating Surfaces + Rich Tooltips */
+/* Vi Tooltips: Modern Curved Micro-Beak Filled & Outline Floating Surfaces + Rich Tooltips */
 /* Synced with Figma TC | Design System: Tooltips (293:436) — Zero Drop Shadows */
 
 .vi-tooltip-wrap,
@@ -6,18 +6,21 @@
   --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --vi-dur-enter: 220ms;
   --vi-dur-exit: 140ms;
-  --vi-tt-radius: var(--radius-default, var(--vi-radius-default, 9999px));
+  --vi-tt-radius: var(--radius-default, var(--vi-radius-default, 8px));
 
   /* Dark Mode Semantic Tokens (Default) */
-  --vi-tt-filled-bg: #222228;
+  --vi-tt-filled-bg: #27272e;
+  --vi-tt-filled-border: #3e3e48;
   --vi-tt-filled-fg: #fafafa;
-  --vi-tt-filled-muted: #9a9aa4;
+  --vi-tt-filled-muted: #a1a1aa;
 
   --vi-tt-outline-bg: #141416;
+  --vi-tt-outline-border: #34343e;
   --vi-tt-outline-fg: #fafafa;
-  --vi-tt-outline-muted: #8a8a93;
-  --vi-tt-outline-border: #2e2e36;
+  --vi-tt-outline-muted: #9a9aa4;
 
+  --vi-tt-bg: var(--vi-tt-filled-bg);
+  --vi-tt-border: var(--vi-tt-filled-border);
   --vi-tt-muted: var(--vi-tt-filled-muted);
 
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -25,14 +28,15 @@
 
 [data-theme='light'] .vi-tooltip-wrap,
 [data-theme='light'] .vi-tooltip {
-  --vi-tt-filled-bg: #ececf1;
-  --vi-tt-filled-fg: #18181b;
-  --vi-tt-filled-muted: #63636c;
+  --vi-tt-filled-bg: #18181b;
+  --vi-tt-filled-border: #18181b;
+  --vi-tt-filled-fg: #fafafa;
+  --vi-tt-filled-muted: #a1a1aa;
 
   --vi-tt-outline-bg: #ffffff;
+  --vi-tt-outline-border: #d4d4dc;
   --vi-tt-outline-fg: #18181b;
   --vi-tt-outline-muted: #71717a;
-  --vi-tt-outline-border: #dcdce2;
 }
 
 .vi-tooltip-wrap {
@@ -70,6 +74,17 @@
   max-width: 256px;
 }
 
+/* Clamp radius on Left/Right when arrow is enabled so the curved beak seats flush */
+.vi-tooltip--arrow.vi-tooltip--left,
+.vi-tooltip--arrow.vi-tooltip--right {
+  --vi-tt-radius: min(var(--radius-default, var(--vi-radius-default, 8px)), 8px);
+}
+
+.vi-tooltip--rich.vi-tooltip--arrow.vi-tooltip--left,
+.vi-tooltip--rich.vi-tooltip--arrow.vi-tooltip--right {
+  --vi-tt-radius: min(var(--radius-default, var(--vi-radius-default, 12px)), 12px);
+}
+
 /* Sizes (Hug + Even Number Distance Tokens) */
 .vi-tooltip--sm { padding: var(--space-6, 6px) var(--space-10, 10px); font-size: 12px; line-height: 15px; }
 .vi-tooltip--md { padding: var(--space-8, 8px) var(--space-12, 12px); font-size: 13px; line-height: 17px; }
@@ -79,19 +94,62 @@
 .vi-tooltip--rich.vi-tooltip--md { padding: var(--space-12, 12px) var(--space-14, 14px); }
 .vi-tooltip--rich.vi-tooltip--lg { padding: var(--space-14, 14px) var(--space-16, 16px); }
 
-/* Styles: Filled (Calm Tonal Neutral) vs Outline (Crisp Bordered Surface) */
+/* Styles: Filled (Elevated Neutral / Deep Charcoal) vs Outline (Crisp Bordered Surface) */
 .vi-tooltip--filled {
+  --vi-tt-bg: var(--vi-tt-filled-bg);
+  --vi-tt-border: var(--vi-tt-filled-border);
   --vi-tt-muted: var(--vi-tt-filled-muted);
-  background: var(--vi-tt-filled-bg);
+  background: var(--vi-tt-bg);
   color: var(--vi-tt-filled-fg);
-  border-color: transparent;
+  border-color: var(--vi-tt-border);
 }
 
 .vi-tooltip--outline {
+  --vi-tt-bg: var(--vi-tt-outline-bg);
+  --vi-tt-border: var(--vi-tt-outline-border);
   --vi-tt-muted: var(--vi-tt-outline-muted);
-  background: var(--vi-tt-outline-bg);
+  background: var(--vi-tt-bg);
   color: var(--vi-tt-outline-fg);
-  border-color: var(--vi-tt-outline-border);
+  border-color: var(--vi-tt-border);
+}
+
+/* Smooth Curved SVG Micro-Beak */
+.vi-tooltip-beak {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.vi-tooltip-beak-fill,
+.vi-tooltip-beak-stroke {
+  transition:
+    fill var(--vi-dur-enter) var(--vi-ease),
+    stroke var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-tooltip-beak--top {
+  top: calc(100% - 1px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.vi-tooltip-beak--bottom {
+  bottom: calc(100% - 1px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.vi-tooltip-beak--left {
+  left: calc(100% - 1px);
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.vi-tooltip-beak--right {
+  right: calc(100% - 1px);
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 .vi-tooltip-head {
@@ -131,7 +189,7 @@
   font-size: 12.5px;
 }
 
-/* Placement Anchors (Clean 8px Gap, Zero Arrows) */
+/* Placement Anchors (8px arrowless, 10px with curved micro-beak) */
 .vi-tooltip--top {
   bottom: calc(100% + 8px);
   left: 50%;
@@ -152,8 +210,26 @@
   top: 50%;
 }
 
+.vi-tooltip--arrow.vi-tooltip--top {
+  bottom: calc(100% + 10px);
+}
+
+.vi-tooltip--arrow.vi-tooltip--bottom {
+  top: calc(100% + 10px);
+}
+
+.vi-tooltip--arrow.vi-tooltip--left {
+  right: calc(100% + 10px);
+}
+
+.vi-tooltip--arrow.vi-tooltip--right {
+  left: calc(100% + 10px);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .vi-tooltip {
+  .vi-tooltip,
+  .vi-tooltip-beak-fill,
+  .vi-tooltip-beak-stroke {
     transition: none !important;
   }
 }
