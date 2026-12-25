@@ -6,7 +6,8 @@ export {
   type ViAvatarGroupItem,
   type AvatarSize,
   type AvatarVariant,
-  type AvatarStatus
+  type AvatarStatus,
+  type AvatarBadgeAction
 } from './ViAvatar';
 export {
   VI_EASE,

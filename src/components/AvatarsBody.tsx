@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ViAvatar,
   ViAvatarGroup,
+  type AvatarBadgeAction,
   type AvatarSize,
   type AvatarStatus,
   type AvatarVariant,
@@ -70,13 +71,14 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const [size, setSize] = useState<AvatarSize>('lg');
   const [radius, setRadius] = useState<number>(9999);
   const [status, setStatus] = useState<AvatarStatus>('online');
+  const [badge, setBadge] = useState<AvatarBadgeAction>('none');
   const [ring, setRing] = useState(false);
   const [showOverflow, setShowOverflow] = useState(true);
   const [showHandles, setShowHandles] = useState(false);
   const [codeTab, setCodeTab] = useState<FrameworkTab>('react');
   const [copied, setCopied] = useState(false);
 
-  const [cardOnline, setCardOnline] = useState(true);
+  const [cardStatus, setCardStatus] = useState<Exclude<AvatarStatus, 'none'>>('online');
 
   const copyTimer = useRef<number | null>(null);
   const dragOrigin = useRef<{ x: number; y: number; startIdx: number } | null>(null);
@@ -96,10 +98,11 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
         size,
         radius,
         status,
+        badge,
         ring,
         showOverflow
       }),
-    [codeTab, mode, variant, size, radius, status, ring, showOverflow]
+    [codeTab, mode, variant, size, radius, status, badge, ring, showOverflow]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -143,10 +146,16 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
 
   const groupItems: ViAvatarGroupItem[] = useMemo(
     () => [
-      { id: '1', src: arshamProfile, name: 'Arsham Jaf', status: status === 'none' ? undefined : status },
+      { id: '1', src: arshamProfile, name: 'Arsham Jaf' },
       { id: '2', initials: 'AJ', name: 'Arsham J.' },
       { id: '3', initials: 'VI', name: 'Vi System' },
-      { id: '4', initials: 'DS', name: 'Design Systems' },
+      {
+        id: '4',
+        initials: 'DS',
+        name: 'Design Systems',
+        status: badge === 'none' && status !== 'none' ? status : undefined,
+        badge: badge !== 'none' ? badge : undefined
+      },
       ...(showOverflow
         ? [
             { id: '5', initials: 'UI', name: 'UI Kit' },
@@ -156,15 +165,15 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
           ]
         : [])
     ],
-    [status, showOverflow]
+    [status, badge, showOverflow]
   );
 
   const collabItems: ViAvatarGroupItem[] = useMemo(
     () => [
-      { id: 'c1', src: arshamProfile, name: 'Arsham Jaf', status: 'online' },
+      { id: 'c1', src: arshamProfile, name: 'Arsham Jaf' },
       { id: 'c2', initials: 'AJ', name: 'Arsham J.' },
       { id: 'c3', initials: 'VI', name: 'Vi System' },
-      { id: 'c4', initials: 'DS', name: 'Design Systems' },
+      { id: 'c4', initials: 'DS', name: 'Design Systems', status: 'online' },
       { id: 'c5', initials: 'UI', name: 'UI Kit' },
       { id: 'c6', initials: 'TC', name: 'TC System' },
       { id: 'c7', initials: 'QA', name: 'QA' },
@@ -253,6 +262,12 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                     variant={variant}
                     size={size}
                     status={status}
+                    badge={badge}
+                    onBadgeClick={
+                      badge !== 'none'
+                        ? () => onNotify(badge === 'delete' ? 'Avatar removed' : 'Change avatar clicked')
+                        : undefined
+                    }
                     ring={ring}
                   />
                 )}
@@ -333,6 +348,18 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                         onClick={() => setRing((v) => !v)}
                       />
                       <HandleTogglePill
+                        label="Edit"
+                        icon="icon"
+                        active={badge === 'edit'}
+                        onClick={() => setBadge((b) => (b === 'edit' ? 'none' : 'edit'))}
+                      />
+                      <HandleTogglePill
+                        label="Delete"
+                        icon="ban"
+                        active={badge === 'delete'}
+                        onClick={() => setBadge((b) => (b === 'delete' ? 'none' : 'delete'))}
+                      />
+                      <HandleTogglePill
                         label="Overflow"
                         icon="rows"
                         active={showOverflow}
@@ -404,21 +431,44 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
             </div>
 
             <div className="ctrl-row">
+              <span className="ctrl-label">Status</span>
+              <SegmentedControl
+                id="av-status"
+                ariaLabel="Presence status"
+                fill
+                className="style-tabs"
+                options={AV_STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))}
+                value={status}
+                onChange={(next) => {
+                  setStatus(next);
+                  if (badge !== 'none') setBadge('none');
+                }}
+              />
+            </div>
+
+            <div className="ctrl-row">
               <span className="ctrl-label">Options</span>
               <div className="group-options-grid">
-                <button
-                  type="button"
-                  className={`toggle-chip${status !== 'none' ? ' active' : ''}`}
-                  onClick={() => setStatus((s) => (s === 'none' ? 'online' : 'none'))}
-                >
-                  Status
-                </button>
                 <button
                   type="button"
                   className={`toggle-chip${ring ? ' active' : ''}`}
                   onClick={() => setRing((v) => !v)}
                 >
                   Ring
+                </button>
+                <button
+                  type="button"
+                  className={`toggle-chip${badge === 'edit' ? ' active' : ''}`}
+                  onClick={() => setBadge((b) => (b === 'edit' ? 'none' : 'edit'))}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  className={`toggle-chip${badge === 'delete' ? ' active' : ''}`}
+                  onClick={() => setBadge((b) => (b === 'delete' ? 'none' : 'delete'))}
+                >
+                  Delete
                 </button>
                 <button
                   type="button"
@@ -472,7 +522,7 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                     src={arshamProfile}
                     name="Arsham Jaf"
                     size="lg"
-                    status={cardOnline ? 'online' : 'away'}
+                    status={cardStatus}
                     ring
                   />
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
@@ -487,9 +537,13 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                 <ViButton
                   variant="secondary"
                   size="sm"
-                  onClick={() => setCardOnline((v) => !v)}
+                  onClick={() =>
+                    setCardStatus((s) =>
+                      cycleValue(['online', 'away', 'busy', 'offline'] as Exclude<AvatarStatus, 'none'>[], s)
+                    )
+                  }
                 >
-                  {cardOnline ? 'Online' : 'Away'}
+                  {STATUS_LABEL[cardStatus]}
                 </ViButton>
               </div>
             </motion.div>

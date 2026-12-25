@@ -199,6 +199,87 @@
 .vi-avatar-status--busy    { background: var(--vi-av-busy); }
 .vi-avatar-status--offline { background: var(--vi-av-offline); }
 
+/* Action Icon Badge (Change Avatar / Delete Avatar) */
+.vi-avatar-badge {
+  position: absolute;
+  z-index: 3;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--vi-av-cutout);
+  box-sizing: content-box;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-enter) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+button.vi-avatar-badge {
+  cursor: pointer;
+}
+
+.vi-avatar-badge svg {
+  width: 10px;
+  height: 10px;
+  display: block;
+}
+
+.vi-avatar--xs .vi-avatar-badge { width: 14px; height: 14px; border-width: 1.5px; }
+.vi-avatar--xs .vi-avatar-badge svg { width: 8px; height: 8px; }
+.vi-avatar--sm .vi-avatar-badge { width: 16px; height: 16px; }
+.vi-avatar--sm .vi-avatar-badge svg { width: 9px; height: 9px; }
+.vi-avatar--lg .vi-avatar-badge { width: 20px; height: 20px; }
+.vi-avatar--lg .vi-avatar-badge svg { width: 11px; height: 11px; }
+.vi-avatar--xl .vi-avatar-badge { width: 24px; height: 24px; right: -1px; bottom: -1px; }
+.vi-avatar--xl .vi-avatar-badge svg { width: 13px; height: 13px; }
+
+.vi-avatar-badge--edit {
+  background: #26262f;
+  color: #fafafa;
+}
+
+[data-theme='light'] .vi-avatar-badge--edit {
+  background: #18181b;
+  color: #fafafa;
+}
+
+button.vi-avatar-badge--edit:hover {
+  background: #353542;
+  transform: scale(1.08);
+  transition-duration: var(--vi-dur-enter);
+}
+
+[data-theme='light'] button.vi-avatar-badge--edit:hover {
+  background: #2c2c34;
+}
+
+.vi-avatar-badge--delete {
+  background: #d92d20;
+  color: #ffffff;
+}
+
+button.vi-avatar-badge--delete:hover {
+  background: #f04438;
+  transform: scale(1.08);
+  transition-duration: var(--vi-dur-enter);
+}
+
+[data-theme='light'] button.vi-avatar-badge--delete:hover {
+  background: #b42318;
+}
+
+button.vi-avatar-badge:active {
+  transform: scale(0.94);
+  transition-duration: var(--vi-dur-exit);
+}
+
 /* Stacked Avatar Group with Cutout Rings & Smooth Hover Fan-Out */
 .vi-avatar-group {
   --vi-av-overlap: -10px;
@@ -214,6 +295,7 @@
 
 .vi-avatar-group-item {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -242,7 +324,7 @@
 }
 
 .vi-avatar-group-item:hover {
-  z-index: 4;
+  z-index: 6;
   transform: translateY(-2px);
   transition-duration: var(--vi-dur-enter);
 }
@@ -286,6 +368,7 @@
   .vi-avatar,
   .vi-avatar-ring-halo,
   .vi-avatar-status,
+  .vi-avatar-badge,
   .vi-avatar-group-item,
   .vi-avatar-overflow {
     transition: none !important;

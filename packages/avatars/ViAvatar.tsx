@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import './vi-avatar.css';
 
 export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type AvatarVariant = 'filled' | 'outline';
 export type AvatarStatus = 'none' | 'online' | 'away' | 'busy' | 'offline';
+export type AvatarBadgeAction = 'none' | 'edit' | 'delete';
 
 export interface ViAvatarProps {
   src?: string;
@@ -14,6 +15,10 @@ export interface ViAvatarProps {
   variant?: AvatarVariant;
   size?: AvatarSize;
   status?: AvatarStatus;
+  badge?: AvatarBadgeAction;
+  badgeIcon?: ReactNode;
+  badgeLabel?: string;
+  onBadgeClick?: () => void;
   ring?: boolean;
   className?: string;
 }
@@ -24,6 +29,7 @@ export interface ViAvatarGroupItem {
   name?: string;
   initials?: string;
   status?: AvatarStatus;
+  badge?: AvatarBadgeAction;
 }
 
 export interface ViAvatarGroupProps {
@@ -62,6 +68,23 @@ function DefaultUserGlyph() {
   );
 }
 
+function EditBadgeGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  );
+}
+
+function DeleteBadgeGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
 export function ViAvatar({
   src,
   alt,
@@ -71,6 +94,10 @@ export function ViAvatar({
   variant = 'filled',
   size = 'md',
   status = 'none',
+  badge = 'none',
+  badgeIcon,
+  badgeLabel,
+  onBadgeClick,
   ring = false,
   className = ''
 }: ViAvatarProps) {
@@ -83,6 +110,15 @@ export function ViAvatar({
   const showImage = Boolean(src && !imgFailed);
   const label = alt ?? name ?? 'Avatar';
   const resolvedInitials = deriveInitials(name, initials);
+  const hasBadge = badge !== 'none' || Boolean(badgeIcon);
+
+  const badgeGlyph = badgeIcon ?? (badge === 'delete' ? <DeleteBadgeGlyph /> : <EditBadgeGlyph />);
+  const resolvedBadgeLabel = badgeLabel ?? (badge === 'delete' ? 'Delete avatar' : 'Change avatar');
+
+  const handleBadgeClick = (e: MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    onBadgeClick?.();
+  };
 
   return (
     <span
@@ -113,11 +149,31 @@ export function ViAvatar({
         )}
       </span>
 
-      {status !== 'none' && (
-        <span
-          className={`vi-avatar-status vi-avatar-status--${status}`}
-          aria-label={status}
-        />
+      {hasBadge ? (
+        onBadgeClick ? (
+          <button
+            type="button"
+            className={`vi-avatar-badge vi-avatar-badge--${badge === 'none' ? 'edit' : badge}`}
+            aria-label={resolvedBadgeLabel}
+            onClick={handleBadgeClick}
+          >
+            {badgeGlyph}
+          </button>
+        ) : (
+          <span
+            className={`vi-avatar-badge vi-avatar-badge--${badge === 'none' ? 'edit' : badge}`}
+            aria-label={resolvedBadgeLabel}
+          >
+            {badgeGlyph}
+          </span>
+        )
+      ) : (
+        status !== 'none' && (
+          <span
+            className={`vi-avatar-status vi-avatar-status--${status}`}
+            aria-label={status}
+          />
+        )
       )}
     </span>
   );
@@ -149,6 +205,7 @@ export function ViAvatarGroup({
             name={item.name}
             initials={item.initials}
             status={item.status}
+            badge={item.badge}
             size={size}
             variant={variant}
             ring={ring}

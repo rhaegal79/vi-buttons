@@ -1,4 +1,5 @@
 import type {
+  AvatarBadgeAction,
   AvatarSize,
   AvatarStatus,
   AvatarVariant
@@ -13,6 +14,7 @@ export interface AvatarSnippetOpts {
   size: AvatarSize;
   radius: number;
   status: AvatarStatus;
+  badge: AvatarBadgeAction;
   ring: boolean;
   showOverflow: boolean;
 }
@@ -37,23 +39,37 @@ export function buildAvatarSnippet(tab: FrameworkTab, o: AvatarSnippetOpts): str
           : 'rounded-xl';
   const px = SIZE_PX[o.size];
   const imgPath = './src/assets/avatars/arsham-profile.jpg';
-  const statusAttr = o.status !== 'none' ? ` status="${o.status}"` : '';
+  const statusAttr = o.badge === 'none' && o.status !== 'none' ? ` status="${o.status}"` : '';
+  const badgeAttr = o.badge !== 'none' ? ` badge="${o.badge}"` : '';
   const ringAttr = o.ring ? ' ring' : '';
   const varAttr = o.variant !== 'filled' ? ` variant="${o.variant}"` : '';
   const szAttr = o.size !== 'md' ? ` size="${o.size}"` : '';
   const ringCls = o.ring ? ' vi-avatar--ring' : '';
   const haloHtml = '\n    <span class="vi-avatar-ring-halo" aria-hidden="true"></span>';
 
+  const indicatorHtml =
+    o.badge !== 'none'
+      ? `\n    <button type="button" class="vi-avatar-badge vi-avatar-badge--${o.badge}" aria-label="${o.badge === 'delete' ? 'Delete avatar' : 'Change avatar'}">${o.badge === 'delete' ? '×' : '✎'}</button>`
+      : o.status !== 'none'
+        ? `\n    <span class="vi-avatar-status vi-avatar-status--${o.status}" aria-label="${o.status}"></span>`
+        : '';
+
   if (tab === 'react') {
     if (o.mode === 'group') {
+      const lastExtra =
+        o.badge !== 'none'
+          ? `, badge: '${o.badge}'`
+          : o.status !== 'none'
+            ? `, status: '${o.status}'`
+            : '';
       return `import { ViAvatarGroup } from './packages/avatars';
 import arshamProfile from '${imgPath}';
 
 const MEMBERS = [
-  { id: '1', src: arshamProfile, name: 'Arsham Jaf'${o.status !== 'none' ? `, status: '${o.status}'` : ''} },
+  { id: '1', src: arshamProfile, name: 'Arsham Jaf' },
   { id: '2', initials: 'AJ', name: 'Arsham J.' },
   { id: '3', initials: 'VI', name: 'Vi System' },
-  { id: '4', initials: 'DS', name: 'Design Systems' }${o.showOverflow ? ",\n  { id: '5', initials: 'UI' },\n  { id: '6', initials: 'TC' },\n  { id: '7', initials: 'QA' },\n  { id: '8', initials: 'OK' }" : ''}
+  { id: '4', initials: 'DS', name: 'Design Systems'${lastExtra} }${o.showOverflow ? ",\n  { id: '5', initials: 'UI' },\n  { id: '6', initials: 'TC' },\n  { id: '7', initials: 'QA' },\n  { id: '8', initials: 'OK' }" : ''}
 ];
 
 export function Example() {
@@ -77,32 +93,13 @@ export function Example() {
 
 export function Example() {
   return (
-    <ViAvatar${bodyProps}${varAttr}${szAttr}${statusAttr}${ringAttr}
+    <ViAvatar${bodyProps}${varAttr}${szAttr}${statusAttr}${badgeAttr}${o.badge !== 'none' ? `\n  onBadgeClick={() => console.log('${o.badge}')}` : ''}${ringAttr}
     />
   );
 }`;
   }
 
   if (tab === 'vue') {
-    if (o.mode === 'group') {
-      return `<template>
-  <div class="vi-avatar-group vi-avatar-group--${o.size}" style="--vi-av-r: ${radiusCss}">
-    <span class="vi-avatar-group-item">
-      <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size} vi-avatar--image${ringCls}">
-        <span class="vi-avatar-ring-halo" aria-hidden="true"></span>
-        <span class="vi-avatar-media"><img class="vi-avatar-img" src="${imgPath}" alt="Arsham Jaf" /></span>
-      </span>
-    </span>
-    <span class="vi-avatar-group-item">
-      <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${ringCls}">
-        <span class="vi-avatar-ring-halo" aria-hidden="true"></span>
-        <span class="vi-avatar-initials">AJ</span>
-      </span>
-    </span>${o.showOverflow ? `\n    <span class="vi-avatar-group-item vi-avatar-overflow vi-avatar--${o.variant} vi-avatar--${o.size}"><span class="vi-avatar-initials">+4</span></span>` : ''}
-  </div>
-</template>`;
-    }
-
     const inner =
       o.mode === 'photo'
         ? `<img class="vi-avatar-img" src="${imgPath}" alt="Arsham Jaf" />`
@@ -112,7 +109,7 @@ export function Example() {
 
     return `<template>
   <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}${ringCls}" style="--vi-av-r: ${radiusCss}">${haloHtml}
-    <span class="vi-avatar-media">${inner}</span>${o.status !== 'none' ? `\n    <span class="vi-avatar-status vi-avatar-status--${o.status}" aria-label="${o.status}"></span>` : ''}
+    <span class="vi-avatar-media">${inner}</span>${indicatorHtml}
   </span>
 </template>`;
   }
@@ -133,7 +130,7 @@ export function Example() {
   template: \`
     <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}${ringCls}" style="--vi-av-r: ${radiusCss}">
       <span class="vi-avatar-ring-halo" aria-hidden="true"></span>
-      <span class="vi-avatar-media">${inner}</span>${o.status !== 'none' ? `\n      <span class="vi-avatar-status vi-avatar-status--${o.status}" aria-label="${o.status}"></span>` : ''}
+      <span class="vi-avatar-media">${inner}</span>${indicatorHtml}
     </span>
   \`
 })
@@ -151,7 +148,7 @@ export class AvatarExampleComponent {}`;
     return `<!-- Link packages/avatars/vi-avatar.css -->
 <span class="vi-avatar vi-avatar--${o.variant} vi-avatar--${o.size}${o.mode === 'photo' ? ' vi-avatar--image' : ''}${ringCls}" style="--vi-av-r: ${radiusCss}">
   <span class="vi-avatar-ring-halo" aria-hidden="true"></span>
-  <span class="vi-avatar-media">${inner}</span>${o.status !== 'none' ? `\n  <span class="vi-avatar-status vi-avatar-status--${o.status}" aria-label="${o.status}"></span>` : ''}
+  <span class="vi-avatar-media">${inner}</span>${indicatorHtml}
 </span>`;
   }
 
@@ -168,11 +165,17 @@ export class AvatarExampleComponent {}`;
           : o.status === 'busy'
             ? 'bg-red-500'
             : 'bg-zinc-500';
+    const cornerTw =
+      o.badge !== 'none'
+        ? `\n  <button type="button" class="absolute -bottom-0.5 -right-0.5 z-10 h-4.5 w-4.5 rounded-full border-2 border-white dark:border-zinc-950 ${o.badge === 'delete' ? 'bg-red-600 text-white' : 'bg-zinc-900 text-white'}" aria-label="${o.badge === 'delete' ? 'Delete avatar' : 'Change avatar'}">${o.badge === 'delete' ? '×' : '✎'}</button>`
+        : o.status !== 'none'
+          ? `\n  <span class="absolute -bottom-0.5 -right-0.5 z-10 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-zinc-950 ${dotBg}" />`
+          : '';
     return `<span class="relative inline-flex items-center justify-center ${rTw} ${surface}" style="width:${px}px;height:${px}px">
   <span class="pointer-events-none absolute -inset-1 ${rTw} border border-zinc-400 dark:border-zinc-600 transition ${o.ring ? 'opacity-100 scale-100' : 'opacity-0 scale-90'}" />
   <span class="inline-flex h-full w-full items-center justify-center overflow-hidden ${rTw}">
     ${o.mode === 'photo' ? `<img src="${imgPath}" alt="Arsham Jaf" class="h-full w-full object-cover object-top" />` : o.mode === 'initials' ? '<span class="font-medium">AJ</span>' : '<span>User</span>'}
-  </span>${o.status !== 'none' ? `\n  <span class="absolute -bottom-0.5 -right-0.5 z-10 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-zinc-950 ${dotBg}" />` : ''}
+  </span>${cornerTw}
 </span>`;
   }
 
