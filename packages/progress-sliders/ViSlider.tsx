@@ -205,10 +205,12 @@ export function ViSlider({
               aria-valuenow={rStart}
               aria-disabled={disabled || undefined}
               disabled={disabled}
-              className={`vi-slider-thumb${draggingThumb === 0 ? ' is-active' : ''}`}
+              className={`vi-slider-thumb vi-slider-thumb--start${draggingThumb === 0 ? ' is-active' : ''}`}
               style={{ left: `${startPct}%` }}
               onKeyDown={(e) => onThumbKeyDown(0, e)}
-            />
+            >
+              <span className="vi-slider-bubble" aria-hidden="true">{formatValue(rStart)}</span>
+            </button>
             <button
               type="button"
               role="slider"
@@ -219,10 +221,12 @@ export function ViSlider({
               aria-valuenow={rEnd}
               aria-disabled={disabled || undefined}
               disabled={disabled}
-              className={`vi-slider-thumb${draggingThumb === 1 ? ' is-active' : ''}`}
+              className={`vi-slider-thumb vi-slider-thumb--end${draggingThumb === 1 ? ' is-active' : ''}`}
               style={{ left: `${endPct}%` }}
               onKeyDown={(e) => onThumbKeyDown(1, e)}
-            />
+            >
+              <span className="vi-slider-bubble" aria-hidden="true">{formatValue(rEnd)}</span>
+            </button>
           </>
         ) : (
           <button
@@ -235,10 +239,12 @@ export function ViSlider({
             aria-valuenow={singleVal}
             aria-disabled={disabled || undefined}
             disabled={disabled}
-            className={`vi-slider-thumb${draggingThumb === 0 ? ' is-active' : ''}`}
+            className={`vi-slider-thumb vi-slider-thumb--end${endPct < 10 ? ' vi-slider-thumb--edge-low' : ''}${draggingThumb === 0 ? ' is-active' : ''}`}
             style={{ left: `${endPct}%` }}
             onKeyDown={(e) => onThumbKeyDown(0, e)}
-          />
+          >
+            <span className="vi-slider-bubble" aria-hidden="true">{formatValue(singleVal)}</span>
+          </button>
         )}
       </div>
 

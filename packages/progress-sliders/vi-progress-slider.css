@@ -277,30 +277,43 @@
 }
 
 /* ==========================================================================
-   Slider: Single & Dual-Thumb Range (Filled & Outline)
+   Slider: Modern Scrubber (Filled) & Capsule Rail (Outline)
+   Zero Drop Shadows • Concentric Radius • Tactile Drag Physics
    ========================================================================== */
 .vi-slider-field--sm {
-  --vi-sl-track-h: 4px;
-  --vi-sl-thumb: 14px;
+  --vi-sl-track-h: 20px;
+  --vi-sl-rail-h: 6px;
+  --vi-sl-thumb-w: 10px;
+  --vi-sl-thumb-h: 18px;
   --vi-sl-hit-h: 24px;
-  --vi-sl-bar-r: min(var(--vi-ps-radius), 2px);
-  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.6), 7px);
+  --vi-sl-grip-w: 3px;
+  --vi-sl-bar-r: min(var(--vi-ps-radius), 10px);
+  --vi-sl-rail-r: min(var(--vi-ps-radius), 3px);
+  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.5), 5px);
 }
 
 .vi-slider-field--md {
-  --vi-sl-track-h: 6px;
-  --vi-sl-thumb: 18px;
+  --vi-sl-track-h: 28px;
+  --vi-sl-rail-h: 8px;
+  --vi-sl-thumb-w: 12px;
+  --vi-sl-thumb-h: 22px;
   --vi-sl-hit-h: 28px;
-  --vi-sl-bar-r: min(var(--vi-ps-radius), 3px);
-  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.75), 9px);
+  --vi-sl-grip-w: 3px;
+  --vi-sl-bar-r: min(var(--vi-ps-radius), 14px);
+  --vi-sl-rail-r: min(var(--vi-ps-radius), 4px);
+  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.6), 6px);
 }
 
 .vi-slider-field--lg {
-  --vi-sl-track-h: 8px;
-  --vi-sl-thumb: 22px;
-  --vi-sl-hit-h: 32px;
-  --vi-sl-bar-r: min(var(--vi-ps-radius), 4px);
-  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.9), 11px);
+  --vi-sl-track-h: 36px;
+  --vi-sl-rail-h: 10px;
+  --vi-sl-thumb-w: 14px;
+  --vi-sl-thumb-h: 26px;
+  --vi-sl-hit-h: 36px;
+  --vi-sl-grip-w: 3.5px;
+  --vi-sl-bar-r: min(var(--vi-ps-radius), 18px);
+  --vi-sl-rail-r: min(var(--vi-ps-radius), 5px);
+  --vi-sl-thumb-r: min(calc(var(--vi-ps-radius) * 0.7), 7px);
 }
 
 .vi-slider-root {
@@ -323,42 +336,34 @@
   cursor: grabbing;
 }
 
-.vi-slider-track {
+/* Filled Style: Plush Modern Scrubber Bar (Apple / Linear inspired) */
+.vi-slider-field--filled .vi-slider-track {
   position: relative;
   width: 100%;
   height: var(--vi-sl-track-h);
   border-radius: var(--vi-sl-bar-r);
   background: var(--vi-ps-track);
+  overflow: hidden;
   box-shadow: inset 0 0 0 0px transparent;
+  transform: scaleY(1);
   transition:
     height var(--vi-dur-enter) var(--vi-ease),
     background-color var(--vi-dur-enter) var(--vi-ease),
-    box-shadow var(--vi-dur-enter) var(--vi-ease),
-    border-radius var(--vi-dur-enter) var(--vi-ease);
+    border-radius var(--vi-dur-enter) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
 }
 
-.vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
+.vi-slider-field--filled .vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
   background: var(--vi-ps-track-hover);
 }
 
-.vi-slider-field--outline .vi-slider-track {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--vi-ps-border-strong);
+.vi-slider-field--filled .vi-slider-root.is-dragging .vi-slider-track {
+  transform: scaleY(1.06);
+  transition-duration: var(--vi-dur-enter);
 }
 
-.vi-slider-field--outline .vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--vi-ps-border-focus);
-}
-
-.vi-slider-root[data-disabled='true'] .vi-slider-track {
+.vi-slider-field--filled .vi-slider-root[data-disabled='true'] .vi-slider-track {
   background: var(--vi-ps-track-disabled);
-  box-shadow: inset 0 0 0 0px transparent;
-}
-
-.vi-slider-field--outline .vi-slider-root[data-disabled='true'] .vi-slider-track {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--vi-ps-border-disabled);
 }
 
 .vi-slider-range {
@@ -373,6 +378,10 @@
     background-color var(--vi-dur-enter) var(--vi-ease);
 }
 
+.vi-slider-field--filled .vi-slider-range {
+  border-radius: var(--vi-sl-bar-r);
+}
+
 .vi-slider-root.is-dragging .vi-slider-range {
   transition: none;
 }
@@ -381,12 +390,34 @@
   background: var(--vi-ps-fill-disabled);
 }
 
+/* Outline Style: Architectural Precision Hairline Rail */
+.vi-slider-field--outline .vi-slider-track {
+  position: relative;
+  width: 100%;
+  height: var(--vi-sl-rail-h);
+  border-radius: var(--vi-sl-rail-r);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--vi-ps-border-strong);
+  transition:
+    height var(--vi-dur-enter) var(--vi-ease),
+    box-shadow var(--vi-dur-enter) var(--vi-ease),
+    border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-slider-field--outline .vi-slider-root:hover:not([data-disabled='true']) .vi-slider-track {
+  box-shadow: inset 0 0 0 1px var(--vi-ps-border-focus);
+}
+
+.vi-slider-field--outline .vi-slider-root[data-disabled='true'] .vi-slider-track {
+  box-shadow: inset 0 0 0 1px var(--vi-ps-border-disabled);
+}
+
 /* Optional Ticks */
 .vi-slider-ticks {
   position: relative;
   width: 100%;
   height: 6px;
-  margin-top: calc(var(--space-2, 2px) * -1);
+  margin-top: 0;
 }
 
 .vi-slider-tick {
@@ -413,25 +444,23 @@
   opacity: 0.45;
 }
 
-/* Thumb (Zero Drop Shadows, Concentric Radius) */
+/* ==========================================================================
+   Thumbs: Vertical Hairline Grip (Filled) & Tall Sculpted Capsule (Outline)
+   ========================================================================== */
 .vi-slider-thumb {
   position: absolute;
   top: 50%;
-  width: var(--vi-sl-thumb);
-  height: var(--vi-sl-thumb);
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--vi-sl-thumb-r);
-  background: var(--vi-ps-thumb-bg);
-  box-shadow: inset 0 0 0 0px transparent;
-  transform: translate(-50%, -50%) scale(1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: grab;
   outline: none;
   z-index: 2;
+  background: transparent;
+  transform: translate(-50%, -50%);
   transition:
     left var(--vi-dur-enter) var(--vi-ease),
     width var(--vi-dur-enter) var(--vi-ease),
@@ -442,25 +471,103 @@
     transform var(--vi-dur-exit) var(--vi-ease);
 }
 
-.vi-slider-thumb::after {
-  content: '';
-  width: 34%;
-  height: 34%;
-  border-radius: min(calc(var(--vi-sl-thumb-r) * 0.5), 4px);
-  background: var(--vi-ps-thumb-core);
-  opacity: 0;
-  transform: scale(0.5);
-  transition:
-    opacity var(--vi-dur-exit) var(--vi-ease),
-    transform var(--vi-dur-exit) var(--vi-ease),
-    background-color var(--vi-dur-enter) var(--vi-ease),
-    border-radius var(--vi-dur-enter) var(--vi-ease);
+/* Invisible generous hit area for Filled thumb */
+.vi-slider-field--filled .vi-slider-thumb {
+  width: 22px;
+  height: var(--vi-sl-track-h);
+  border-radius: var(--vi-sl-bar-r);
+  background: transparent;
 }
 
-.vi-slider-thumb:hover:not([aria-disabled='true']),
-.vi-slider-thumb.is-active {
-  transform: translate(-50%, -50%) scale(1.1);
+/* Sleek vertical notch grip bar inside the right/left edge of the active fill */
+.vi-slider-field--filled .vi-slider-thumb::after {
+  content: '';
+  width: var(--vi-sl-grip-w);
+  height: 46%;
+  border-radius: 9999px;
+  background: var(--vi-ps-thumb-core);
+  opacity: 0.72;
+  transform: translateX(var(--vi-sl-grip-shift, -6px)) scaleX(1) scaleY(1);
+  transition:
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-enter) var(--vi-ease),
+    background-color var(--vi-dur-enter) var(--vi-ease);
+}
+
+.vi-slider-field--filled .vi-slider-thumb--start::after {
+  --vi-sl-grip-shift: 6px;
+}
+
+.vi-slider-field--filled .vi-slider-thumb--end::after {
+  --vi-sl-grip-shift: -6px;
+}
+
+.vi-slider-field--filled .vi-slider-thumb--edge-low::after {
+  background: var(--vi-ps-text-muted);
+  --vi-sl-grip-shift: 6px;
+}
+
+.vi-slider-field--filled .vi-slider-thumb:hover:not([aria-disabled='true'])::after,
+.vi-slider-field--filled .vi-slider-thumb.is-active::after {
+  opacity: 1;
+  transform: translateX(var(--vi-sl-grip-shift, -6px)) scaleX(1.3) scaleY(1.12);
+}
+
+.vi-slider-field--filled .vi-slider-thumb:focus-visible::after {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--vi-ps-border-focus);
+}
+
+.vi-slider-field--filled .vi-slider-thumb[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.vi-slider-field--filled .vi-slider-thumb[aria-disabled='true']::after {
+  opacity: 0.4;
+}
+
+/* Outline Style: Tall Crisp Vertical Capsule Thumb (No Dated Ball!) */
+.vi-slider-field--outline .vi-slider-thumb {
+  width: var(--vi-sl-thumb-w);
+  height: var(--vi-sl-thumb-h);
+  border-radius: var(--vi-sl-thumb-r);
+  background: var(--vi-ps-thumb-outline-bg);
+  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-default);
+}
+
+.vi-slider-field--outline .vi-slider-thumb::after {
+  content: '';
+  width: 2px;
+  height: 44%;
+  border-radius: 9999px;
+  background: var(--vi-ps-fill-default);
+  opacity: 0.35;
+  transition: opacity var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-slider-field--outline .vi-slider-thumb:hover:not([aria-disabled='true']),
+.vi-slider-field--outline .vi-slider-thumb.is-active {
+  transform: translate(-50%, -50%) scale(1.08);
   transition-duration: var(--vi-dur-enter);
+}
+
+.vi-slider-field--outline .vi-slider-thumb:hover:not([aria-disabled='true'])::after,
+.vi-slider-field--outline .vi-slider-thumb.is-active::after {
+  opacity: 0.9;
+}
+
+.vi-slider-field--outline .vi-slider-thumb:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-default), 0 0 0 2px var(--vi-ps-border-focus);
+}
+
+.vi-slider-field--outline .vi-slider-thumb[aria-disabled='true'] {
+  background: var(--vi-ps-thumb-outline-bg);
+  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-disabled);
+  cursor: not-allowed;
+}
+
+.vi-slider-field--outline .vi-slider-thumb[aria-disabled='true']::after {
+  background: var(--vi-ps-fill-disabled);
 }
 
 .vi-slider-thumb.is-active {
@@ -474,45 +581,32 @@
     box-shadow var(--vi-dur-exit) var(--vi-ease);
 }
 
-.vi-slider-thumb:focus-visible {
-  box-shadow: 0 0 0 2px var(--vi-ps-border-focus);
-}
-
-/* Filled Thumb: Solid brand knob with crisp subtle inset core on hover/drag */
-.vi-slider-field--filled .vi-slider-thumb:hover:not([aria-disabled='true'])::after,
-.vi-slider-field--filled .vi-slider-thumb.is-active::after {
-  opacity: 0.9;
-  transform: scale(1);
-}
-
-/* Outline Thumb: Hollow crisp stroke ring + inner core */
-.vi-slider-field--outline .vi-slider-thumb {
-  background: var(--vi-ps-thumb-outline-bg);
-  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-default);
-}
-
-.vi-slider-field--outline .vi-slider-thumb::after {
+/* Live Floating Value Readout Pill (appears only while scrubbing) */
+.vi-slider-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(3px) scale(0.94);
+  padding: 4px 8px;
+  border-radius: 9999px;
   background: var(--vi-ps-fill-default);
+  color: var(--vi-ps-thumb-core);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease);
+}
+
+.vi-slider-thumb.is-active .vi-slider-bubble {
   opacity: 1;
-  transform: scale(1);
-}
-
-.vi-slider-field--outline .vi-slider-thumb:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-default), 0 0 0 2px var(--vi-ps-border-focus);
-}
-
-.vi-slider-thumb[aria-disabled='true'] {
-  background: var(--vi-ps-fill-disabled);
-  cursor: not-allowed;
-}
-
-.vi-slider-field--outline .vi-slider-thumb[aria-disabled='true'] {
-  background: var(--vi-ps-thumb-outline-bg);
-  box-shadow: inset 0 0 0 2px var(--vi-ps-fill-disabled);
-}
-
-.vi-slider-field--outline .vi-slider-thumb[aria-disabled='true']::after {
-  background: var(--vi-ps-fill-disabled);
+  transform: translateX(-50%) translateY(0) scale(1);
+  transition-duration: var(--vi-dur-enter);
 }
 
 @media (prefers-reduced-motion: reduce) {

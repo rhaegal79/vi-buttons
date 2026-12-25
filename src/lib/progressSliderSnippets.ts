@@ -247,15 +247,24 @@ export class SliderExampleComponent {
   }
 
   if (tab === 'tailwind') {
-    const hCls = o.sliderSize === 'sm' ? 'h-1' : o.sliderSize === 'lg' ? 'h-2' : 'h-1.5';
-    const thumbCls = o.sliderSize === 'sm' ? 'h-3.5 w-3.5' : o.sliderSize === 'lg' ? 'h-[22px] w-[22px]' : 'h-[18px] w-[18px]';
-    const trackBg = o.sliderStyle === 'outline' ? 'ring-1 ring-inset ring-zinc-500 bg-transparent' : 'bg-zinc-200 dark:bg-zinc-800';
+    const hCls =
+      o.sliderStyle === 'outline'
+        ? o.sliderSize === 'sm' ? 'h-1.5' : o.sliderSize === 'lg' ? 'h-2.5' : 'h-2'
+        : o.sliderSize === 'sm' ? 'h-5' : o.sliderSize === 'lg' ? 'h-9' : 'h-7';
+    const trackBg =
+      o.sliderStyle === 'outline'
+        ? 'ring-1 ring-inset ring-zinc-500 bg-transparent'
+        : 'bg-zinc-200 dark:bg-zinc-800 overflow-hidden';
+    const thumbCls =
+      o.sliderStyle === 'outline'
+        ? o.sliderSize === 'sm' ? 'h-[18px] w-2.5' : o.sliderSize === 'lg' ? 'h-[26px] w-3.5' : 'h-[22px] w-3'
+        : 'h-3 w-[3px]';
     return `<div class="flex flex-col gap-2 w-full">
-  <div class="relative flex items-center h-7">
+  <div class="relative flex items-center h-9">
     <div class="relative w-full ${hCls} ${rTw} ${trackBg}">
       <div class="absolute inset-y-0 ${rTw} bg-zinc-950 dark:bg-zinc-50" style="left: ${isRange ? o.sliderRange[0] : 0}%; width: ${isRange ? o.sliderRange[1] - o.sliderRange[0] : o.sliderValue}%" />
     </div>
-    <button type="button" role="slider" class="absolute -translate-x-1/2 ${thumbCls} ${rTw} ${o.sliderStyle === 'outline' ? 'bg-white dark:bg-zinc-950 ring-2 ring-inset ring-zinc-950 dark:ring-zinc-50' : 'bg-zinc-950 dark:bg-zinc-50'}" style="left: ${isRange ? o.sliderRange[1] : o.sliderValue}%" />
+    <button type="button" role="slider" class="absolute ${o.sliderStyle === 'outline' ? `-translate-x-1/2 ${thumbCls} ${rTw} bg-white dark:bg-zinc-950 ring-2 ring-inset ring-zinc-950 dark:ring-zinc-50` : `-translate-x-2.5 ${thumbCls} rounded-full bg-white/80 dark:bg-zinc-950/80`}" style="left: ${isRange ? o.sliderRange[1] : o.sliderValue}%" />
   </div>
 </div>`;
   }
