@@ -156,7 +156,6 @@ export function RadiusControl({
   disabled?: boolean;
 }) {
   const stepIdx = getRadiusStepIndex(radius);
-  const currentStep = RADIUS_STEPS[stepIdx];
 
   return (
     <div className="ctrl-row ctrl-row--radius">
@@ -184,8 +183,6 @@ export function RadiusControl({
             aria-label="Border radius"
           />
         </div>
-
-        <span className="radius-readout">{currentStep.shortLabel}</span>
 
         <button
           type="button"

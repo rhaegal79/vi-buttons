@@ -1621,17 +1621,6 @@ body {
   --vi-ps-track-hover: #d1d1d9;
 }
 
-.radius-readout {
-  min-width: 32px;
-  text-align: center;
-  font-size: 11.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
-  flex-shrink: 0;
-  padding: 0 2px;
-}
-
 .squircle-trigger {
   height: 30px;
   padding: 0 11px;
@@ -1647,7 +1636,7 @@ body {
   gap: 5px;
   flex-shrink: 0;
   cursor: pointer;
-  corner-shape: squircle;
+  corner-shape: round;
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),
     color var(--vi-dur-exit) var(--vi-ease),
