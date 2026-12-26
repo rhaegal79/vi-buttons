@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ViInput,
@@ -20,8 +20,7 @@ import {
   HandleCyclePill,
   HandleTogglePill,
   HandlesToggle,
-  RADIUS_PRESETS,
-  RadiusGlyph,
+  RADIUS_STEPS, applySquircleToSnippet, radiusStageStyle, RadiusControl,
   RadiusHandleIcon,
   SizeHandleContent,
   StrokeIcon,
@@ -66,6 +65,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const [variant, setVariant] = useState<InputStyle>('outline');
   const [size, setSize] = useState<InputSize>('md');
   const [radius, setRadius] = useState<number>(9999);
+  const [squircle, setSquircle] = useState(false);
   const [showLabel, setShowLabel] = useState(true);
   const [showIcon, setShowIcon] = useState(true);
   const [otpMasked, setOtpMasked] = useState(false);
@@ -96,8 +96,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const isOtp = kind === 'otp';
 
   const code = useMemo(
-    () =>
-      buildInputSnippet(codeTab, {
+    () => applySquircleToSnippet(buildInputSnippet(codeTab, {
         kind,
         variant,
         size,
@@ -107,8 +106,8 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
         masked: otpMasked,
         disabled,
         radius
-      }),
-    [codeTab, kind, variant, size, status, showLabel, showIcon, otpMasked, disabled, radius]
+      }), codeTab, squircle),
+    [codeTab, kind, variant, size, status, showLabel, showIcon, otpMasked, disabled, radius, squircle]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -139,20 +138,18 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const onRadiusDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const idx = RADIUS_PRESETS.findIndex((r) => r.value === radius);
+    const idx = RADIUS_STEPS.findIndex((r) => r.value === radius);
     dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 3 : idx };
   };
   const onRadiusMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragOrigin.current) return;
     const delta = e.clientX - dragOrigin.current.x + (e.clientY - dragOrigin.current.y);
-    const idx = Math.max(0, Math.min(RADIUS_PRESETS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 22)));
-    if (RADIUS_PRESETS[idx].value !== radius) setRadius(RADIUS_PRESETS[idx].value);
+    const idx = Math.max(0, Math.min(RADIUS_STEPS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 16)));
+    if (RADIUS_STEPS[idx].value !== radius) setRadius(RADIUS_STEPS[idx].value);
   };
   const onDragEnd = () => {
     dragOrigin.current = null;
   };
-
-  const visualRadius = radius === 9999 ? 24 : radius;
   const iconSize = size === 'sm' ? 14 : 16;
   const leadPath = kind === 'search' ? SEARCH_PATH : kind === 'password' ? LOCK_PATH : MAIL_PATH;
 
@@ -206,12 +203,8 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
         <motion.div className="sandbox-col" variants={PAGE_CONTAINER}>
           <div
             className="sandbox-stage"
-            style={
-              {
-                '--vi-radius-default': `${visualRadius}px`,
-                '--radius-default': `${visualRadius}px`
-              } as CSSProperties
-            }
+            data-squircle={squircle ? 'true' : undefined}
+            style={radiusStageStyle(radius, squircle, 48)}
           >
             <motion.div
               className={`manip-frame manip-frame--fluid input-stage-frame${isOtp ? ' input-stage-frame--otp' : ''}`}
@@ -250,7 +243,7 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
                   >
-                    <RadiusHandleIcon />
+                    <RadiusHandleIcon radius={radius} squircle={squircle} />
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -508,22 +501,12 @@ export function InputsBody({ onNotify }: { onNotify: (msg: string) => void }) {
               />
             </div>
 
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="input-radius"
-                ariaLabel="Corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
+            <RadiusControl
+              radius={radius}
+              onRadiusChange={setRadius}
+              squircle={squircle}
+              onSquircleChange={setSquircle}
+            />
           </motion.div>
         </motion.div>
 

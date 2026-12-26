@@ -1,5 +1,7 @@
+import type { CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ViScrollArea } from '../../packages/scroll-fields';
+import { ViSlider } from '../../packages/progress-sliders';
 import { VI_DURATION_ENTER, VI_DURATION_EXIT, VI_EASE, VI_STAGGER } from '../../packages/motion';
 import type { FrameworkTab } from '../lib/snippets';
 
@@ -12,29 +14,203 @@ export const CODE_TABS: { value: FrameworkTab; label: string }[] = [
   { value: 'framer', label: 'Framer' }
 ];
 
-export const RADIUS_PRESETS = [
-  { label: 'Sharp (0px)', value: 0 },
-  { label: 'Default (8px)', value: 8 },
-  { label: 'Soft (12px)', value: 12 },
-  { label: 'Pill (Full)', value: 9999 }
-];
+export const RADIUS_STEPS = [
+  { label: 'None (0px)', shortLabel: '0px', token: 'radius/0', value: 0, glyphR: 0 },
+  { label: '2px', shortLabel: '2px', token: 'radius/2', value: 2, glyphR: 1.5 },
+  { label: 'XS (4px)', shortLabel: '4px', token: 'radius/xs', value: 4, glyphR: 2.6 },
+  { label: '6px', shortLabel: '6px', token: 'radius/6', value: 6, glyphR: 3.6 },
+  { label: 'SM (8px)', shortLabel: '8px', token: 'radius/sm', value: 8, glyphR: 4.6 },
+  { label: '10px', shortLabel: '10px', token: 'radius/10', value: 10, glyphR: 5.5 },
+  { label: 'MD (12px)', shortLabel: '12px', token: 'radius/md', value: 12, glyphR: 6.4 },
+  { label: 'LG (16px)', shortLabel: '16px', token: 'radius/lg', value: 16, glyphR: 7.4 },
+  { label: '2XL (20px)', shortLabel: '20px', token: 'radius/2xl', value: 20, glyphR: 8.4 },
+  { label: '3XL (24px)', shortLabel: '24px', token: 'radius/3xl', value: 24, glyphR: 9.3 },
+  { label: '4XL (32px)', shortLabel: '32px', token: 'radius/4xl', value: 32, glyphR: 10.3 },
+  { label: '5XL (48px)', shortLabel: '48px', token: 'radius/5xl', value: 48, glyphR: 11.2 },
+  { label: 'Full (Pill)', shortLabel: 'Full', token: 'radius/full', value: 9999, glyphR: 12 }
+] as const;
 
-export function RadiusGlyph({ value }: { value: number }) {
-  const common = {
-    width: 16,
-    height: 16,
-    viewBox: '0 0 20 20',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 1.7,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true
-  };
-  if (value === 0) return <svg {...common}><path d="M4 16V4h12" /></svg>;
-  if (value === 8) return <svg {...common}><path d="M4 16V8a4 4 0 0 1 4-4h8" /></svg>;
-  if (value === 12) return <svg {...common}><path d="M4 16v-3a9 9 0 0 1 9-9h3" /></svg>;
-  return <svg {...common}><rect x="3" y="6" width="14" height="8" rx="4" /></svg>;
+export const RADIUS_PRESETS = RADIUS_STEPS;
+
+export function getRadiusStepIndex(radius: number): number {
+  const exact = RADIUS_STEPS.findIndex((s) => s.value === radius);
+  if (exact >= 0) return exact;
+  let bestIdx = 4;
+  let bestDiff = Infinity;
+  for (let i = 0; i < RADIUS_STEPS.length; i++) {
+    const diff = Math.abs(RADIUS_STEPS[i].value - radius);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
+}
+
+/** Fixed-topology Lamé superellipse corner arc (|x|^n + |y|^n = r^n: n=2 circular, n=4 squircle) */
+export function buildCornerPath(r: number, squircle: boolean): string {
+  const p = squircle ? 0.5 : 1;
+  const segments = 16;
+  const pts: string[] = [];
+  for (let k = 0; k <= segments; k++) {
+    const t = (k / segments) * (Math.PI / 2);
+    const x = 4 + r * (1 - Math.pow(Math.cos(t), p));
+    const y = 4 + r * (1 - Math.pow(Math.sin(t), p));
+    pts.push(`L ${x.toFixed(2)} ${y.toFixed(2)}`);
+  }
+  return `M 4 16 ${pts.join(' ')} L 16 4`;
+}
+
+export function MorphingRadiusIcon({
+  radius,
+  squircle = false,
+  size = 18
+}: {
+  radius: number;
+  squircle?: boolean;
+  size?: number;
+}) {
+  const step = RADIUS_STEPS[getRadiusStepIndex(radius)];
+  const d = buildCornerPath(step.glyphR, squircle);
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <motion.path
+        d={d}
+        animate={{ d }}
+        transition={{ duration: VI_DURATION_ENTER, ease: VI_EASE }}
+      />
+    </svg>
+  );
+}
+
+export function RadiusGlyph({ value, squircle = false }: { value: number; squircle?: boolean }) {
+  return <MorphingRadiusIcon radius={value} squircle={squircle} size={16} />;
+}
+
+export function SquircleGlyph({ size = 13 }: { size?: number }) {
+  // Closed Lamé quartic superellipse (|x|^4 + |y|^4 = r^4)
+  const pts: string[] = [];
+  const total = 24;
+  for (let i = 0; i < total; i++) {
+    const a = (i / total) * Math.PI * 2;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const x = 10 + Math.sign(c) * Math.pow(Math.abs(c), 0.5) * 6.8;
+    const y = 10 + Math.sign(s) * Math.pow(Math.abs(s), 0.5) * 6.8;
+    pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`);
+  }
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={`${pts.join(' ')} Z`} />
+    </svg>
+  );
+}
+
+export function radiusStageStyle(radius: number, squircle: boolean, fullClampPx?: number): CSSProperties {
+  const val = radius === 9999 ? (fullClampPx ? `${fullClampPx}px` : '9999px') : `${radius}px`;
+  return {
+    '--vi-radius-default': val,
+    '--radius-default': val,
+    '--vi-corner-shape': squircle ? 'squircle' : 'round'
+  } as CSSProperties;
+}
+
+export function applySquircleToSnippet(code: string, tab: FrameworkTab, squircle: boolean): string {
+  if (!squircle) return code;
+  if (tab === 'vanilla' || tab === 'vue') {
+    return `<!-- Set --vi-corner-shape: squircle (CSS corner-shape: squircle · Lamé n=4: |x|⁴ + |y|⁴ = r⁴) -->\n${code}`;
+  }
+  return `// Set --vi-corner-shape: squircle (CSS corner-shape: squircle · Lamé n=4: |x|⁴ + |y|⁴ = r⁴)\n${code}`;
+}
+
+export function RadiusControl({
+  radius,
+  onRadiusChange,
+  squircle,
+  onSquircleChange,
+  disabled = false
+}: {
+  radius: number;
+  onRadiusChange: (next: number) => void;
+  squircle: boolean;
+  onSquircleChange: (next: boolean) => void;
+  disabled?: boolean;
+}) {
+  const stepIdx = getRadiusStepIndex(radius);
+  const currentStep = RADIUS_STEPS[stepIdx];
+  const badgeR = Math.min(radius === 9999 ? 10 : radius, 10);
+
+  return (
+    <div className="ctrl-row ctrl-row--radius">
+      <span className="ctrl-label">Radius</span>
+      <div className="radius-ctrl-wrap">
+        <span
+          className="radius-morph-badge"
+          aria-hidden="true"
+          style={
+            {
+              borderRadius: `${badgeR}px`,
+              '--vi-corner-shape': squircle ? 'squircle' : 'round'
+            } as CSSProperties
+          }
+        >
+          <MorphingRadiusIcon radius={radius} squircle={squircle} size={16} />
+        </span>
+
+        <div className="radius-slider-slot">
+          <ViSlider
+            variant="filled"
+            size="md"
+            min={0}
+            max={RADIUS_STEPS.length - 1}
+            step={1}
+            value={stepIdx}
+            onChange={(idx) => {
+              const step = RADIUS_STEPS[idx];
+              if (step) onRadiusChange(step.value);
+            }}
+            showValue={false}
+            formatValue={(idx) => RADIUS_STEPS[idx]?.shortLabel ?? ''}
+            disabled={disabled}
+            aria-label="Border radius"
+          />
+        </div>
+
+        <span className="radius-readout">{currentStep.shortLabel}</span>
+
+        <button
+          type="button"
+          className={`squircle-trigger${squircle ? ' active' : ''}`}
+          aria-pressed={squircle}
+          disabled={disabled}
+          title="Toggle Lamé quartic squircle (|x|⁴ + |y|⁴ = r⁴ · CSS corner-shape: squircle)"
+          onClick={() => onSquircleChange(!squircle)}
+        >
+          <SquircleGlyph size={12} />
+          <span>Squircle</span>
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export const StrokeIcon = ({ path, size = 14 }: { path: string; size?: number }) => (
@@ -149,7 +325,10 @@ export function CopyCodeButton({ copied, label, onCopy }: { copied: boolean; lab
   );
 }
 
-export function RadiusHandleIcon() {
+export function RadiusHandleIcon({ radius, squircle = false }: { radius?: number; squircle?: boolean } = {}) {
+  if (radius !== undefined) {
+    return <MorphingRadiusIcon radius={radius} squircle={squircle} size={13} />;
+  }
   return (
     <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 16v-3a9 9 0 0 1 9-9h3" />

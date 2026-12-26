@@ -134,6 +134,7 @@
   overflow: hidden;
   background: var(--vi-ps-track);
   border-radius: var(--vi-ps-bar-r, 9999px);
+  corner-shape: var(--vi-corner-shape, round);
   transition:
     height var(--vi-dur-enter) var(--vi-ease),
     border-radius var(--vi-dur-enter) var(--vi-ease),
@@ -144,6 +145,7 @@
   height: 100%;
   background: var(--vi-ps-accent);
   border-radius: inherit;
+  corner-shape: var(--vi-corner-shape, round);
   transform-origin: left center;
   transition:
     width var(--vi-dur-enter) var(--vi-ease),
@@ -178,6 +180,7 @@
   position: relative;
   height: var(--vi-ps-track-h);
   border-radius: var(--vi-ps-bar-r, 9999px);
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-ps-track);
   overflow: hidden;
   transition:
@@ -190,6 +193,7 @@
   height: 100%;
   background: var(--vi-ps-accent);
   border-radius: inherit;
+  corner-shape: var(--vi-corner-shape, round);
   transition:
     width var(--vi-dur-enter) var(--vi-ease),
     opacity var(--vi-dur-enter) var(--vi-ease),
@@ -336,6 +340,7 @@
   width: 100%;
   height: var(--vi-sl-track-h);
   border-radius: var(--vi-sl-bar-r);
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-ps-track);
   box-shadow: inset 0 0 0 0px transparent;
   transform: scaleY(1);
@@ -380,6 +385,7 @@
   position: absolute;
   inset: var(--vi-sl-pad);
   border-radius: var(--vi-sl-inner-r);
+  corner-shape: var(--vi-corner-shape, round);
   overflow: hidden;
   transition:
     inset var(--vi-dur-enter) var(--vi-ease),
@@ -392,6 +398,7 @@
   top: 0;
   bottom: 0;
   border-radius: var(--vi-sl-inner-r);
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-ps-fill-default);
   display: flex;
   align-items: center;

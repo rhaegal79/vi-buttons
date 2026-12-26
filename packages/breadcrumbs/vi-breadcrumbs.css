@@ -71,6 +71,7 @@
   left: 0;
   top: 0;
   border-radius: var(--vi-bc-radius);
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-bc-bg-tertiary);
   pointer-events: none;
   z-index: 0;
@@ -80,11 +81,13 @@
 
 .vi-bc-list--contained .vi-bc-drag-pill {
   border-radius: max(0px, calc(var(--vi-bc-radius) - var(--space-4, 4px)));
+  corner-shape: var(--vi-corner-shape, round);
 }
 
 .vi-bc-list--contained {
   padding: var(--space-4, 4px);
   border-radius: var(--vi-bc-radius);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid var(--vi-bc-border-default);
   background: var(--vi-bc-bg-surface);
 }
@@ -114,6 +117,7 @@
   outline: none;
   white-space: nowrap;
   border-radius: var(--vi-bc-radius);
+  corner-shape: var(--vi-corner-shape, round);
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),
     color var(--vi-dur-exit) var(--vi-ease),
@@ -124,6 +128,7 @@
 
 .vi-bc-list--contained .vi-bc-item {
   border-radius: max(0px, calc(var(--vi-bc-radius) - var(--space-4, 4px)));
+  corner-shape: var(--vi-corner-shape, round);
 }
 
 /* Sizes (Hug + Even Number Distance Tokens) */
@@ -220,6 +225,7 @@
   min-width: 184px;
   padding: var(--space-4, 4px);
   border-radius: var(--vi-bc-menu-r);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid var(--vi-bc-border-default);
   background: var(--vi-bc-bg-surface);
   box-shadow: none;
@@ -236,6 +242,7 @@
   padding: var(--space-6, 6px) var(--space-10, 10px);
   border: 0;
   border-radius: max(0px, calc(var(--vi-bc-menu-r) - var(--space-4, 4px)));
+  corner-shape: var(--vi-corner-shape, round);
   background: transparent;
   color: var(--vi-bc-text-primary);
   font-family: inherit;

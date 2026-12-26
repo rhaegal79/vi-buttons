@@ -55,6 +55,7 @@
   width: var(--vi-av-size);
   height: var(--vi-av-size);
   border-radius: var(--vi-av-r);
+  corner-shape: var(--vi-corner-shape, round);
   box-sizing: border-box;
   flex-shrink: 0;
   user-select: none;
@@ -97,6 +98,7 @@
   width: 100%;
   height: 100%;
   border-radius: inherit;
+  corner-shape: var(--vi-corner-shape, round);
   overflow: hidden;
   display: inline-flex;
   align-items: center;
@@ -133,6 +135,7 @@
   position: absolute;
   inset: -4px;
   border-radius: min(9999px, calc(var(--vi-av-r) + 4px));
+  corner-shape: var(--vi-corner-shape, round);
   border: 1.5px solid var(--vi-av-ring-border);
   background: transparent;
   pointer-events: none;
@@ -150,12 +153,14 @@
 .vi-avatar--xs .vi-avatar-ring-halo {
   inset: -3px;
   border-radius: min(9999px, calc(var(--vi-av-r) + 3px));
+  corner-shape: var(--vi-corner-shape, round);
 }
 
 .vi-avatar--lg .vi-avatar-ring-halo,
 .vi-avatar--xl .vi-avatar-ring-halo {
   inset: -4.5px;
   border-radius: min(9999px, calc(var(--vi-av-r) + 4.5px));
+  corner-shape: var(--vi-corner-shape, round);
 }
 
 .vi-avatar--ring .vi-avatar-ring-halo {
@@ -209,6 +214,7 @@
   height: 18px;
   padding: 0;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   border: 2px solid var(--vi-av-cutout);
   box-sizing: content-box;
   box-shadow: none;
@@ -300,6 +306,7 @@ button.vi-avatar-badge:active {
   align-items: center;
   justify-content: center;
   border-radius: var(--vi-av-r);
+  corner-shape: var(--vi-corner-shape, round);
   box-shadow: none;
   margin-left: var(--vi-av-overlap);
   transition:
@@ -349,6 +356,7 @@ button.vi-avatar-badge:active {
   width: var(--vi-av-size);
   height: var(--vi-av-size);
   border-radius: var(--vi-av-r);
+  corner-shape: var(--vi-corner-shape, round);
   font-size: var(--vi-av-font);
   font-weight: 500;
   color: var(--vi-av-fg);

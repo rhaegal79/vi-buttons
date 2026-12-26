@@ -143,6 +143,7 @@
   white-space: nowrap;
   border: 1px solid transparent;
   border-radius: var(--vi-badge-radius);
+  corner-shape: var(--vi-corner-shape, round);
   color: var(--b-text);
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),
@@ -225,6 +226,7 @@
   padding: 1px;
   border: 0;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   background: transparent;
   color: inherit;
   opacity: 0.6;
@@ -260,6 +262,7 @@
   padding: var(--vi-bgp-pad) var(--space-10, 10px) var(--vi-bgp-pad) var(--vi-bgp-pad);
   border: 1px solid transparent;
   border-radius: var(--vi-bgp-radius);
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--b-subtle);
   color: var(--b-text);
   font-family: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;

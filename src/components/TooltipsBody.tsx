@@ -18,8 +18,7 @@ import {
   HandleCyclePill,
   HandleTogglePill,
   HandlesToggle,
-  RADIUS_PRESETS,
-  RadiusGlyph,
+  RADIUS_STEPS, applySquircleToSnippet, radiusStageStyle, RadiusControl,
   RadiusHandleIcon,
   SizeHandleContent,
   StrokeIcon,
@@ -66,6 +65,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
   const [placement, setPlacement] = useState<TooltipPlacement>('top');
   const [size, setSize] = useState<TooltipSize>('md');
   const [radius, setRadius] = useState<number>(12);
+  const [squircle, setSquircle] = useState(false);
   const [indicator, setIndicator] = useState(true);
   const [showIcon, setShowIcon] = useState(false);
   const [rich, setRich] = useState(false);
@@ -87,8 +87,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
   );
 
   const code = useMemo(
-    () =>
-      buildTooltipSnippet(codeTab, {
+    () => applySquircleToSnippet(buildTooltipSnippet(codeTab, {
         variant,
         size,
         placement,
@@ -97,8 +96,8 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
         rich,
         pinned,
         radius
-      }),
-    [codeTab, variant, size, placement, indicator, showIcon, rich, pinned, radius]
+      }), codeTab, squircle),
+    [codeTab, variant, size, placement, indicator, showIcon, rich, pinned, radius, squircle]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -125,20 +124,18 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
   const onRadiusDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const idx = RADIUS_PRESETS.findIndex((r) => r.value === radius);
+    const idx = RADIUS_STEPS.findIndex((r) => r.value === radius);
     dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 3 : idx };
   };
   const onRadiusMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragOrigin.current) return;
     const delta = e.clientX - dragOrigin.current.x + (e.clientY - dragOrigin.current.y);
-    const idx = Math.max(0, Math.min(RADIUS_PRESETS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 22)));
-    if (RADIUS_PRESETS[idx].value !== radius) setRadius(RADIUS_PRESETS[idx].value);
+    const idx = Math.max(0, Math.min(RADIUS_STEPS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 16)));
+    if (RADIUS_STEPS[idx].value !== radius) setRadius(RADIUS_STEPS[idx].value);
   };
   const onDragEnd = () => {
     dragOrigin.current = null;
   };
-
-  const visualRadius = radius === 9999 ? '9999px' : `${radius}px`;
   const iconPx = size === 'sm' ? 12 : size === 'lg' ? 14 : 13;
 
   // Directional clearance padding so Handles never collide with the pinned tooltip
@@ -173,12 +170,8 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
         <motion.div className="sandbox-col sandbox-col--dropdown" variants={PAGE_CONTAINER}>
           <div
             className="sandbox-stage sandbox-stage--dropdown"
-            style={
-              {
-                '--vi-radius-default': visualRadius,
-                '--radius-default': visualRadius
-              } as CSSProperties
-            }
+            data-squircle={squircle ? 'true' : undefined}
+            style={radiusStageStyle(radius, squircle)}
           >
             <motion.div className="manip-frame" style={frameClearance} variants={PAGE_CONTENT}>
               <AnimatePresence>
@@ -212,7 +205,7 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
                   >
-                    <RadiusHandleIcon />
+                    <RadiusHandleIcon radius={radius} squircle={squircle} />
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -408,22 +401,12 @@ export function TooltipsBody({ onNotify }: { onNotify: (msg: string) => void }) 
               />
             </div>
 
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="tt-radius"
-                ariaLabel="Corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
+            <RadiusControl
+              radius={radius}
+              onRadiusChange={setRadius}
+              squircle={squircle}
+              onSquircleChange={setSquircle}
+            />
           </motion.div>
         </motion.div>
 

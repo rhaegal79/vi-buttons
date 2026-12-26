@@ -35,6 +35,7 @@
   border: 0;
   padding: var(--vi-tg-pad);
   border-radius: var(--vi-tg-radius);
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-tg-bg-tertiary);
   cursor: pointer;
   outline: none;
@@ -103,6 +104,7 @@
 .vi-toggle-thumb {
   display: block;
   border-radius: clamp(0px, calc(var(--vi-tg-radius) - var(--vi-tg-pad, 2px)), 9999px);
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-tg-thumb-off);
   box-sizing: border-box;
   pointer-events: none;

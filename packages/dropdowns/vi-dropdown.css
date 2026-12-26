@@ -82,6 +82,7 @@
   max-width: 280px;
   box-sizing: border-box;
   border-radius: var(--vi-dd-trigger-radius);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid transparent;
   font-family: inherit;
   font-weight: 500;
@@ -192,6 +193,7 @@
   box-sizing: border-box;
   padding: var(--vi-dd-pad);
   border-radius: var(--vi-dd-panel-radius);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid var(--vi-dd-border-default);
   background: var(--vi-dd-bg-surface);
   box-shadow: none;
@@ -226,6 +228,7 @@
   right: var(--vi-dd-pad);
   top: 0;
   border-radius: var(--vi-dd-item-radius);
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-dd-bg-tertiary);
   pointer-events: none;
   z-index: 0;
@@ -257,6 +260,7 @@
   margin: var(--space-2, 2px) var(--space-2, 2px) 0;
   padding: var(--space-6, 6px) var(--space-8, 8px);
   border-radius: max(0px, calc(var(--vi-dd-item-radius) - 2px));
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-dd-bg-tertiary);
   color: var(--vi-dd-icon-muted);
 }
@@ -336,6 +340,7 @@
   gap: var(--space-8, 8px);
   border: 0;
   border-radius: var(--vi-dd-item-radius);
+  corner-shape: var(--vi-corner-shape, round);
   background: transparent;
   color: var(--vi-dd-text-primary);
   font-family: inherit;
@@ -458,10 +463,12 @@
 
 .vi-dd-radio {
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
 }
 
 .vi-dd-cb {
   border-radius: 5px;
+  corner-shape: var(--vi-corner-shape, round);
   padding: 2px;
 }
 
@@ -476,6 +483,7 @@
   width: 6px;
   height: 6px;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-dd-icon-on-brand);
 }
 
@@ -483,6 +491,7 @@
   width: 8px;
   height: 8px;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
 }
 
 .vi-dd-dot--neutral { background: var(--vi-dd-icon-muted); }
@@ -497,6 +506,7 @@
   width: 20px;
   height: 20px;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-dd-bg-tertiary);
   border: 1px solid var(--vi-dd-border-default);
   font-size: 9px;

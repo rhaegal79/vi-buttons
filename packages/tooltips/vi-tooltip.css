@@ -121,6 +121,7 @@
   align-items: center;
   gap: var(--space-8, 8px);
   border-radius: var(--vi-tt-outer-r);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid var(--vi-tt-outer-border);
   background: var(--vi-tt-std-bg);
   color: var(--vi-tt-fg);
@@ -165,6 +166,7 @@
   align-items: center;
   gap: var(--space-8, 8px);
   border-radius: var(--vi-tt-inner-r);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid var(--vi-tt-inner-border);
   background: var(--vi-tt-inner-bg);
   color: var(--vi-tt-fg);

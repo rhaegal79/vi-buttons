@@ -304,6 +304,7 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-fb-badge-bg);
   color: var(--vi-fb-accent);
   transition:
@@ -356,6 +357,7 @@
   padding: 0;
   border: 0;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   background: transparent;
   color: var(--vi-fb-muted);
   cursor: pointer;
@@ -386,7 +388,8 @@
    ========================================================================== */
 .vi-snackbar {
   --vi-sb-bar-r: var(--radius-default, var(--vi-radius-default, 9999px));
-  --vi-sb-action-r: max(0px, calc(min(var(--vi-sb-bar-r), 20px) - 4px));
+  --vi-sb-pad-y: 8px;
+  --vi-sb-action-r: max(0px, calc(min(var(--vi-sb-bar-r), 24px) - var(--vi-sb-pad-y)));
 
   position: relative;
   display: inline-flex;
@@ -397,6 +400,7 @@
   max-width: min(460px, 100%);
   box-sizing: border-box;
   border-radius: var(--vi-sb-bar-r);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid var(--vi-fb-border);
   background: var(--vi-fb-bg);
   color: var(--vi-fb-fg);
@@ -409,9 +413,9 @@
     border-radius var(--vi-dur-enter) var(--vi-ease);
 }
 
-.vi-snackbar--sm { padding: 6px 10px; gap: 8px; }
-.vi-snackbar--md { padding: 8px 12px; gap: 10px; }
-.vi-snackbar--lg { padding: 10px 16px; gap: 12px; min-height: 44px; }
+.vi-snackbar--sm { --vi-sb-pad-y: 6px; padding: 6px 10px; gap: 8px; }
+.vi-snackbar--md { --vi-sb-pad-y: 8px; padding: 8px 12px; gap: 10px; }
+.vi-snackbar--lg { --vi-sb-pad-y: 10px; padding: 10px 16px; gap: 12px; min-height: 44px; }
 
 .vi-snackbar-lead {
   display: inline-flex;
@@ -448,6 +452,7 @@
 
 .vi-snackbar .vi-fb-action {
   border-radius: var(--vi-sb-action-r);
+  corner-shape: var(--vi-corner-shape, round);
 }
 
 .vi-snackbar--sm .vi-fb-action { padding: 4px 10px; font-size: 11.5px; }
@@ -462,8 +467,8 @@
    ViToast — Structured Notification Card + Optional Auto-Dismiss Progress
    ========================================================================== */
 .vi-toast {
-  --vi-ts-outer-r: min(var(--radius-default, var(--vi-radius-default, 16px)), 20px);
-  --vi-ts-action-r: max(0px, calc(var(--vi-ts-outer-r) - 6px));
+  --vi-ts-outer-r: min(var(--radius-default, var(--vi-radius-default, 16px)), 24px);
+  --vi-ts-action-r: max(0px, calc(var(--vi-ts-outer-r) - 8px));
 
   position: relative;
   display: flex;
@@ -471,6 +476,7 @@
   width: min(360px, 100%);
   box-sizing: border-box;
   border-radius: var(--vi-ts-outer-r);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid var(--vi-fb-border);
   background: var(--vi-fb-bg);
   color: var(--vi-fb-fg);
@@ -541,6 +547,7 @@
 
 .vi-toast .vi-fb-action {
   border-radius: var(--vi-ts-action-r);
+  corner-shape: var(--vi-corner-shape, round);
 }
 
 .vi-toast--sm .vi-fb-action { padding: 4px 10px; font-size: 11.5px; }

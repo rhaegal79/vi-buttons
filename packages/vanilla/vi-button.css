@@ -80,6 +80,7 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   border-radius: var(--vi-radius-default);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid transparent;
   cursor: pointer;
   user-select: none;
@@ -257,6 +258,7 @@
   position: absolute;
   inset: -1px;
   border-radius: inherit;
+  corner-shape: var(--vi-corner-shape, round);
   padding: 1.5px;
   box-sizing: border-box;
   pointer-events: none;

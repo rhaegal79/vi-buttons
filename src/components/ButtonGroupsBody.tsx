@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ButtonGroup,
@@ -20,10 +20,15 @@ import {
   HandleCyclePill,
   HandleStepperPill,
   HandleTogglePill,
+  RADIUS_STEPS,
+  RadiusControl,
   RadiusHandleIcon,
   SizeHandleContent,
-  cycleValue
-, CodeScrollView } from './docShared';
+  applySquircleToSnippet,
+  cycleValue,
+  radiusStageStyle,
+  CodeScrollView
+} from './docShared';
 import { buildGroupSnippet, type GroupType } from '../lib/groupSnippets';
 import type { FrameworkTab } from '../lib/snippets';
 
@@ -43,13 +48,6 @@ const SIZES: ButtonGroupSize[] = ['sm', 'md', 'lg', 'xl'];
 const VARIANTS: { value: ButtonGroupVariant; label: string }[] = [
   { value: 'primary', label: 'Primary' },
   { value: 'floating', label: 'Floating' }
-];
-
-const RADIUS_PRESETS = [
-  { label: 'Sharp (0px)', value: 0 },
-  { label: 'Default (8px)', value: 8 },
-  { label: 'Soft (12px)', value: 12 },
-  { label: 'Pill (Full)', value: 9999 }
 ];
 
 const CODE_TABS: { value: FrameworkTab; label: string }[] = [
@@ -86,35 +84,6 @@ const Icon = ({ path, size = 15 }: { path: string; size?: number }) => (
   </svg>
 );
 
-const RadiusGlyph = ({ value }: { value: number }) => {
-  if (value === 0) {
-    return (
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 16V4h12" />
-      </svg>
-    );
-  }
-  if (value === 8) {
-    return (
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 16V8a4 4 0 0 1 4-4h8" />
-      </svg>
-    );
-  }
-  if (value === 12) {
-    return (
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 16v-3a9 9 0 0 1 9-9h3" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="6" width="14" height="8" rx="4" />
-    </svg>
-  );
-};
-
 export interface ButtonGroupsBodyProps {
   onNotify: (msg: string) => void;
 }
@@ -127,6 +96,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
   const [showIcons, setShowIcons] = useState(true);
   const [disabled, setDisabled] = useState(false);
   const [radius, setRadius] = useState<number>(8);
+  const [squircle, setSquircle] = useState(false);
   const [showHandles, setShowHandles] = useState(false);
   const [codeTab, setCodeTab] = useState<FrameworkTab>('react');
   const [copied, setCopied] = useState(false);
@@ -147,20 +117,24 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
 
   const code = useMemo(
     () =>
-      buildGroupSnippet(codeTab, {
-        groupType,
-        size,
-        variant,
-        orientation,
-        showIcons,
-        disabled,
-        radius,
-        page,
-        totalPages,
-        toggleValue,
-        multiValues
-      }),
-    [codeTab, groupType, size, variant, orientation, showIcons, disabled, radius, page, totalPages, toggleValue, multiValues]
+      applySquircleToSnippet(
+        buildGroupSnippet(codeTab, {
+          groupType,
+          size,
+          variant,
+          orientation,
+          showIcons,
+          disabled,
+          radius,
+          page,
+          totalPages,
+          toggleValue,
+          multiValues
+        }),
+        codeTab,
+        squircle
+      ),
+    [codeTab, groupType, size, variant, orientation, showIcons, disabled, radius, squircle, page, totalPages, toggleValue, multiValues]
   );
 
   const copyCode = async () => {
@@ -190,19 +164,18 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
   const onRadiusHandleDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const idx = RADIUS_PRESETS.findIndex((r) => r.value === radius);
-    dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 1 : idx };
+    const idx = RADIUS_STEPS.findIndex((r) => r.value === radius);
+    dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 4 : idx };
   };
   const onRadiusHandleMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragOrigin.current) return;
     const delta = (e.clientX - dragOrigin.current.x) + (e.clientY - dragOrigin.current.y);
-    const step = Math.round(delta / 22);
-    const nextIdx = Math.max(0, Math.min(RADIUS_PRESETS.length - 1, dragOrigin.current.startIdx + step));
-    if (RADIUS_PRESETS[nextIdx].value !== radius) setRadius(RADIUS_PRESETS[nextIdx].value);
+    const step = Math.round(delta / 16);
+    const nextIdx = Math.max(0, Math.min(RADIUS_STEPS.length - 1, dragOrigin.current.startIdx + step));
+    if (RADIUS_STEPS[nextIdx].value !== radius) setRadius(RADIUS_STEPS[nextIdx].value);
   };
 
   const icSize = size === 'sm' ? 14 : size === 'md' ? 15 : size === 'lg' ? 17 : 18;
-  const visualRadius = radius === 9999 ? 24 : radius;
 
   return (
     <motion.main
@@ -239,12 +212,8 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
         <motion.div className="sandbox-col" variants={PAGE_CONTAINER_VARIANTS}>
           <div
             className="sandbox-stage"
-            style={
-              {
-                '--vi-radius-default': `${visualRadius}px`,
-                '--radius-default': `${visualRadius}px`
-              } as CSSProperties
-            }
+            data-squircle={squircle ? 'true' : undefined}
+            style={radiusStageStyle(radius, squircle, 48)}
           >
             <motion.div className="manip-frame" variants={PAGE_CONTENT_VARIANTS}>
               {/* Layer 1 (0ms): Dashed Manipulation Backdrop Ring */}
@@ -280,7 +249,7 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
                   >
-                    <RadiusHandleIcon />
+                    <RadiusHandleIcon radius={radius} squircle={squircle} />
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -583,22 +552,12 @@ export function ButtonGroupsBody({ onNotify }: ButtonGroupsBodyProps) {
               />
             </div>
 
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="bg-radius"
-                ariaLabel="Outer group radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: String(r.value),
-                  label: <RadiusGlyph value={r.value} />,
-                  ariaLabel: r.label,
-                  title: r.label
-                }))}
-                value={String(radius)}
-                onChange={(v) => setRadius(Number(v))}
-              />
-            </div>
+            <RadiusControl
+              radius={radius}
+              onRadiusChange={setRadius}
+              squircle={squircle}
+              onSquircleChange={setSquircle}
+            />
           </motion.div>
         </motion.div>
 

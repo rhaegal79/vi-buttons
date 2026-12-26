@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BadgeGroup, type BadgeGroupStyle, type BadgePosition, type BadgeSize, type BadgeTone } from '../../packages/badges';
 import { ViButton } from '../../packages/react/ViButton';
 import { VI_ENTER, createViLayerVariants } from '../../packages/motion';
 import { SegmentedControl } from './SegmentedControl';
 import { CODE_TABS, CodeScrollView,
-  CopyCodeButton, FigmaLibraryButton, GitHubButton, HandlesToggle, RADIUS_PRESETS, RadiusGlyph, RadiusHandleIcon, SizeHandleContent } from './docShared';
+  CopyCodeButton, FigmaLibraryButton, GitHubButton, HandlesToggle, RADIUS_STEPS, applySquircleToSnippet, radiusStageStyle, RadiusControl, RadiusHandleIcon, SizeHandleContent } from './docShared';
 import { buildBadgeGroupSnippet } from '../lib/badgeSnippets';
 import type { FrameworkTab } from '../lib/snippets';
 
@@ -49,6 +49,7 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
   const [tone, setTone] = useState<BadgeTone>('brand');
   const [size, setSize] = useState<BadgeSize>('md');
   const [radius, setRadius] = useState(9999);
+  const [squircle, setSquircle] = useState(false);
   const [position, setPosition] = useState<BadgePosition>('leading');
   const [arrow, setArrow] = useState(true);
   const [disabled, setDisabled] = useState(false);
@@ -62,8 +63,8 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
   const { badge, message } = TONE_COPY[tone];
 
   const code = useMemo(
-    () => buildBadgeGroupSnippet(codeTab, { variant, tone, size, badge, message, position, arrow, disabled, radius }),
-    [codeTab, variant, tone, size, badge, message, position, arrow, disabled, radius]
+    () => applySquircleToSnippet(buildBadgeGroupSnippet(codeTab, { variant, tone, size, badge, message, position, arrow, disabled, radius }), codeTab, squircle),
+    [codeTab, variant, tone, size, badge, message, position, arrow, disabled, radius, squircle]
   );
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
 
@@ -89,20 +90,18 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
   const onRadiusDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const idx = RADIUS_PRESETS.findIndex((r) => r.value === radius);
+    const idx = RADIUS_STEPS.findIndex((r) => r.value === radius);
     dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 3 : idx };
   };
   const onRadiusMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragOrigin.current) return;
     const delta = e.clientX - dragOrigin.current.x + (e.clientY - dragOrigin.current.y);
-    const idx = Math.max(0, Math.min(RADIUS_PRESETS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 22)));
-    if (RADIUS_PRESETS[idx].value !== radius) setRadius(RADIUS_PRESETS[idx].value);
+    const idx = Math.max(0, Math.min(RADIUS_STEPS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 16)));
+    if (RADIUS_STEPS[idx].value !== radius) setRadius(RADIUS_STEPS[idx].value);
   };
   const onDragEnd = () => {
     dragOrigin.current = null;
   };
-
-  const visualRadius = radius === 9999 ? 24 : radius;
 
   return (
     <motion.main className="shell" initial="hidden" animate="visible" exit="exit">
@@ -118,7 +117,8 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
         <motion.div className="sandbox-col" variants={PAGE_CONTAINER}>
           <div
             className="sandbox-stage"
-            style={{ '--vi-radius-default': `${visualRadius}px`, '--radius-default': `${visualRadius}px` } as CSSProperties}
+            data-squircle={squircle ? 'true' : undefined}
+            style={radiusStageStyle(radius, squircle, 48)}
           >
             <motion.div className="manip-frame manip-frame--fluid" variants={PAGE_CONTENT}>
               <AnimatePresence>
@@ -144,7 +144,7 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
                   >
-                    <RadiusHandleIcon />
+                    <RadiusHandleIcon radius={radius} squircle={squircle} />
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -239,17 +239,12 @@ export function BadgeGroupsBody({ onNotify }: { onNotify: (msg: string) => void 
               <span className="ctrl-label">Size</span>
               <SegmentedControl id="bgp-size" ariaLabel="Badge group size" fill options={SIZES.map((s) => ({ value: s, label: s }))} value={size} onChange={setSize} />
             </div>
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="bgp-radius"
-                ariaLabel="Outer radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({ value: r.value, label: <RadiusGlyph value={r.value} />, title: r.label, ariaLabel: r.label }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
+            <RadiusControl
+              radius={radius}
+              onRadiusChange={setRadius}
+              squircle={squircle}
+              onSquircleChange={setSquircle}
+            />
           </motion.div>
         </motion.div>
 

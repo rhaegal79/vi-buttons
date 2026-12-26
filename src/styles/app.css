@@ -6,6 +6,7 @@
 
 :root {
   --vi-radius-default: 9999px;
+  --vi-corner-shape: round;
   --vi-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --vi-dur-enter: 220ms;
   --vi-dur-exit: 140ms;
@@ -429,7 +430,7 @@ body {
   border-radius: 32px;
   border: none;
   background: var(--card-bg);
-  padding: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -495,13 +496,32 @@ body {
   z-index: 2;
   flex: 0 0 256px;
   height: 256px;
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--stage-bg);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
   overflow: hidden;
+}
+
+.sandbox-stage[data-squircle='true'] *,
+.sandbox-stage[data-squircle='true'] *::before,
+.sandbox-stage[data-squircle='true'] *::after {
+  corner-shape: squircle;
+}
+
+.sandbox-stage[data-squircle='true'] .vi-badge__dot,
+.sandbox-stage[data-squircle='true'] .vi-avatar-status,
+.sandbox-stage[data-squircle='true'] .vi-slider-grip,
+.sandbox-stage[data-squircle='true'] .vi-slider-tick,
+.sandbox-stage[data-squircle='true'] .manip-radius-dot,
+.sandbox-stage[data-squircle='true'] .manip-size-bar,
+.sandbox-stage[data-squircle='true'] .manip-slot-btn,
+.sandbox-stage[data-squircle='true'] .manip-micro-pill,
+.sandbox-stage[data-squircle='true'] .manip-stepper-pill,
+.sandbox-stage[data-squircle='true'] .handles-pill-btn {
+  corner-shape: round;
 }
 
 /* Direct-Manipulation Figma-Style Handles Frame */
@@ -946,7 +966,7 @@ body {
   border-radius: 32px;
   border: none;
   background: var(--card-bg);
-  padding: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -959,7 +979,7 @@ body {
   min-height: 280px;
   display: flex;
   flex-direction: column;
-  border-radius: 20px;
+  border-radius: 16px;
   border: none;
   background: var(--stage-bg);
   overflow: hidden;
@@ -1236,7 +1256,7 @@ body {
   border-radius: 32px;
   border: none;
   background: var(--card-bg);
-  padding: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -1244,7 +1264,7 @@ body {
 
 .real-ui-surface {
   flex: 1;
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--stage-bg);
   padding: 22px;
   display: flex;
@@ -1558,8 +1578,102 @@ body {
   }
 }
 
+.radius-ctrl-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.radius-morph-badge {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--toggle-track-bg);
+  color: var(--text-strong);
+  corner-shape: var(--vi-corner-shape, round);
+  transition: border-radius var(--vi-dur-enter) var(--vi-ease);
+}
+
+.radius-slider-slot {
+  flex: 1 1 120px;
+  min-width: 100px;
+  --vi-radius-default: 9999px;
+  --radius-default: 9999px;
+  --vi-corner-shape: round;
+}
+
+.radius-slider-slot .vi-slider-field {
+  gap: 0;
+}
+
+.radius-readout {
+  min-width: 34px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.squircle-trigger {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  cursor: pointer;
+  corner-shape: squircle;
+  transition:
+    background-color var(--vi-dur-exit) var(--vi-ease),
+    border-color var(--vi-dur-exit) var(--vi-ease),
+    color var(--vi-dur-exit) var(--vi-ease),
+    transform var(--vi-dur-exit) var(--vi-ease),
+    opacity var(--vi-dur-exit) var(--vi-ease);
+}
+
+.squircle-trigger:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text-strong);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.squircle-trigger:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.squircle-trigger.active {
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  border-color: var(--pill-bg);
+  transition-duration: var(--vi-dur-enter);
+}
+
+.squircle-trigger:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
 /* Mobile Responsive Overrides (Must Stay at Bottom of Stylesheet) */
 @media (max-width: 680px) {
+  .radius-ctrl-wrap {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .topbar-inner {
     height: 56px;
     padding: 0 12px;
@@ -1587,8 +1701,14 @@ body {
   .sandbox-col,
   .code-box,
   .real-ui-card {
-    padding: 14px;
+    padding: 12px;
     border-radius: 24px;
+  }
+
+  .sandbox-stage,
+  .code-editor-shell,
+  .real-ui-surface {
+    border-radius: 12px;
   }
 
   .controls-box {

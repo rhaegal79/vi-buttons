@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ViDropdown,
@@ -18,8 +18,7 @@ import {
   HandleCyclePill,
   HandleTogglePill,
   HandlesToggle,
-  RADIUS_PRESETS,
-  RadiusGlyph,
+  RADIUS_STEPS, applySquircleToSnippet, radiusStageStyle, RadiusControl,
   RadiusHandleIcon,
   SizeHandleContent,
   StrokeIcon,
@@ -67,6 +66,7 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
   const [triggerStyle, setTriggerStyle] = useState<DropdownTriggerStyle>('outline');
   const [size, setSize] = useState<DropdownSize>('md');
   const [radius, setRadius] = useState<number>(9999);
+  const [squircle, setSquircle] = useState(false);
   const [showLeading, setShowLeading] = useState(true);
   const [showSubmenu, setShowSubmenu] = useState(true);
   const [searchable, setSearchable] = useState(false);
@@ -185,8 +185,7 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
   );
 
   const code = useMemo(
-    () =>
-      buildDropdownSnippet(codeTab, {
+    () => applySquircleToSnippet(buildDropdownSnippet(codeTab, {
         mode,
         triggerStyle,
         size,
@@ -195,8 +194,8 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
         showSubmenu,
         searchable,
         disabled
-      }),
-    [codeTab, mode, triggerStyle, size, radius, showLeading, showSubmenu, searchable, disabled]
+      }), codeTab, squircle),
+    [codeTab, mode, triggerStyle, size, radius, showLeading, showSubmenu, searchable, disabled, squircle]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -223,20 +222,18 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
   const onRadiusDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const idx = RADIUS_PRESETS.findIndex((r) => r.value === radius);
+    const idx = RADIUS_STEPS.findIndex((r) => r.value === radius);
     dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 3 : idx };
   };
   const onRadiusMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragOrigin.current) return;
     const delta = e.clientX - dragOrigin.current.x + (e.clientY - dragOrigin.current.y);
-    const idx = Math.max(0, Math.min(RADIUS_PRESETS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 22)));
-    if (RADIUS_PRESETS[idx].value !== radius) setRadius(RADIUS_PRESETS[idx].value);
+    const idx = Math.max(0, Math.min(RADIUS_STEPS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 16)));
+    if (RADIUS_STEPS[idx].value !== radius) setRadius(RADIUS_STEPS[idx].value);
   };
   const onDragEnd = () => {
     dragOrigin.current = null;
   };
-
-  const visualRadius = radius === 9999 ? '9999px' : `${radius}px`;
 
   return (
     <motion.main className="shell" initial="hidden" animate="visible" exit="exit">
@@ -255,12 +252,8 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
         <motion.div className="sandbox-col sandbox-col--dropdown" variants={PAGE_CONTAINER}>
           <div
             className="sandbox-stage sandbox-stage--dropdown"
-            style={
-              {
-                '--vi-radius-default': visualRadius,
-                '--radius-default': visualRadius
-              } as CSSProperties
-            }
+            data-squircle={squircle ? 'true' : undefined}
+            style={radiusStageStyle(radius, squircle)}
           >
             <motion.div className="manip-frame" variants={PAGE_CONTENT}>
               <AnimatePresence>
@@ -294,7 +287,7 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
                   >
-                    <RadiusHandleIcon />
+                    <RadiusHandleIcon radius={radius} squircle={squircle} />
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -496,22 +489,12 @@ export function DropdownsBody({ onNotify }: { onNotify: (msg: string) => void })
               />
             </div>
 
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="dd-radius"
-                ariaLabel="Corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
+            <RadiusControl
+              radius={radius}
+              onRadiusChange={setRadius}
+              squircle={squircle}
+              onSquircleChange={setSquircle}
+            />
           </motion.div>
         </motion.div>
 

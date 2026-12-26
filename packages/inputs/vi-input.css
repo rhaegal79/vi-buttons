@@ -138,6 +138,7 @@
   width: 100%;
   box-sizing: border-box;
   border-radius: var(--vi-input-radius);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid transparent;
   background: var(--vi-in-bg-surface);
   color: var(--vi-in-text-primary);
@@ -344,6 +345,7 @@
   padding: 0;
   border: 0;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   background: transparent;
   color: var(--vi-in-icon-muted);
   cursor: pointer;
@@ -388,15 +390,16 @@
 }
 
 /* ==========================================================================
-   Multi-Line Textarea (Clamped to 20px matching Figma radius/outer-lg)
+   Multi-Line Textarea (Clamped to 24px matching Figma radius/3xl)
    ========================================================================== */
 .vi-textarea-el {
-  --vi-ta-radius: min(var(--radius-default, var(--vi-radius-default, 12px)), 20px);
+  --vi-ta-radius: min(var(--radius-default, var(--vi-radius-default, 12px)), 24px);
   width: 100%;
   min-height: 92px;
   box-sizing: border-box;
   padding: 12px 14px;
   border-radius: var(--vi-ta-radius);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid transparent;
   background: var(--vi-in-bg-surface);
   color: var(--vi-in-text-primary);
@@ -562,6 +565,7 @@
   width: 8px;
   height: 1.5px;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-in-border-strong);
   flex-shrink: 0;
 }
@@ -572,6 +576,7 @@
   margin: 0;
   box-sizing: border-box;
   border-radius: var(--vi-otp-radius);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid transparent;
   background: var(--vi-in-bg-surface);
   color: var(--vi-in-text-primary);
@@ -702,6 +707,7 @@
   position: absolute;
   pointer-events: none;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-in-text-primary);
 }
 
@@ -733,6 +739,7 @@
   padding: 0;
   border: 0;
   border-radius: 9999px;
+  corner-shape: var(--vi-corner-shape, round);
   background: transparent;
   color: var(--vi-in-icon-muted);
   cursor: pointer;

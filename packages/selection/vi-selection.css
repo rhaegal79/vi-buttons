@@ -198,6 +198,7 @@
   flex-shrink: 0;
   box-sizing: border-box;
   border-radius: var(--vi-cb-radius);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1.25px solid var(--vi-sel-border-strong);
   background: var(--vi-sel-bg-surface);
   color: var(--vi-sel-icon-on-brand);
@@ -289,6 +290,7 @@
   flex-shrink: 0;
   box-sizing: border-box;
   border-radius: var(--vi-radio-radius);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1.25px solid var(--vi-sel-border-strong);
   background: var(--vi-sel-bg-surface);
   box-shadow: 0 0 0 0px transparent;
@@ -325,6 +327,7 @@
 
 .vi-radio-dot {
   border-radius: min(calc(var(--vi-radio-radius) * 0.5), var(--vi-dot-half));
+  corner-shape: var(--vi-corner-shape, round);
   background: var(--vi-sel-icon-on-brand);
   transition:
     background-color var(--vi-dur-enter) var(--vi-ease),
@@ -498,6 +501,7 @@
   padding: var(--space-16, 16px);
   gap: var(--space-12, 12px);
   border-radius: var(--vi-card-radius);
+  corner-shape: var(--vi-corner-shape, round);
   border: 1px solid transparent;
   background-color: transparent;
   cursor: pointer;

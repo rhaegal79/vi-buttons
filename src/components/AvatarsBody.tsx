@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ViAvatar,
@@ -22,8 +22,7 @@ import {
   HandleCyclePill,
   HandleTogglePill,
   HandlesToggle,
-  RADIUS_PRESETS,
-  RadiusGlyph,
+  RADIUS_STEPS, applySquircleToSnippet, radiusStageStyle, RadiusControl,
   RadiusHandleIcon,
   SizeHandleContent,
   cycleValue
@@ -71,6 +70,7 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const [variant, setVariant] = useState<AvatarVariant>('filled');
   const [size, setSize] = useState<AvatarSize>('lg');
   const [radius, setRadius] = useState<number>(9999);
+  const [squircle, setSquircle] = useState(false);
   const [status, setStatus] = useState<AvatarStatus>('online');
   const [badge, setBadge] = useState<AvatarBadgeAction>('none');
   const [ring, setRing] = useState(false);
@@ -92,8 +92,7 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   );
 
   const code = useMemo(
-    () =>
-      buildAvatarSnippet(codeTab, {
+    () => applySquircleToSnippet(buildAvatarSnippet(codeTab, {
         mode,
         variant,
         size,
@@ -102,8 +101,8 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
         badge,
         ring,
         showOverflow
-      }),
-    [codeTab, mode, variant, size, radius, status, badge, ring, showOverflow]
+      }), codeTab, squircle),
+    [codeTab, mode, variant, size, radius, status, badge, ring, showOverflow, squircle]
   );
 
   const codeLabel = CODE_TABS.find((t) => t.value === codeTab)?.label ?? '';
@@ -130,20 +129,18 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
   const onRadiusDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const idx = RADIUS_PRESETS.findIndex((r) => r.value === radius);
+    const idx = RADIUS_STEPS.findIndex((r) => r.value === radius);
     dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: idx < 0 ? 3 : idx };
   };
   const onRadiusMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragOrigin.current) return;
     const delta = e.clientX - dragOrigin.current.x + (e.clientY - dragOrigin.current.y);
-    const idx = Math.max(0, Math.min(RADIUS_PRESETS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 22)));
-    if (RADIUS_PRESETS[idx].value !== radius) setRadius(RADIUS_PRESETS[idx].value);
+    const idx = Math.max(0, Math.min(RADIUS_STEPS.length - 1, dragOrigin.current.startIdx + Math.round(delta / 16)));
+    if (RADIUS_STEPS[idx].value !== radius) setRadius(RADIUS_STEPS[idx].value);
   };
   const onDragEnd = () => {
     dragOrigin.current = null;
   };
-
-  const visualRadius = radius === 9999 ? '9999px' : `${radius}px`;
 
   const groupItems: ViAvatarGroupItem[] = useMemo(
     () => [
@@ -200,12 +197,8 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
         <motion.div className="sandbox-col sandbox-col--dropdown" variants={PAGE_CONTAINER}>
           <div
             className="sandbox-stage sandbox-stage--dropdown"
-            style={
-              {
-                '--vi-radius-default': visualRadius,
-                '--radius-default': visualRadius
-              } as CSSProperties
-            }
+            data-squircle={squircle ? 'true' : undefined}
+            style={radiusStageStyle(radius, squircle)}
           >
             <motion.div className="manip-frame" style={{ padding: '18px 26px' }} variants={PAGE_CONTENT}>
               <AnimatePresence>
@@ -239,7 +232,7 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
                     onPointerUp={onDragEnd}
                     onPointerCancel={onDragEnd}
                   >
-                    <RadiusHandleIcon />
+                    <RadiusHandleIcon radius={radius} squircle={squircle} />
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -465,22 +458,12 @@ export function AvatarsBody({ onNotify }: { onNotify: (msg: string) => void }) {
               />
             </div>
 
-            <div className="ctrl-row">
-              <span className="ctrl-label">Radius</span>
-              <SegmentedControl
-                id="av-radius"
-                ariaLabel="Corner radius"
-                fill
-                options={RADIUS_PRESETS.map((r) => ({
-                  value: r.value,
-                  label: <RadiusGlyph value={r.value} />,
-                  title: r.label,
-                  ariaLabel: r.label
-                }))}
-                value={radius}
-                onChange={setRadius}
-              />
-            </div>
+            <RadiusControl
+              radius={radius}
+              onRadiusChange={setRadius}
+              squircle={squircle}
+              onSquircleChange={setSquircle}
+            />
           </motion.div>
         </motion.div>
 

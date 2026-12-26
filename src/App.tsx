@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   ViButton,
@@ -29,7 +29,18 @@ import { TooltipsBody } from './components/TooltipsBody';
 import { AvatarsBody, FIGMA_AVATARS_URL } from './components/AvatarsBody';
 import { ScrollFieldsBody, FIGMA_SCROLL_FIELDS_URL } from './components/ScrollFieldsBody';
 import { SnackbarsToastsBody, FIGMA_SNACKBARS_TOASTS_URL } from './components/SnackbarsToastsBody';
-import { HandleCyclePill, HandleTogglePill, RadiusHandleIcon, SizeHandleContent, cycleValue , CodeScrollView } from './components/docShared';
+import {
+  HandleCyclePill,
+  HandleTogglePill,
+  RADIUS_STEPS,
+  RadiusControl,
+  RadiusHandleIcon,
+  SizeHandleContent,
+  applySquircleToSnippet,
+  cycleValue,
+  radiusStageStyle,
+  CodeScrollView
+} from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
 const FIGMA_BUTTONS_URL =
@@ -45,13 +56,6 @@ const STYLES: { value: ButtonStyle; label: string }[] = [
 ];
 
 const SIZES: ButtonSize[] = ['sm', 'md', 'lg', 'xl'];
-
-const RADIUS_PRESETS = [
-  { label: 'Sharp (0px)', value: 0 },
-  { label: 'Default (8px)', value: 8 },
-  { label: 'Soft (12px)', value: 12 },
-  { label: 'Pill (Full)', value: 9999 }
-];
 
 const FRAMEWORKS: { value: FrameworkTab; label: string }[] = [
   { value: 'react', label: 'React' },
@@ -81,35 +85,6 @@ const CircleIcon = ({ size = 16 }: { size?: number }) => (
   </svg>
 );
 
-const RadiusGlyph = ({ value }: { value: number }) => {
-  if (value === 0) {
-    return (
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 16V4h12" />
-      </svg>
-    );
-  }
-  if (value === 8) {
-    return (
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 16V8a4 4 0 0 1 4-4h8" />
-      </svg>
-    );
-  }
-  if (value === 12) {
-    return (
-      <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 16v-4a8 8 0 0 1 8-8h4" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="18" height="16" viewBox="0 0 22 18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="2.5" y="4" width="17" height="10" rx="5" />
-    </svg>
-  );
-};
-
 export default function App() {
   const parseHash = (): DocPage => {
     if (window.location.hash === '#button-groups') return 'button-groups';
@@ -129,6 +104,7 @@ export default function App() {
   const [docPage, setDocPage] = useState<DocPage>(parseHash);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [radius, setRadius] = useState<number>(8);
+  const [squircle, setSquircle] = useState(false);
 
   const [variant, setVariant] = useState<ButtonStyle>('primary');
   const [size, setSize] = useState<ButtonSize>('md');
@@ -168,18 +144,22 @@ export default function App() {
 
   const code = useMemo(
     () =>
-      buildFrameworkSnippet(fwTab, {
-        variant,
-        size,
-        label: 'Button',
-        iconOnly,
-        leadingIcon,
-        trailingIcon,
-        loading,
-        disabled,
-        radius
-      }),
-    [fwTab, variant, size, iconOnly, leadingIcon, trailingIcon, loading, disabled, radius]
+      applySquircleToSnippet(
+        buildFrameworkSnippet(fwTab, {
+          variant,
+          size,
+          label: 'Button',
+          iconOnly,
+          leadingIcon,
+          trailingIcon,
+          loading,
+          disabled,
+          radius
+        }),
+        fwTab,
+        squircle
+      ),
+    [fwTab, variant, size, iconOnly, leadingIcon, trailingIcon, loading, disabled, radius, squircle]
   );
 
   const notify = (msg: string) => {
@@ -220,16 +200,16 @@ export default function App() {
   const onRadiusHandleDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const startIdx = RADIUS_PRESETS.findIndex((r) => r.value === radius);
-    dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: startIdx < 0 ? 1 : startIdx };
+    const startIdx = RADIUS_STEPS.findIndex((r) => r.value === radius);
+    dragOrigin.current = { x: e.clientX, y: e.clientY, startIdx: startIdx < 0 ? 4 : startIdx };
   };
 
   const onRadiusHandleMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragOrigin.current) return;
     const delta = (e.clientX - dragOrigin.current.x) + (e.clientY - dragOrigin.current.y);
-    const step = Math.round(delta / 22);
-    const nextIdx = Math.max(0, Math.min(RADIUS_PRESETS.length - 1, dragOrigin.current.startIdx + step));
-    const nextR = RADIUS_PRESETS[nextIdx];
+    const step = Math.round(delta / 16);
+    const nextIdx = Math.max(0, Math.min(RADIUS_STEPS.length - 1, dragOrigin.current.startIdx + step));
+    const nextR = RADIUS_STEPS[nextIdx];
     if (nextR.value !== radius) setRadius(nextR.value);
   };
 
@@ -326,7 +306,8 @@ export default function App() {
               <motion.div className="sandbox-col" variants={PAGE_CONTAINER_VARIANTS}>
                 <div
                   className="sandbox-stage"
-                  style={{ '--vi-radius-default': `${radius === 9999 ? 26 : radius}px` } as CSSProperties}
+                  data-squircle={squircle ? 'true' : undefined}
+                  style={radiusStageStyle(radius, squircle, 48)}
                 >
                   <motion.div className="manip-frame" variants={PAGE_CONTENT_VARIANTS}>
                     {/* Layer 1 (0ms): Dashed Manipulation Backdrop Ring */}
@@ -362,7 +343,7 @@ export default function App() {
                           onPointerUp={onRadiusHandleUp}
                           onPointerCancel={onRadiusHandleUp}
                         >
-                          <RadiusHandleIcon />
+                          <RadiusHandleIcon radius={radius} squircle={squircle} />
                         </motion.button>
                       )}
                     </AnimatePresence>
@@ -605,22 +586,12 @@ export default function App() {
                     />
                   </div>
 
-                  <div className="ctrl-row">
-                    <span className="ctrl-label">Radius</span>
-                    <SegmentedControl
-                      id="btn-radius"
-                      ariaLabel="Corner radius"
-                      fill
-                      options={RADIUS_PRESETS.map((r) => ({
-                        value: r.value,
-                        label: <RadiusGlyph value={r.value} />,
-                        title: r.label,
-                        ariaLabel: r.label
-                      }))}
-                      value={radius}
-                      onChange={setRadius}
-                    />
-                  </div>
+                  <RadiusControl
+                    radius={radius}
+                    onRadiusChange={setRadius}
+                    squircle={squircle}
+                    onSquircleChange={setSquircle}
+                  />
                 </motion.div>
               </motion.div>
 
