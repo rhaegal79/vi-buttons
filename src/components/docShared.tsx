@@ -17,16 +17,16 @@ export const CODE_TABS: { value: FrameworkTab; label: string }[] = [
 export const RADIUS_STEPS = [
   { label: 'None (0px)', shortLabel: '0px', token: 'radius/0', value: 0, glyphR: 0 },
   { label: '2px', shortLabel: '2px', token: 'radius/2', value: 2, glyphR: 1.5 },
-  { label: 'XS (4px)', shortLabel: '4px', token: 'radius/xs', value: 4, glyphR: 2.6 },
+  { label: '4px', shortLabel: '4px', token: 'radius/4', value: 4, glyphR: 2.6 },
   { label: '6px', shortLabel: '6px', token: 'radius/6', value: 6, glyphR: 3.6 },
-  { label: 'SM (8px)', shortLabel: '8px', token: 'radius/sm', value: 8, glyphR: 4.6 },
+  { label: '8px', shortLabel: '8px', token: 'radius/8', value: 8, glyphR: 4.6 },
   { label: '10px', shortLabel: '10px', token: 'radius/10', value: 10, glyphR: 5.5 },
-  { label: 'MD (12px)', shortLabel: '12px', token: 'radius/md', value: 12, glyphR: 6.4 },
-  { label: 'LG (16px)', shortLabel: '16px', token: 'radius/lg', value: 16, glyphR: 7.4 },
-  { label: '2XL (20px)', shortLabel: '20px', token: 'radius/2xl', value: 20, glyphR: 8.4 },
-  { label: '3XL (24px)', shortLabel: '24px', token: 'radius/3xl', value: 24, glyphR: 9.3 },
-  { label: '4XL (32px)', shortLabel: '32px', token: 'radius/4xl', value: 32, glyphR: 10.3 },
-  { label: '5XL (48px)', shortLabel: '48px', token: 'radius/5xl', value: 48, glyphR: 11.2 },
+  { label: '12px', shortLabel: '12px', token: 'radius/12', value: 12, glyphR: 6.4 },
+  { label: '16px', shortLabel: '16px', token: 'radius/16', value: 16, glyphR: 7.4 },
+  { label: '20px', shortLabel: '20px', token: 'radius/20', value: 20, glyphR: 8.4 },
+  { label: '24px', shortLabel: '24px', token: 'radius/24', value: 24, glyphR: 9.3 },
+  { label: '32px', shortLabel: '32px', token: 'radius/32', value: 32, glyphR: 10.3 },
+  { label: '48px', shortLabel: '48px', token: 'radius/48', value: 48, glyphR: 11.2 },
   { label: 'Full (Pill)', shortLabel: 'Full', token: 'radius/full', value: 9999, glyphR: 12 }
 ] as const;
 
