@@ -160,75 +160,75 @@
 }
 
 /* ==========================================================================
-   Light Mode — Filled (True Light Surfaces, Never Dark Obsidian)
+   Light Mode — Filled (Calm Grounded Tonal Surfaces + Crisp White Action Pills)
    ========================================================================== */
 [data-theme='light'] .vi-fb--filled.vi-fb--neutral {
-  --vi-fb-bg: #e8e8ef;
+  --vi-fb-bg: #e4e4ec;
   --vi-fb-border: transparent;
   --vi-fb-fg: #18181b;
   --vi-fb-muted: #52525b;
-  --vi-fb-accent: #27272a;
-  --vi-fb-badge-bg: rgba(24, 24, 27, 0.08);
-  --vi-fb-action-bg: rgba(24, 24, 27, 0.09);
-  --vi-fb-action-hover: rgba(24, 24, 27, 0.16);
+  --vi-fb-accent: #18181b;
+  --vi-fb-badge-bg: #d4d4df;
+  --vi-fb-action-bg: #ffffff;
+  --vi-fb-action-hover: #f4f4f8;
   --vi-fb-action-fg: #18181b;
-  --vi-fb-progress-track: rgba(24, 24, 27, 0.1);
+  --vi-fb-progress-track: rgba(24, 24, 27, 0.12);
 }
 
 [data-theme='light'] .vi-fb--filled.vi-fb--success {
-  --vi-fb-bg: #067647;
+  --vi-fb-bg: #d1f4e0;
   --vi-fb-border: transparent;
-  --vi-fb-fg: #ffffff;
-  --vi-fb-muted: rgba(255, 255, 255, 0.86);
-  --vi-fb-accent: #ffffff;
-  --vi-fb-badge-bg: rgba(255, 255, 255, 0.18);
-  --vi-fb-action-bg: rgba(255, 255, 255, 0.18);
-  --vi-fb-action-hover: rgba(255, 255, 255, 0.28);
-  --vi-fb-action-fg: #ffffff;
-  --vi-fb-progress-track: rgba(255, 255, 255, 0.24);
+  --vi-fb-fg: #053d29;
+  --vi-fb-muted: #145c40;
+  --vi-fb-accent: #067647;
+  --vi-fb-badge-bg: rgba(6, 118, 71, 0.16);
+  --vi-fb-action-bg: rgba(255, 255, 255, 0.82);
+  --vi-fb-action-hover: #ffffff;
+  --vi-fb-action-fg: #053d29;
+  --vi-fb-progress-track: rgba(6, 118, 71, 0.18);
 }
 
 [data-theme='light'] .vi-fb--filled.vi-fb--warning {
-  --vi-fb-bg: #b54708;
+  --vi-fb-bg: #fdecc8;
   --vi-fb-border: transparent;
-  --vi-fb-fg: #ffffff;
-  --vi-fb-muted: rgba(255, 255, 255, 0.88);
-  --vi-fb-accent: #ffffff;
-  --vi-fb-badge-bg: rgba(255, 255, 255, 0.18);
-  --vi-fb-action-bg: rgba(255, 255, 255, 0.18);
-  --vi-fb-action-hover: rgba(255, 255, 255, 0.28);
-  --vi-fb-action-fg: #ffffff;
-  --vi-fb-progress-track: rgba(255, 255, 255, 0.24);
+  --vi-fb-fg: #5c2808;
+  --vi-fb-muted: #85400e;
+  --vi-fb-accent: #b54708;
+  --vi-fb-badge-bg: rgba(181, 71, 8, 0.16);
+  --vi-fb-action-bg: rgba(255, 255, 255, 0.82);
+  --vi-fb-action-hover: #ffffff;
+  --vi-fb-action-fg: #5c2808;
+  --vi-fb-progress-track: rgba(181, 71, 8, 0.18);
 }
 
 [data-theme='light'] .vi-fb--filled.vi-fb--danger {
-  --vi-fb-bg: #d92d20;
+  --vi-fb-bg: #fcd9d7;
   --vi-fb-border: transparent;
-  --vi-fb-fg: #ffffff;
-  --vi-fb-muted: rgba(255, 255, 255, 0.88);
-  --vi-fb-accent: #ffffff;
-  --vi-fb-badge-bg: rgba(255, 255, 255, 0.18);
-  --vi-fb-action-bg: rgba(255, 255, 255, 0.18);
-  --vi-fb-action-hover: rgba(255, 255, 255, 0.28);
-  --vi-fb-action-fg: #ffffff;
-  --vi-fb-progress-track: rgba(255, 255, 255, 0.24);
+  --vi-fb-fg: #6b1512;
+  --vi-fb-muted: #99221c;
+  --vi-fb-accent: #c8251a;
+  --vi-fb-badge-bg: rgba(200, 37, 26, 0.15);
+  --vi-fb-action-bg: rgba(255, 255, 255, 0.82);
+  --vi-fb-action-hover: #ffffff;
+  --vi-fb-action-fg: #6b1512;
+  --vi-fb-progress-track: rgba(200, 37, 26, 0.18);
 }
 
 [data-theme='light'] .vi-fb--filled.vi-fb--info {
-  --vi-fb-bg: #1d4ed8;
+  --vi-fb-bg: #d6e6fd;
   --vi-fb-border: transparent;
-  --vi-fb-fg: #ffffff;
-  --vi-fb-muted: rgba(255, 255, 255, 0.88);
-  --vi-fb-accent: #ffffff;
-  --vi-fb-badge-bg: rgba(255, 255, 255, 0.18);
-  --vi-fb-action-bg: rgba(255, 255, 255, 0.18);
-  --vi-fb-action-hover: rgba(255, 255, 255, 0.28);
-  --vi-fb-action-fg: #ffffff;
-  --vi-fb-progress-track: rgba(255, 255, 255, 0.24);
+  --vi-fb-fg: #152d6b;
+  --vi-fb-muted: #1e429f;
+  --vi-fb-accent: #1d4ed8;
+  --vi-fb-badge-bg: rgba(29, 78, 216, 0.14);
+  --vi-fb-action-bg: rgba(255, 255, 255, 0.82);
+  --vi-fb-action-hover: #ffffff;
+  --vi-fb-action-fg: #152d6b;
+  --vi-fb-progress-track: rgba(29, 78, 216, 0.18);
 }
 
 /* ==========================================================================
-   Light Mode — Outline (Soft Surface + Calm 1px Hairline Border)
+   Light Mode — Outline (Airy Surface + Crisp 1px Hairline Border)
    ========================================================================== */
 [data-theme='light'] .vi-fb--outline.vi-fb--neutral {
   --vi-fb-bg: #ffffff;
@@ -244,7 +244,7 @@
 }
 
 [data-theme='light'] .vi-fb--outline.vi-fb--success {
-  --vi-fb-bg: #ecfdf3;
+  --vi-fb-bg: #f6fef9;
   --vi-fb-border: rgba(7, 148, 85, 0.45);
   --vi-fb-fg: #064e3b;
   --vi-fb-muted: #166534;
@@ -257,7 +257,7 @@
 }
 
 [data-theme='light'] .vi-fb--outline.vi-fb--warning {
-  --vi-fb-bg: #fffaeb;
+  --vi-fb-bg: #fffdf5;
   --vi-fb-border: rgba(181, 71, 8, 0.45);
   --vi-fb-fg: #78350f;
   --vi-fb-muted: #92400e;
@@ -270,7 +270,7 @@
 }
 
 [data-theme='light'] .vi-fb--outline.vi-fb--danger {
-  --vi-fb-bg: #fef3f2;
+  --vi-fb-bg: #fff8f7;
   --vi-fb-border: rgba(217, 45, 32, 0.45);
   --vi-fb-fg: #7f1d1d;
   --vi-fb-muted: #991b1b;
@@ -283,7 +283,7 @@
 }
 
 [data-theme='light'] .vi-fb--outline.vi-fb--info {
-  --vi-fb-bg: #eff6ff;
+  --vi-fb-bg: #f7faff;
   --vi-fb-border: rgba(37, 99, 235, 0.42);
   --vi-fb-fg: #1e3a8a;
   --vi-fb-muted: #1e40af;
