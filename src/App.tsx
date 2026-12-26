@@ -28,6 +28,7 @@ import { TagsChipsBody } from './components/TagsChipsBody';
 import { TooltipsBody } from './components/TooltipsBody';
 import { AvatarsBody, FIGMA_AVATARS_URL } from './components/AvatarsBody';
 import { ScrollFieldsBody, FIGMA_SCROLL_FIELDS_URL } from './components/ScrollFieldsBody';
+import { SnackbarsToastsBody, FIGMA_SNACKBARS_TOASTS_URL } from './components/SnackbarsToastsBody';
 import { HandleCyclePill, HandleTogglePill, RadiusHandleIcon, SizeHandleContent, cycleValue , CodeScrollView } from './components/docShared';
 import { buildFrameworkSnippet, type FrameworkTab } from './lib/snippets';
 
@@ -122,6 +123,7 @@ export default function App() {
     if (window.location.hash === '#tooltips') return 'tooltips';
     if (window.location.hash === '#avatars') return 'avatars';
     if (window.location.hash === '#scroll-fields') return 'scroll-fields';
+    if (window.location.hash === '#snackbars-toasts') return 'snackbars-toasts';
     return 'buttons';
   };
   const [docPage, setDocPage] = useState<DocPage>(parseHash);
@@ -286,6 +288,8 @@ export default function App() {
           <AvatarsBody key="avatars" onNotify={notify} />
         ) : docPage === 'scroll-fields' ? (
           <ScrollFieldsBody key="scroll-fields" onNotify={notify} />
+        ) : docPage === 'snackbars-toasts' ? (
+          <SnackbarsToastsBody key="snackbars-toasts" onNotify={notify} />
         ) : (
           <motion.main
             key="buttons"
@@ -864,7 +868,9 @@ export default function App() {
                               ? FIGMA_AVATARS_URL
                               : docPage === 'scroll-fields'
                                 ? FIGMA_SCROLL_FIELDS_URL
-                                : FIGMA_BUTTONS_URL
+                                : docPage === 'snackbars-toasts'
+                                  ? FIGMA_SNACKBARS_TOASTS_URL
+                                  : FIGMA_BUTTONS_URL
         }
         githubUrl={
           docPage === 'button-groups'
@@ -889,7 +895,9 @@ export default function App() {
                               ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/avatars'
                               : docPage === 'scroll-fields'
                                 ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/scroll-fields'
-                                : GITHUB_URL
+                                : docPage === 'snackbars-toasts'
+                                  ? 'https://github.com/rhaegal79/vi-design-system/tree/main/packages/snackbars-toasts'
+                                  : GITHUB_URL
         }
       />
 
