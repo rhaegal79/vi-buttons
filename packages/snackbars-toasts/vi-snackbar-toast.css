@@ -176,55 +176,55 @@
 }
 
 [data-theme='light'] .vi-fb--filled.vi-fb--success {
-  --vi-fb-bg: #dcfce7;
+  --vi-fb-bg: #067647;
   --vi-fb-border: transparent;
-  --vi-fb-fg: #064e3b;
-  --vi-fb-muted: #166534;
-  --vi-fb-accent: #079455;
-  --vi-fb-badge-bg: rgba(7, 148, 85, 0.14);
-  --vi-fb-action-bg: rgba(7, 148, 85, 0.14);
-  --vi-fb-action-hover: rgba(7, 148, 85, 0.22);
-  --vi-fb-action-fg: #064e3b;
-  --vi-fb-progress-track: rgba(7, 148, 85, 0.18);
+  --vi-fb-fg: #ffffff;
+  --vi-fb-muted: rgba(255, 255, 255, 0.86);
+  --vi-fb-accent: #ffffff;
+  --vi-fb-badge-bg: rgba(255, 255, 255, 0.18);
+  --vi-fb-action-bg: rgba(255, 255, 255, 0.18);
+  --vi-fb-action-hover: rgba(255, 255, 255, 0.28);
+  --vi-fb-action-fg: #ffffff;
+  --vi-fb-progress-track: rgba(255, 255, 255, 0.24);
 }
 
 [data-theme='light'] .vi-fb--filled.vi-fb--warning {
-  --vi-fb-bg: #fef3c7;
+  --vi-fb-bg: #b54708;
   --vi-fb-border: transparent;
-  --vi-fb-fg: #78350f;
-  --vi-fb-muted: #92400e;
-  --vi-fb-accent: #d97706;
-  --vi-fb-badge-bg: rgba(217, 119, 6, 0.14);
-  --vi-fb-action-bg: rgba(217, 119, 6, 0.14);
-  --vi-fb-action-hover: rgba(217, 119, 6, 0.22);
-  --vi-fb-action-fg: #78350f;
-  --vi-fb-progress-track: rgba(217, 119, 6, 0.18);
+  --vi-fb-fg: #ffffff;
+  --vi-fb-muted: rgba(255, 255, 255, 0.88);
+  --vi-fb-accent: #ffffff;
+  --vi-fb-badge-bg: rgba(255, 255, 255, 0.18);
+  --vi-fb-action-bg: rgba(255, 255, 255, 0.18);
+  --vi-fb-action-hover: rgba(255, 255, 255, 0.28);
+  --vi-fb-action-fg: #ffffff;
+  --vi-fb-progress-track: rgba(255, 255, 255, 0.24);
 }
 
 [data-theme='light'] .vi-fb--filled.vi-fb--danger {
-  --vi-fb-bg: #fee2e2;
+  --vi-fb-bg: #d92d20;
   --vi-fb-border: transparent;
-  --vi-fb-fg: #7f1d1d;
-  --vi-fb-muted: #991b1b;
-  --vi-fb-accent: #dc2626;
-  --vi-fb-badge-bg: rgba(220, 38, 38, 0.12);
-  --vi-fb-action-bg: rgba(220, 38, 38, 0.12);
-  --vi-fb-action-hover: rgba(220, 38, 38, 0.2);
-  --vi-fb-action-fg: #7f1d1d;
-  --vi-fb-progress-track: rgba(220, 38, 38, 0.16);
+  --vi-fb-fg: #ffffff;
+  --vi-fb-muted: rgba(255, 255, 255, 0.88);
+  --vi-fb-accent: #ffffff;
+  --vi-fb-badge-bg: rgba(255, 255, 255, 0.18);
+  --vi-fb-action-bg: rgba(255, 255, 255, 0.18);
+  --vi-fb-action-hover: rgba(255, 255, 255, 0.28);
+  --vi-fb-action-fg: #ffffff;
+  --vi-fb-progress-track: rgba(255, 255, 255, 0.24);
 }
 
 [data-theme='light'] .vi-fb--filled.vi-fb--info {
-  --vi-fb-bg: #dbeafe;
+  --vi-fb-bg: #1d4ed8;
   --vi-fb-border: transparent;
-  --vi-fb-fg: #1e3a8a;
-  --vi-fb-muted: #1e40af;
-  --vi-fb-accent: #2563eb;
-  --vi-fb-badge-bg: rgba(37, 99, 235, 0.12);
-  --vi-fb-action-bg: rgba(37, 99, 235, 0.12);
-  --vi-fb-action-hover: rgba(37, 99, 235, 0.2);
-  --vi-fb-action-fg: #1e3a8a;
-  --vi-fb-progress-track: rgba(37, 99, 235, 0.16);
+  --vi-fb-fg: #ffffff;
+  --vi-fb-muted: rgba(255, 255, 255, 0.88);
+  --vi-fb-accent: #ffffff;
+  --vi-fb-badge-bg: rgba(255, 255, 255, 0.18);
+  --vi-fb-action-bg: rgba(255, 255, 255, 0.18);
+  --vi-fb-action-hover: rgba(255, 255, 255, 0.28);
+  --vi-fb-action-fg: #ffffff;
+  --vi-fb-progress-track: rgba(255, 255, 255, 0.24);
 }
 
 /* ==========================================================================
@@ -244,55 +244,55 @@
 }
 
 [data-theme='light'] .vi-fb--outline.vi-fb--success {
-  --vi-fb-bg: #f4fdf7;
-  --vi-fb-border: rgba(23, 178, 106, 0.35);
+  --vi-fb-bg: #ecfdf3;
+  --vi-fb-border: rgba(7, 148, 85, 0.45);
   --vi-fb-fg: #064e3b;
   --vi-fb-muted: #166534;
   --vi-fb-accent: #079455;
-  --vi-fb-badge-bg: rgba(23, 178, 106, 0.12);
-  --vi-fb-action-bg: rgba(23, 178, 106, 0.12);
-  --vi-fb-action-hover: rgba(23, 178, 106, 0.2);
+  --vi-fb-badge-bg: rgba(7, 148, 85, 0.15);
+  --vi-fb-action-bg: rgba(7, 148, 85, 0.14);
+  --vi-fb-action-hover: rgba(7, 148, 85, 0.24);
   --vi-fb-action-fg: #064e3b;
-  --vi-fb-progress-track: rgba(23, 178, 106, 0.16);
+  --vi-fb-progress-track: rgba(7, 148, 85, 0.18);
 }
 
 [data-theme='light'] .vi-fb--outline.vi-fb--warning {
-  --vi-fb-bg: #fffcf0;
-  --vi-fb-border: rgba(247, 144, 9, 0.38);
+  --vi-fb-bg: #fffaeb;
+  --vi-fb-border: rgba(181, 71, 8, 0.45);
   --vi-fb-fg: #78350f;
   --vi-fb-muted: #92400e;
-  --vi-fb-accent: #d97706;
-  --vi-fb-badge-bg: rgba(247, 144, 9, 0.12);
-  --vi-fb-action-bg: rgba(247, 144, 9, 0.12);
-  --vi-fb-action-hover: rgba(247, 144, 9, 0.2);
+  --vi-fb-accent: #b54708;
+  --vi-fb-badge-bg: rgba(181, 71, 8, 0.14);
+  --vi-fb-action-bg: rgba(181, 71, 8, 0.14);
+  --vi-fb-action-hover: rgba(181, 71, 8, 0.22);
   --vi-fb-action-fg: #78350f;
-  --vi-fb-progress-track: rgba(247, 144, 9, 0.16);
+  --vi-fb-progress-track: rgba(181, 71, 8, 0.18);
 }
 
 [data-theme='light'] .vi-fb--outline.vi-fb--danger {
-  --vi-fb-bg: #fff6f5;
-  --vi-fb-border: rgba(240, 68, 56, 0.35);
+  --vi-fb-bg: #fef3f2;
+  --vi-fb-border: rgba(217, 45, 32, 0.45);
   --vi-fb-fg: #7f1d1d;
   --vi-fb-muted: #991b1b;
   --vi-fb-accent: #dc2626;
-  --vi-fb-badge-bg: rgba(240, 68, 56, 0.1);
-  --vi-fb-action-bg: rgba(240, 68, 56, 0.1);
-  --vi-fb-action-hover: rgba(240, 68, 56, 0.18);
+  --vi-fb-badge-bg: rgba(217, 45, 32, 0.14);
+  --vi-fb-action-bg: rgba(217, 45, 32, 0.14);
+  --vi-fb-action-hover: rgba(217, 45, 32, 0.22);
   --vi-fb-action-fg: #7f1d1d;
-  --vi-fb-progress-track: rgba(240, 68, 56, 0.14);
+  --vi-fb-progress-track: rgba(217, 45, 32, 0.16);
 }
 
 [data-theme='light'] .vi-fb--outline.vi-fb--info {
-  --vi-fb-bg: #f5f9ff;
-  --vi-fb-border: rgba(59, 130, 246, 0.35);
+  --vi-fb-bg: #eff6ff;
+  --vi-fb-border: rgba(37, 99, 235, 0.42);
   --vi-fb-fg: #1e3a8a;
   --vi-fb-muted: #1e40af;
   --vi-fb-accent: #2563eb;
-  --vi-fb-badge-bg: rgba(59, 130, 246, 0.1);
-  --vi-fb-action-bg: rgba(59, 130, 246, 0.1);
-  --vi-fb-action-hover: rgba(59, 130, 246, 0.18);
+  --vi-fb-badge-bg: rgba(37, 99, 235, 0.14);
+  --vi-fb-action-bg: rgba(37, 99, 235, 0.14);
+  --vi-fb-action-hover: rgba(37, 99, 235, 0.22);
   --vi-fb-action-fg: #1e3a8a;
-  --vi-fb-progress-track: rgba(59, 130, 246, 0.14);
+  --vi-fb-progress-track: rgba(37, 99, 235, 0.16);
 }
 
 /* ==========================================================================
@@ -433,8 +433,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
 }
 
 .vi-snackbar--sm .vi-snackbar-msg { font-size: 12px; line-height: 16px; }
