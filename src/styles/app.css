@@ -1581,27 +1581,30 @@ body {
 .radius-ctrl-wrap {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   width: 100%;
   min-width: 0;
+  min-height: 36px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: var(--toggle-track-bg);
+  border: none;
 }
 
 .radius-morph-badge {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--toggle-track-bg);
-  color: var(--text-strong);
-  corner-shape: var(--vi-corner-shape, round);
-  transition: border-radius var(--vi-dur-enter) var(--vi-ease);
+  background: transparent;
+  color: var(--text-secondary);
 }
 
 .radius-slider-slot {
-  flex: 1 1 120px;
-  min-width: 100px;
+  flex: 1 1 100px;
+  min-width: 80px;
   --vi-radius-default: 9999px;
   --radius-default: 9999px;
   --vi-corner-shape: round;
@@ -1609,25 +1612,33 @@ body {
 
 .radius-slider-slot .vi-slider-field {
   gap: 0;
+  --vi-ps-track: #0e0e11;
+  --vi-ps-track-hover: #141418;
+}
+
+[data-theme='light'] .radius-slider-slot .vi-slider-field {
+  --vi-ps-track: #dcdce2;
+  --vi-ps-track-hover: #d1d1d9;
 }
 
 .radius-readout {
-  min-width: 34px;
-  text-align: right;
-  font-size: 12px;
+  min-width: 32px;
+  text-align: center;
+  font-size: 11.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
   flex-shrink: 0;
+  padding: 0 2px;
 }
 
 .squircle-trigger {
-  height: 28px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: 9999px;
-  border: 1px solid var(--border);
+  border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-family: inherit;
   font-size: 11.5px;
   font-weight: 600;
@@ -1639,15 +1650,14 @@ body {
   corner-shape: squircle;
   transition:
     background-color var(--vi-dur-exit) var(--vi-ease),
-    border-color var(--vi-dur-exit) var(--vi-ease),
     color var(--vi-dur-exit) var(--vi-ease),
     transform var(--vi-dur-exit) var(--vi-ease),
     opacity var(--vi-dur-exit) var(--vi-ease);
 }
 
 .squircle-trigger:hover:not(:disabled) {
-  border-color: var(--border-strong);
   color: var(--text-strong);
+  background: color-mix(in srgb, var(--text-strong) 7%, transparent);
   transition-duration: var(--vi-dur-enter);
 }
 
@@ -1659,7 +1669,6 @@ body {
 .squircle-trigger.active {
   background: var(--pill-bg);
   color: var(--pill-text);
-  border-color: var(--pill-bg);
   transition-duration: var(--vi-dur-enter);
 }
 
@@ -1671,8 +1680,16 @@ body {
 /* Mobile Responsive Overrides (Must Stay at Bottom of Stylesheet) */
 @media (max-width: 680px) {
   .radius-ctrl-wrap {
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .radius-slider-slot {
+    min-width: 68px;
+  }
+
+  .squircle-trigger {
+    padding: 0 9px;
   }
   .topbar-inner {
     height: 56px;

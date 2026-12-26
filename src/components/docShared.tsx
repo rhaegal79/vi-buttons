@@ -157,22 +157,12 @@ export function RadiusControl({
 }) {
   const stepIdx = getRadiusStepIndex(radius);
   const currentStep = RADIUS_STEPS[stepIdx];
-  const badgeR = Math.min(radius === 9999 ? 10 : radius, 10);
 
   return (
     <div className="ctrl-row ctrl-row--radius">
       <span className="ctrl-label">Radius</span>
       <div className="radius-ctrl-wrap">
-        <span
-          className="radius-morph-badge"
-          aria-hidden="true"
-          style={
-            {
-              borderRadius: `${badgeR}px`,
-              '--vi-corner-shape': squircle ? 'squircle' : 'round'
-            } as CSSProperties
-          }
-        >
+        <span className="radius-morph-badge" aria-hidden="true">
           <MorphingRadiusIcon radius={radius} squircle={squircle} size={16} />
         </span>
 
